@@ -1,0 +1,23 @@
+export const m0reColors = [
+    "bg-m0re-white",
+    "bg-m0re-tan",
+    "bg-m0re-grey",
+    "bg-m0re-black",
+    "bg-m0re-maroon",
+    "bg-m0re-red",
+    "bg-m0re-salmon",
+    "bg-m0re-orange",
+    "bg-m0re-yellow",
+    "bg-m0re-olive",
+    "bg-m0re-green",
+    "bg-m0re-forest",
+    "bg-m0re-teal",
+    "bg-m0re-cyan",
+    "bg-m0re-blue",
+    "bg-m0re-navy",
+    "bg-m0re-purple",
+    "bg-m0re-violet",
+    "bg-m0re-pink",
+    "bg-m0re-magenta",
+] as const;
+export type M0reColor = (typeof m0reColors)[number];

@@ -1,0 +1,50 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap");
+@plugin '@tailwindcss/forms';
+@import "tailwindcss";
+
+@theme {
+    --font-space-grotesk: "Space Grotesk", sans-serif;
+
+    --color-button: gray;
+    --color-button-hover: rgb(66, 198, 255);
+    --color-selected: rgb(235, 249, 240);
+    --color-light: rgb(240, 250, 250);
+
+    /* generic colors */
+    --color-isit-transparent-black: rgba(0, 0, 0, 0.98);
+    --color-barely-transparent-black: rgba(0, 0, 0, 0.95);
+    --color-transparent-black: rgba(0, 0, 0, 0.8);
+    --color-transparent-light-black: rgba(0, 0, 0, 0.4);
+    --color-transparent-lightest-black: rgba(0, 0, 0, 0.2);
+
+    /* customization colors */
+    --color-m0re-white: rgb(255, 255, 255);
+    --color-m0re-tan: rgb(235, 226, 202);
+    --color-m0re-grey: rgb(150, 152, 154);
+    --color-m0re-black: rgb(0, 0, 0);
+    --color-m0re-maroon: rgb(150, 50, 50);
+    --color-m0re-red: rgb(255, 0, 0);
+    --color-m0re-salmon: rgb(250, 125, 115);
+    --color-m0re-orange: rgb(255, 155, 75);
+    --color-m0re-yellow: rgb(255, 190, 0);
+    --color-m0re-olive: rgb(180, 200, 100);
+    --color-m0re-green: rgb(0, 255, 85);
+    --color-m0re-forest: rgb(0, 135, 55);
+    --color-m0re-teal: rgb(81, 181, 182);
+    --color-m0re-cyan: rgb(98, 219, 220);
+    --color-m0re-blue: rgb(35, 125, 235);
+    --color-m0re-navy: rgb(90, 120, 200);
+    --color-m0re-purple: rgb(150, 50, 235);
+    --color-m0re-violet: rgb(190, 150, 210);
+    --color-m0re-pink: rgb(250, 185, 240);
+    --color-m0re-magenta: rgb(255, 0, 127);
+}
+
+:root {
+    /* bad accessibility but tf2 has no dynamic cursors */
+    cursor: default;
+}
+
+* {
+    font-family: var(--font-space-grotesk);
+}
