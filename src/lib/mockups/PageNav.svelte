@@ -16,7 +16,7 @@
 >
     {#each pages as page (page.id)}
         <button
-            class="px-10 {tabs ? 'text-u-12' : 'h-30 text-left text-u-13'}
+            class="px-10 text-u-13 {tabs ? '' : 'h-30 text-left'}
                 {page.id === current
                 ? 'bg-dev-accent font-bold text-dev-bg'
                 : 'font-medium hover:bg-dev-line'}"

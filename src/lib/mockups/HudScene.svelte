@@ -1,141 +1,234 @@
 <script lang="ts">
     import background from "$lib/assets/backgrounds/inimica.png";
+    import InputDisplay from "./InputDisplay.svelte";
     import SpeedoBars from "./SpeedoBars.svelte";
     import SpeedoStack from "./SpeedoStack.svelte";
+    import { fonts } from "./fonts";
+    import { getPreviewImage } from "./previewImages";
     import { cssColor, values } from "./settings.svelte";
+    import { getSpeeds, type PlayerClass } from "./speeds";
 
-    // A mock Demoman HUD at 4:3, so the scene is 100cqw x 75cqw. Positions are
-    // approximate and don't come from hudlayout.res.
-    const inputWidth: Record<string, number> = {
-        Small: 8,
-        Medium: 10,
-        Large: 12,
+    // A 4:3 TF2 screen (640 x 480 units). Sizes and positions are from JumpHUD's
+    // files, or measured from 1440p screenshots, where 1 unit is 3 pixels.
+    type Props = {
+        cls: PlayerClass;
+        /** Shows things that only appear at times, such as the damage indicator. */
+        sectionId?: string;
+        zoom?: number;
+        /** Which height on the screen to center when zoomed in. */
+        centerY?: number;
     };
-    const tempusTop: Record<string, number> = {
-        Top: 12,
-        Middle: 32,
-        Bottom: 52,
-    };
+    let { cls, sectionId, zoom = 1, centerY = 240 }: Props = $props();
 
+    let mainFont = $derived(fonts[String(values.mainFont)]);
+    let monoFont = $derived(fonts[String(values.monoFont)]);
+
+    let chatAtTop = $derived(values.chatPosition === "Top");
     // "Middle Right" -> ["Middle", "Right"]
     let tempus = $derived(String(values.tempusPosition).split(" "));
+    // Nothing moves out of the way. Players choose what goes where.
+    let tempusX = $derived(tempus[1] === "Left" ? "left-5" : "right-5");
+    let tempusY = $derived(
+        { Top: "top-5", Middle: "bottom-140", Bottom: "bottom-5" }[tempus[0]],
+    );
+
+    // Separate in-game settings show and hide the numbers and bars. Only the
+    // Speedo Bars section shows the bars, and it hides the numbers.
+    let showBars = $derived(sectionId === "bars");
+    let ammoCount = $derived(cls === "soldier" ? 4 : 8);
+    let reserveAmmoCount = $derived(cls === "soldier" ? 20 : 24);
+
+    // Only the speedo sections move, so other previews aren't distracting
+    let isMoving = $derived(
+        ["global", "soldier", "demoman", "bars"].includes(sectionId ?? ""),
+    );
+    let time: number | null = $state(null);
+    let speeds = $derived(getSpeeds(cls, sectionId, time));
+
+    $effect(() => {
+        if (!isMoving) return;
+
+        let frame = requestAnimationFrame(function update(now) {
+            time = now / 1000;
+            frame = requestAnimationFrame(update);
+        });
+        return () => {
+            cancelAnimationFrame(frame);
+            time = null;
+        };
+    });
+
+    // Every second marker is darker
+    const chargeMarkers = [0, 18, 35, 52, 70, 87, 105, 122, 139];
 </script>
 
-<div
-    class="scene relative aspect-4/3 w-full overflow-hidden bg-cover bg-center text-white"
-    style:background-image="url({background})"
->
-    <div class="content">
+<div class="scene relative aspect-4/3 w-full overflow-hidden text-white">
+    <div
+        class="screen absolute h-480 w-640 bg-cover bg-center"
+        style:--zoom={zoom}
+        style:--center-y={centerY}
+        style:background-image="url({background})"
+    >
+        <div class="absolute top-6 left-8 flex items-center gap-5">
+            <svg
+                class="size-15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                aria-hidden="true"
+            >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v7l3 3" />
+            </svg>
+            <div class="text-u-18"><div style:font={mainFont}>81</div></div>
+        </div>
+
+        {#if sectionId === "general"}
+            <!-- Cropped, because the image has a gray background below it -->
+            <div
+                class="absolute top-0 left-160 w-320 overflow-hidden
+                    {values.teamStyle === 'Large' ? 'h-26' : 'h-15'}"
+            >
+                <img
+                    src={getPreviewImage("teamStyle", values.teamStyle)}
+                    alt=""
+                    class="w-full"
+                />
+            </div>
+        {/if}
+
         <div
-            class="part left-[2cqw] w-[30cqw]
-                {values.chatPosition === 'Top'
-                ? 'top-[2cqw]'
-                : 'bottom-[2cqw]'}"
+            class="chat absolute left-9 text-u-6
+                {chatAtTop ? 'bottom-361' : 'bottom-91'}"
         >
-            <div>Player: nice jump</div>
-            <div>Player 2: thanks!</div>
+            <div>
+                <span class="text-gray-300">Tempus |</span>
+                <span class="text-m0re-cyan">jump_example</span> by
+                <span class="text-green-400">Mapper</span>
+            </div>
+            <div>
+                <span class="text-gray-300">Tempus |</span>
+                <span class="text-green-400">Solly</span>
+                <span class="text-m0re-cyan">T4</span> | Demo
+                <span class="text-m0re-cyan">T2</span>
+            </div>
+            <div>
+                <span class="text-gray-300">Tempus |</span> HUD is now
+                <span class="text-m0re-cyan">shown</span>
+            </div>
         </div>
 
         <div
-            class="part top-[2cqw] left-1/2 flex -translate-x-1/2 gap-[0.6cqw]"
+            class="absolute text-u-8 p-8 {tempusX} {tempusY}
+                {values.tempusBackground ? 'bg-black/40 rounded-lg' : ''}"
         >
-            {#each [1, 2, 3, 4] as n (n)}
+            <div class="mono-lines" style:font={monoFont}>
+                9 min remaining<br /><br />
+                ::{cls === "soldier" ? "Soldier" : "Demoman"}::<br /><br />
+                Personal Record:<br />
+                01:30.00 (+00:30.00)<br /><br />
+                World Record:<br />
+                01:00.00 (Player)<br /><br />
+                Spectator List:
+            </div>
+        </div>
+
+        <div
+            class="absolute bottom-12 left-1/2 -translate-x-1/2 text-center text-u-8 whitespace-nowrap p-7
+            {values.tempusBackground ? 'bg-black/40 rounded-lg' : ''}"
+        >
+            <div class="mono-lines" style:font={monoFont}>
+                00:37.76<br /><br />[Map]<br /><br />Linear Mode
+            </div>
+        </div>
+
+        <svg
+            class="absolute top-1/2 left-1/2 size-10 -translate-1/2 text-m0re-cyan"
+            viewBox="0 0 30 30"
+            aria-hidden="true"
+        >
+            <path d="M15 1v28M1 15h28" stroke="black" stroke-width="6" />
+            <path d="M15 2v26M2 15h26" stroke="currentColor" stroke-width="4" />
+        </svg>
+
+        {#if sectionId === "jump"}
+            <!-- In-game, this turns around the crosshair to show the direction. -->
+            <div class="absolute top-1/2 left-1/2 rotate-40">
                 <div
-                    class="bg-m0re-navy
-                        {values.teamStyle === 'Large'
-                        ? 'h-[5cqw] w-[6cqw]'
-                        : 'h-[3cqw] w-[3.5cqw]'}"
+                    class="damage absolute bottom-53 -left-6.5 h-51 w-13"
+                    style:color={cssColor("damageColor")}
                 ></div>
-            {/each}
+            </div>
+        {/if}
+
+        {#if showBars}
+            <div class="absolute top-183 left-275 h-113 w-91">
+                <SpeedoBars {speeds} />
+            </div>
+        {:else}
+            <!-- centered 54 below the crosshair -->
+            <div class="absolute top-294 left-1/2 -translate-1/2">
+                <SpeedoStack {cls} font={mainFont} {speeds} />
+            </div>
+        {/if}
+
+        <div class="absolute top-346 left-1/2 flex -translate-1/2 items-center">
+            {#if values.ammoStyle !== "Disabled"}
+                <div class="shadow-text text-u-28">
+                    <div style:font={mainFont}>
+                        {ammoCount}
+                    </div>
+                </div>
+            {/if}
+            <div class="ml-5">
+                {#if values.ammoStyle === "Clip & Reserve"}
+                    <div class="shadow-text text-u-14">
+                        <div style:font={mainFont}>
+                            {reserveAmmoCount}
+                        </div>
+                    </div>
+                {/if}
+            </div>
+        </div>
+        <div class="absolute top-372 left-1/2 flex -translate-1/2 items-center">
+            {#if sectionId === "ammo" && values.stickyCount}
+                <div class="shadow-text mr-5 text-u-14">
+                    <div style:font={mainFont}>3</div>
+                </div>
+            {/if}
         </div>
 
-        <div
-            class="part flex h-[10cqw] w-[22cqw] flex-col justify-center px-[1cqw]
-                {tempus[1] === 'Left' ? 'left-[2cqw]' : 'right-[2cqw]'}
-                {values.tempusBackground ? 'bg-black/75' : ''}"
-            style:top="{tempusTop[tempus[0]]}cqw"
-        >
-            <div>Tempus</div>
-            <div class="tabular-nums">00:42.18</div>
-        </div>
-
-        <div
-            class="part top-1/2 left-[41cqw] h-[6cqw] w-[1.2cqw] -translate-y-1/2"
-            style:background={cssColor("damageColor")}
-        ></div>
-
-        <div
-            class="part top-1/2 left-1/2 -translate-1/2 text-[5cqw] leading-none"
-        >
-            +
-        </div>
-
-        <div
-            class="part top-[42cqw] left-1/2 -translate-x-1/2 text-[3.2cqw]"
-        >
-            <SpeedoStack cls="demoman" />
-        </div>
-
-        <div class="part top-[44cqw] left-[25cqw] w-[16cqw] text-[2.4cqw]">
-            <SpeedoBars />
-        </div>
-
-        <div
-            class="part top-[44cqw] left-[59cqw] flex w-[16cqw] flex-col gap-[0.8cqw]"
-        >
-            <div class="relative h-[2.2cqw] bg-black/75">
-                <div
-                    class="h-full w-3/5"
-                    style:background={values.pipeStyle === "Charge Meter"
-                        ? cssColor("pipeColor")
-                        : "white"}
-                ></div>
+        {#if cls === "demoman"}
+            <div class="absolute top-359 left-250 h-4 w-140 bg-black/25">
+                {#if sectionId === "ammo"}
+                    <div class="h-full w-1/3 bg-white"></div>
+                {/if}
                 {#if values.chargeMarkers}
-                    {#each [25, 50, 75] as mark (mark)}
+                    {#each chargeMarkers as x, i (x)}
                         <div
-                            class="absolute inset-y-0 w-[3px] border-x border-black bg-white"
-                            style:left="{mark}%"
+                            class="absolute inset-y-0 w-1
+                                {i % 2 ? 'bg-black/25' : 'bg-[#aeb2b2]'}"
+                            style:left="calc(var(--hud) * {x})"
                         ></div>
                     {/each}
                 {/if}
             </div>
-            {#if values.pipeStyle === "Separate Bar"}
-                <div class="h-[2.2cqw] bg-black/75">
+        {/if}
+        <!-- With Charge Meter selected, only the normal charge bar is shown. -->
+        {#if cls === "demoman" && values.pipeStyle === "Separate Bar"}
+            <div class="absolute top-303 left-275 h-4 w-91 bg-black/25">
+                {#if sectionId === "jump"}
                     <div
-                        class="h-full w-2/5"
+                        class="h-full w-[86%]"
                         style:background={cssColor("pipeColor")}
                     ></div>
-                </div>
-            {/if}
-        </div>
+                {/if}
+            </div>
+        {/if}
 
-        <div
-            class="part bottom-[2cqw] left-1/2 grid -translate-x-1/2 grid-cols-3 gap-[0.3cqw] text-[2cqw] leading-none"
-            style:width="{inputWidth[String(values.inputSize)]}cqw"
-            style:color={cssColor("inputColor")}
-        >
-            {#each ["", "W", "", "A", "S", "D"] as key, i (i)}
-                <div
-                    class="grid aspect-4/3 place-items-center
-                        {key ? 'border border-current bg-black/60' : ''}"
-                >
-                    {key}
-                </div>
-            {/each}
-        </div>
-
-        <div
-            class="part right-[2cqw] bottom-[2cqw] flex items-baseline gap-[1cqw] tabular-nums"
-        >
-            {#if values.stickyCount}
-                <span>3 stickies</span>
-            {/if}
-            {#if values.ammoStyle !== "Disabled"}
-                <span class="text-[6cqw] leading-none font-bold">8</span>
-            {/if}
-            {#if values.ammoStyle === "Clip & Reserve"}
-                <span>24</span>
-            {/if}
+        <div class="absolute right-5 bottom-5">
+            <InputDisplay font={mainFont} isPressed={sectionId === "jump"} />
         </div>
     </div>
 </div>
@@ -145,14 +238,41 @@
         container-type: inline-size;
     }
 
-    .content {
-        position: absolute;
-        inset: 0;
-        font-size: 3cqw;
-        line-height: 1.25;
+    /* app.css sets a font on every element, so undo that inside the scene */
+    .scene :global(*) {
+        font-family: inherit;
     }
 
-    .part {
-        position: absolute;
+    /*
+     * Inside the screen, 1 spacing unit = 1 HUD unit, so w-140 matches
+     * "wide" "140". Parts can scale themselves with --hud.
+     */
+    .screen {
+        --hud: calc(100cqw / 640 * var(--zoom));
+        --spacing: var(--hud);
+        left: calc(50cqw - 320 * var(--hud));
+        top: calc(37.5cqw - var(--center-y) * var(--hud));
+    }
+
+    .chat {
+        font-family: Verdana, sans-serif;
+        line-height: calc(var(--hud) * 9.4);
+        white-space: nowrap;
+        text-shadow: calc(var(--hud) * 0.4) calc(var(--hud) * 0.4) 0 black;
+    }
+
+    .mono-lines {
+        line-height: calc(var(--hud) * 9.4) !important;
+    }
+
+    .shadow-text {
+        text-shadow: calc(var(--hud) * 0.9) calc(var(--hud) * 0.9) 0 black;
+    }
+
+    /* 9 wide near the crosshair and 13 at the far end, where it fades out */
+    .damage {
+        background: linear-gradient(to top, currentColor, transparent);
+        clip-path: polygon(0 0, 100% 0, 85% 100%, 15% 100%);
+        opacity: 0.75;
     }
 </style>

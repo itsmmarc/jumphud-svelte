@@ -1,14 +1,17 @@
 import type { M0reColor } from "$lib/m0reColors";
+import { fonts } from "./fonts";
 
-// Settings shared by every mockup, taken from the /hud-settings pages.
+// Settings shared by every mockup. The defaults mostly match the current HUD.
 
 type Base = { id: string; label: string };
 export type Toggle = Base & { type: "toggle"; default: boolean };
+/** "fonts" is a dropdown that shows each option in its own font. */
+type Control = "buttons" | "grid" | "tiles" | "dropdown" | "fonts";
 export type Choice = Base & {
     type: "choice";
+    control: Control;
     options: string[];
     default: string;
-    tiles: boolean;
 };
 export type Color = Base & { type: "color"; default: M0reColor };
 export type Setting = Toggle | Choice | Color;
@@ -27,16 +30,26 @@ const toggle = (id: string, label: string, def = true): Toggle => ({
     label,
     default: def,
 });
-const choice = (
-    id: string,
-    label: string,
-    options: string[],
-    def = options[0],
-): Choice => ({ type: "choice", id, label, options, default: def, tiles: false });
-const tiles = (id: string, label: string, options: string[]): Choice => ({
-    ...choice(id, label, options),
-    tiles: true,
-});
+const choice =
+    (control: Control) =>
+    (
+        id: string,
+        label: string,
+        options: string[],
+        def = options[0],
+    ): Choice => ({
+        type: "choice",
+        control,
+        id,
+        label,
+        options,
+        default: def,
+    });
+const buttons = choice("buttons");
+const grid = choice("grid");
+const tiles = choice("tiles");
+const dropdown = choice("dropdown");
+const fontList = choice("fonts");
 const color = (
     id: string,
     label: string,
@@ -44,14 +57,14 @@ const color = (
 ): Color => ({ type: "color", id, label, default: def });
 
 const sizes = ["Small", "Medium", "Large"];
-const fonts = ["None", "Coolvetica Italic", "NK57", "Space Grotesk"];
-const speedos = [
+const fontNames = Object.keys(fonts);
+const demomanSpeedos = [
     "None",
     "Horizontal Speedo",
     "Vertical Speedo",
     "Absolute Speedo",
-    "Heighto",
 ];
+const soldierSpeedos = [...demomanSpeedos, "Heighto"];
 const tempusPositions = [
     "Top Left",
     "Top Right",
@@ -86,8 +99,13 @@ const hudSections: Section[] = [
             {
                 id: "fonts",
                 settings: [
-                    choice("mainFont", "Main Font", fonts, "Coolvetica Italic"),
-                    choice("monoFont", "Mono Font", fonts, "NK57"),
+                    fontList(
+                        "mainFont",
+                        "Main Font",
+                        fontNames,
+                        "Coolvetica Italic",
+                    ),
+                    fontList("monoFont", "Mono Font", fontNames, "NK57"),
                 ],
             },
         ],
@@ -99,14 +117,14 @@ const hudSections: Section[] = [
             {
                 id: "ammo",
                 settings: [
-                    choice(
+                    buttons(
                         "ammoStyle",
                         "Ammo Style",
                         ["Disabled", "Clip Only", "Clip & Reserve"],
                         "Clip Only",
                     ),
                     toggle("stickyCount", "Sticky Count"),
-                    toggle("chargeMarkers", "Sticky Charge Bar Markers"),
+                    toggle("chargeMarkers", "Sticky Charge Bar Markers", false),
                 ],
             },
         ],
@@ -119,7 +137,7 @@ const hudSections: Section[] = [
                 id: "input",
                 title: "Input Display",
                 settings: [
-                    choice("inputSize", "Size", sizes, "Medium"),
+                    buttons("inputSize", "Size", sizes, "Medium"),
                     color("inputColor", "Color"),
                 ],
             },
@@ -127,31 +145,31 @@ const hudSections: Section[] = [
                 id: "pipe",
                 title: "Pipe Timer",
                 settings: [
-                    choice(
+                    buttons(
                         "pipeStyle",
                         "Bar Style",
                         ["Separate Bar", "Charge Meter"],
                         "Charge Meter",
                     ),
-                    color("pipeColor", "Color"),
+                    color("pipeColor", "Color", "bg-m0re-blue"),
                 ],
             },
             {
                 id: "damage",
                 title: "Damage Indicator",
-                settings: [color("damageColor", "Color")],
+                settings: [color("damageColor", "Color", "bg-m0re-red")],
             },
             {
                 id: "tempus",
                 title: "Tempus Panels",
                 settings: [
-                    choice(
+                    grid(
                         "tempusPosition",
                         "Position",
                         tempusPositions,
                         "Middle Right",
                     ),
-                    toggle("tempusBackground", "Background"),
+                    toggle("tempusBackground", "Background", false),
                 ],
             },
         ],
@@ -164,26 +182,26 @@ const hudSections: Section[] = [
                 id: "chat",
                 title: "Chat",
                 settings: [
-                    choice("chatPosition", "Position", ["Top", "Bottom"]),
+                    buttons("chatPosition", "Position", ["Top", "Bottom"]),
                 ],
             },
             {
                 id: "team",
                 title: "Team Status",
-                settings: [choice("teamStyle", "Style", ["Large", "Small"])],
+                settings: [buttons("teamStyle", "Style", ["Large", "Small"])],
             },
             {
                 id: "scoreboard",
                 title: "Scoreboard",
                 settings: [
-                    choice("scoreboardStyle", "Style", ["Simple", "Detailed"]),
+                    tiles("scoreboardStyle", "Style", ["Simple", "Detailed"]),
                 ],
             },
             {
                 id: "inventory",
                 title: "Inventory Background",
                 settings: [
-                    choice(
+                    dropdown(
                         "inventoryResolution",
                         "Resolution",
                         resolutions,
@@ -204,12 +222,17 @@ const worldSections: Section[] = [
                 id: "shaders",
                 settings: [
                     toggle("mirrorWorld", "Mirror World", false),
-                    // placeholders until the real shader list is known
-                    choice("shader", "Shader", [
+                    tiles("shader", "Shader", [
                         "None",
-                        "Placeholder 1",
-                        "Placeholder 2",
-                        "Placeholder 3",
+                        "Celshade",
+                        "Oilpaint",
+                        "PSX",
+                        "Fullbright",
+                        "Nightmode",
+                        "Rain",
+                        "Kitsune",
+                        "Red Tint",
+                        "Notebook",
                     ]),
                 ],
             },
@@ -222,9 +245,14 @@ const worldSections: Section[] = [
             {
                 id: "textures",
                 settings: [
-                    tiles("luxels", "Luxels", ["Default", "Glass", "Clear"]),
-                    tiles("triggers", "Triggers", ["Default", "Hex"]),
-                    tiles("tools", "Tools", ["Default", "Tile"]),
+                    tiles(
+                        "luxels",
+                        "Luxels",
+                        ["Default", "Glass", "Clear"],
+                        "Glass",
+                    ),
+                    tiles("triggers", "Triggers", ["Default", "Hex"], "Hex"),
+                    tiles("tools", "Tools", ["Default", "Tile"], "Tile"),
                 ],
             },
         ],
@@ -297,7 +325,7 @@ const speedoSections: Section[] = [
             {
                 id: "speedoGlobal",
                 settings: [
-                    choice("speedoSize", "Size", sizes),
+                    buttons("speedoSize", "Size", sizes, "Medium"),
                     toggle("speedoRounding", "Rounding"),
                     toggle("speedoShadows", "Shadows"),
                     toggle("speedoRainbow", "Rainbow", false),
@@ -317,10 +345,15 @@ const speedoSections: Section[] = [
             {
                 id: "soldierSlots",
                 settings: [
-                    choice("soldier1", "Slot 1", speedos),
-                    choice("soldier2", "Slot 2", speedos, "Horizontal Speedo"),
-                    choice("soldier3", "Slot 3", speedos, "Heighto"),
-                    choice("soldier4", "Slot 4", speedos),
+                    dropdown("soldier1", "Slot 1", soldierSpeedos),
+                    dropdown(
+                        "soldier2",
+                        "Slot 2",
+                        soldierSpeedos,
+                        "Horizontal Speedo",
+                    ),
+                    dropdown("soldier3", "Slot 3", soldierSpeedos, "Heighto"),
+                    dropdown("soldier4", "Slot 4", soldierSpeedos),
                 ],
             },
             {
@@ -330,7 +363,7 @@ const speedoSections: Section[] = [
                     color("heightoMain", "Main Color"),
                     color("heightoDouble", "Re-Double Color", "bg-m0re-blue"),
                     color("heightoTriple", "Re-Triple Color", "bg-m0re-green"),
-                    color("heightoMax", "Max Velocity Color", "bg-m0re-orange"),
+                    color("heightoMax", "Max Velocity Color", "bg-m0re-yellow"),
                 ],
             },
         ],
@@ -342,9 +375,20 @@ const speedoSections: Section[] = [
             {
                 id: "demomanSlots",
                 settings: [
-                    choice("demoman1", "Slot 1", speedos),
-                    choice("demoman2", "Slot 2", speedos, "Horizontal Speedo"),
-                    choice("demoman3", "Slot 3", speedos, "Vertical Speedo"),
+                    dropdown(
+                        "demoman1",
+                        "Slot 1",
+                        demomanSpeedos,
+                        "Horizontal Speedo",
+                    ),
+                    dropdown(
+                        "demoman2",
+                        "Slot 2",
+                        demomanSpeedos,
+                        "Vertical Speedo",
+                    ),
+                    dropdown("demoman3", "Slot 3", demomanSpeedos),
+                    // also used by the speedo bars
                     toggle("demomanPrecise", "Precise Horizontal Speedo"),
                 ],
             },
@@ -358,18 +402,17 @@ const speedoSections: Section[] = [
                 id: "barSpeedos",
                 title: "Speedos",
                 settings: [
-                    toggle("barHorizontal", "Horizontal Speedo"),
-                    toggle("barVertical", "Vertical Speedo"),
+                    toggle("barHorizontal", "Horizontal Speedo", true),
+                    toggle("barVertical", "Vertical Speedo", true),
                 ],
             },
             {
                 id: "barOptions",
                 title: "Options",
                 settings: [
-                    toggle("barPrecise", "Precise Horizontal Speedo"),
-                    toggle("barCompact", "Compact"),
+                    toggle("barCompact", "Compact", false),
                     toggle("barMarkers", "Markers"),
-                    choice(
+                    buttons(
                         "barBorders",
                         "Borders",
                         ["Disabled", "Minimal", "Outlined"],
@@ -408,16 +451,41 @@ export function getSettingContext(id: string) {
     return section?.groups.find(hasSetting)?.title ?? section?.title ?? "";
 }
 
-/** Short lists are shown as buttons. Longer ones open in a popover. */
-export const isInline = (s: Choice) =>
-    s.options.length <= 3 && s.options.join("").length <= 26;
-
 export const values: Record<string, string | boolean> = $state(
     Object.fromEntries(allSettings.map((s) => [s.id, s.default])),
 );
 
-/** The setting whose popover is open. Only one can be, like TF2's shared popup file. */
-export const ui: { popover: string | null } = $state({ popover: null });
+type Ui = {
+    /** The setting whose picker is open. Only one can be, like TF2's shared popup file. */
+    picker: string | null;
+    /** Where pickers open. Only for comparing the mockups, not a HUD setting. */
+    pickerPlacement: "setting" | "preview";
+    /** Whether any changes haven't been applied yet. */
+    hasChanges: boolean;
+};
+export const ui: Ui = $state({
+    picker: null,
+    pickerPlacement: "setting",
+    hasChanges: false,
+});
+
+/**
+ * In TF2, every setting's alias would also log a shared "pending" file. An alias
+ * can't compare values, so changing a setting back still counts as a change.
+ */
+export function setValue(id: string, value: string | boolean) {
+    values[id] = value;
+    ui.hasChanges = true;
+}
+
+/**
+ * In TF2, this would reload the HUD and all necessary materials, and clear the
+ * "pending" file. Startup would clear that file too, because restarting the game
+ * loads everything.
+ */
+export function applyChanges() {
+    ui.hasChanges = false;
+}
 
 export const cssColor = (id: string) =>
     `var(--color-${String(values[id]).replace("bg-", "")})`;

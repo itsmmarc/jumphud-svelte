@@ -18,7 +18,7 @@
 <section class="border-b border-dev-line">
     <h2>
         <button
-            class="flex h-28 w-full items-center justify-between px-6 text-left text-u-14 font-bold hover:bg-dev-surface"
+            class="flex h-28 w-full items-center justify-between bg-dev-surface px-6 text-left text-u-18 font-bold hover:bg-dev-line"
             aria-expanded={isOpen}
             onclick={ontoggle}
         >

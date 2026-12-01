@@ -1,9 +1,10 @@
 <script lang="ts">
     import Popover from "./Popover.svelte";
+    import { getPreviewImage } from "./previewImages";
     import {
         colorName,
         getSettingContext,
-        isInline,
+        setValue,
         ui,
         values,
         type Choice,
@@ -14,36 +15,25 @@
     type Props = { setting: Setting };
     let { setting }: Props = $props();
 
-    let control: HTMLButtonElement | undefined = $state();
-
     let value = $derived(values[setting.id]);
-    let isOpen = $derived(ui.popover === setting.id);
+    let isOpen = $derived(ui.picker === setting.id);
     let fullName = $derived(
         `${getSettingContext(setting.id)}: ${setting.label}`,
     );
 
-    function handleChange(newValue: string | boolean) {
-        values[setting.id] = newValue;
-    }
-
-    function handlePopover() {
-        ui.popover = isOpen ? null : setting.id;
-    }
-
-    function handleSelect(newValue: string) {
-        handleChange(newValue);
-        ui.popover = null;
-        control?.focus();
+    function handlePicker() {
+        ui.picker = isOpen ? null : setting.id;
     }
 </script>
 
+<!-- Labels are softer than their values. GroupList lists the text sizes. -->
 {#if setting.type === "toggle"}
     <button
-        class="flex h-22 w-full items-center justify-between gap-6 px-6 text-left text-u-11 font-medium hover:bg-dev-surface"
+        class="flex h-22 w-full items-center justify-between gap-6 pr-6 pl-14 text-left text-u-11 text-dev-muted hover:bg-dev-surface hover:text-dev-text"
         role="switch"
         aria-checked={value === true}
         aria-label={fullName}
-        onclick={() => handleChange(!value)}
+        onclick={() => setValue(setting.id, !value)}
     >
         {setting.label}
         <span
@@ -56,37 +46,41 @@
             {#if value}<span class="text-u-11 font-bold">✓</span>{/if}
         </span>
     </button>
-{:else if setting.type === "choice" && setting.tiles}
-    <div class="px-6 py-3">
-        <div class="mb-3 text-u-11 font-medium">{setting.label}</div>
+{:else if setting.type === "choice" && setting.control === "tiles"}
+    <div class="py-3 pr-6 pl-14">
+        <div class="mb-3 text-u-11 text-dev-muted">{setting.label}</div>
         {@render Tiles(setting)}
     </div>
-{:else if setting.type === "choice" && isInline(setting)}
+{:else if setting.type === "choice" && setting.control === "grid"}
+    <div
+        class="flex items-start justify-between gap-6 py-3 pr-6 pl-14 text-u-11 text-dev-muted"
+    >
+        <span class="flex h-20 items-center">{setting.label}</span>
+        {@render Grid(setting)}
+    </div>
+{:else if setting.type === "choice" && setting.control === "buttons"}
     {@const stacked = setting.options.join("").length > 16}
     <div
-        class="px-6 text-u-11 font-medium
-            {stacked
-            ? 'py-3'
-            : 'flex h-24 items-center justify-between gap-6'}"
+        class="pr-6 pl-14 text-u-11 text-dev-muted
+            {stacked ? 'py-3' : 'flex h-24 items-center justify-between gap-6'}"
     >
         <div class={stacked ? "mb-3" : ""}>{setting.label}</div>
         {@render Segments(setting)}
     </div>
 {:else}
     <div
-        class="flex h-24 items-center justify-between gap-6 px-6 text-u-11 font-medium"
+        class="flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         <span>{setting.label}</span>
-        {@render PopoverControl(setting)}
+        {@render PickerControl(setting)}
     </div>
 {/if}
 
-<!-- Only the control opens the popover, so it's always next to the mouse. -->
-{#snippet PopoverControl(item: Choice | Color)}
+<!-- Only the control opens the picker, so a popover is always next to the mouse. -->
+{#snippet PickerControl(item: Choice | Color)}
     <div class="relative shrink-0" data-popover-anchor>
         <button
-            bind:this={control}
-            class="flex h-20 items-center border
+            class="flex h-20 items-center border font-medium text-dev-text
                 {isOpen
                 ? 'border-dev-accent'
                 : 'border-dev-control hover:border-dev-text'}
@@ -95,7 +89,7 @@
                 : 'w-112 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
             aria-expanded={isOpen}
             aria-label="{fullName}, {colorName(value)}"
-            onclick={handlePopover}
+            onclick={handlePicker}
         >
             {#if item.type === "choice"}
                 {value}
@@ -103,49 +97,79 @@
                 >
             {/if}
         </button>
-        {#if isOpen}
-            <Popover setting={item} label={fullName} onselect={handleSelect} />
+        {#if isOpen && ui.pickerPlacement === "setting"}
+            <Popover setting={item} label={fullName} />
         {/if}
     </div>
 {/snippet}
 
 {#snippet Segments(choice: Choice)}
     <div
-        class="flex h-20 border border-dev-control bg-dev-bg"
+        class="flex h-20 border border-dev-control bg-dev-bg font-medium text-dev-text"
+        role="group"
+        aria-label={fullName}
+    >
+        {#each choice.options as option, i (option)}
+            <button
+                class="grow px-5 text-u-10 whitespace-nowrap border-dev-control
+                {i > 0 ? 'border-l' : ''}
+                    {value === option
+                    ? 'bg-dev-accent font-bold text-dev-bg'
+                    : 'hover:bg-dev-line'}"
+                aria-pressed={value === option}
+                onclick={() => setValue(choice.id, option)}>{option}</button
+            >
+        {/each}
+    </div>
+{/snippet}
+
+<!-- Two columns, in the same places as on the screen -->
+{#snippet Grid(choice: Choice)}
+    <div
+        class="grid grid-cols-2 gap-px border border-dev-control bg-dev-control font-medium text-dev-text"
         role="group"
         aria-label={fullName}
     >
         {#each choice.options as option (option)}
             <button
-                class="grow px-5 text-u-10 whitespace-nowrap
+                class="h-20 px-5 text-u-10 whitespace-nowrap
                     {value === option
                     ? 'bg-dev-accent font-bold text-dev-bg'
-                    : 'hover:bg-dev-line'}"
+                    : 'bg-dev-bg hover:bg-dev-line'}"
                 aria-pressed={value === option}
-                onclick={() => handleChange(option)}>{option}</button
+                onclick={() => setValue(choice.id, option)}>{option}</button
             >
         {/each}
     </div>
 {/snippet}
 
 {#snippet Tiles(choice: Choice)}
-    <div class="grid grid-cols-3 gap-4" role="group" aria-label={fullName}>
+    <div class="grid grid-cols-3 gap-4" role="radiogroup" aria-label={fullName}>
         {#each choice.options as option (option)}
-            <button
-                class="border-2 text-u-9
+            <label
+                class="relative cursor-pointer border-2 text-center text-u-9
+                    has-focus-visible:outline-2 has-focus-visible:outline-dev-text
                     {value === option
                     ? 'border-dev-accent bg-dev-accent font-bold text-dev-bg'
                     : 'border-dev-control bg-dev-bg hover:border-dev-text'}"
-                aria-pressed={value === option}
-                onclick={() => handleChange(option)}
             >
-                <!-- stands in for an in-game screenshot -->
-                <span
-                    class="dev-grid grid h-36 place-items-center bg-dev-surface font-normal text-dev-muted"
-                    aria-hidden="true">image</span
-                >
+                <input
+                    class="sr-only"
+                    type="radio"
+                    name={choice.id}
+                    checked={value === option}
+                    onchange={() => setValue(choice.id, option)}
+                />
+                <img
+                    src={getPreviewImage(choice.id, option)}
+                    alt=""
+                    class="h-45 w-full bg-dev-surface
+                        {choice.id === 'viewmodels'
+                        ? 'object-contain'
+                        : 'object-cover'}"
+                />
                 <span class="block py-2">{option}</span>
-            </button>
+            </label>
         {/each}
     </div>
 {/snippet}
