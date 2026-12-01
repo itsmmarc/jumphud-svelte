@@ -11,9 +11,11 @@
 </script>
 
 <header
-    class="dev-grid flex h-36 shrink-0 items-stretch border-b border-dev-line bg-dev-surface"
+    class="menu-header menu-texture flex h-36 shrink-0 items-stretch border-b border-dev-line bg-dev-surface"
 >
-    <h1 class="flex items-center px-10 text-u-24 font-bold">HUD Settings</h1>
+    <h1 class="menu-heading flex items-center px-10 text-u-24 font-bold">
+        HUD Settings
+    </h1>
     {@render children?.()}
     <div class="ml-auto flex items-center gap-8 pr-6">
         <!-- hud version -->

@@ -4,7 +4,7 @@
 </script>
 
 <button
-    class="grid size-24 shrink-0 place-items-center text-u-13 font-bold hover:bg-dev-text hover:text-dev-bg"
+    class="menu-close grid size-24 shrink-0 place-items-center text-u-13 font-bold hover:bg-dev-hover hover:text-dev-on-hover"
     aria-label={label}
     {onclick}>✕</button
 >

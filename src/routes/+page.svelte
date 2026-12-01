@@ -26,13 +26,13 @@
     4:3 (640 units wide) and 5:4 (600), and is centered on wider screens.
 -->
 <main
-    class="flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
+    class="menu-frame flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
 >
     <MenuHeader>
         <PageNav current={pageId} onselect={handlePage} tabs />
     </MenuHeader>
     <div class="grid min-h-0 grow grid-cols-[minmax(0,1fr)_--spacing(280)]">
-        <div class="min-h-0 overflow-y-auto" data-scroll>
+        <div class="menu-list min-h-0 overflow-y-auto" data-scroll>
             {#each current.sections as section (section.id)}
                 <SectionAccordion
                     {section}

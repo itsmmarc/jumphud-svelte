@@ -25,6 +25,12 @@
     --color-dev-muted: #b5b7a5;
     --color-dev-text: #ecebdd;
     --color-dev-accent: #8fc31f;
+    --color-dev-selected: #8fc31f;
+    --color-dev-on-selected: #1b1c17;
+    --color-dev-hover: #55574a;
+    --color-dev-on-hover: #ecebdd;
+    --color-dev-hover-edge: #ecebdd;
+    --color-dev-hover-row: #2a2b24;
 
     /* customization colors */
     --color-m0re-white: rgb(255, 255, 255);
@@ -61,5 +67,6 @@
 }
 
 * {
-    font-family: var(--font-space-grotesk);
+    /* The mockup themes set --font-menu */
+    font-family: var(--font-menu, var(--font-space-grotesk));
 }

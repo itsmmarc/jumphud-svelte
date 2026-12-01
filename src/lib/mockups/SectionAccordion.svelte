@@ -19,11 +19,11 @@
 <section class="border-b border-dev-line">
     <h2>
         <button
-            class="flex h-28 w-full items-center gap-6 bg-dev-surface px-6 text-left text-u-18 font-bold hover:bg-dev-line"
+            class="menu-section flex h-28 w-full items-center gap-6 bg-dev-surface px-6 text-left text-u-18 font-bold hover:bg-dev-hover hover:text-dev-on-hover"
             aria-expanded={isOpen}
             onclick={ontoggle}
         >
-            {section.title}
+            <span class="menu-heading">{section.title}</span>
             <Tags tags={section.tags} />
             <span
                 class="ml-auto text-u-10 {isOpen

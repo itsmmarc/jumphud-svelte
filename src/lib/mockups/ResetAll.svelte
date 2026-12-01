@@ -13,17 +13,17 @@
 -->
 <div class="relative" data-keep-picker>
     <button
-        class="h-20 border bg-dev-bg px-6 text-u-10 font-medium whitespace-nowrap
+        class="menu-button menu-reset h-20 border bg-dev-bg px-6 text-u-10 font-medium whitespace-nowrap
             {isOpen
             ? 'border-dev-accent'
-            : 'border-dev-control hover:border-dev-text'}"
+            : 'border-dev-control'}"
         aria-expanded={isOpen}
         onclick={() => (ui.picker = isOpen ? null : "resetAll")}
         >Reset All</button
     >
     {#if isOpen}
         <div
-            class="absolute top-full right-0 z-30 w-200 border border-dev-accent bg-dev-bg p-8"
+            class="menu-popover absolute top-full right-0 z-30 w-200 border border-dev-accent bg-dev-bg p-8"
             role="dialog"
             aria-label="Reset all settings?"
         >
@@ -34,11 +34,11 @@
             </p>
             <div class="grid grid-cols-2 gap-4 text-u-11 font-bold">
                 <button
-                    class="h-24 border border-dev-control hover:border-dev-text"
+                    class="menu-button h-24 border border-dev-control"
                     onclick={() => (ui.picker = null)}>Cancel</button
                 >
                 <button
-                    class="h-24 border border-dev-text bg-dev-text text-dev-bg hover:border-dev-accent hover:bg-dev-accent"
+                    class="menu-confirm h-24 border border-dev-text bg-dev-text text-dev-bg"
                     onclick={resetAll}>Reset</button
                 >
             </div>

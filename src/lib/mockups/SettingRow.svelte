@@ -1,7 +1,7 @@
 <script lang="ts">
     import Popover from "./Popover.svelte";
     import Tags from "./Tags.svelte";
-    import { crosshairFont } from "./fonts";
+    import { crosshairFont, fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
     import {
         colorName,
@@ -23,15 +23,38 @@
         `${getSettingContext(setting.id)}: ${setting.label}`,
     );
 
+    const TILE = 72;
+
+    /**
+     * The sizes of buttons that share a control. The lines between them are on
+     * the edges of the tiles, so the first and last are 2 smaller, because the
+     * control is 2 away from the tile's edges.
+     */
+    const trackSizes = (count: number, size: number) =>
+        Array.from({ length: count }, (_, i) =>
+            i === 0 || i === count - 1 ? size - 2 : size,
+        );
+    const gridTracks = (count: number, size: number) =>
+        trackSizes(count, size)
+            .map((track) => `minmax(0, ${track}fr)`)
+            .join(" ");
+    const units = (count: number) => `calc(var(--spacing) * ${count})`;
+
     function handlePicker() {
         ui.picker = isOpen ? null : setting.id;
     }
 </script>
 
-<!-- Labels are softer than their values. GroupList lists the text sizes. -->
+<!--
+    Labels are softer than their values. GroupList lists the text sizes.
+
+    Controls fit the background tiles: they're a number of tiles wide and 24-tall
+    rows high, minus 2 on each side. The tiles' right edge is 4 from the right of
+    the list, so controls are 6 from it (pr-6).
+-->
 {#if setting.type === "toggle"}
     <button
-        class="flex h-22 w-full items-center justify-between gap-6 pr-6 pl-14 text-left text-u-11 text-dev-muted hover:bg-dev-surface hover:text-dev-text"
+        class="menu-row flex h-24 w-full items-center justify-between gap-6 pr-6 pl-14 text-left text-u-11 text-dev-muted hover:bg-dev-hover-row hover:text-dev-text"
         role="switch"
         aria-checked={value === true}
         aria-label={fullName}
@@ -39,39 +62,52 @@
     >
         {@render Label()}
         <span
-            class="grid size-14 shrink-0 place-items-center border
+            class="menu-check grid size-14 shrink-0 place-items-center border
                 {value
-                ? 'border-dev-accent bg-dev-accent text-dev-bg'
+                ? 'border-dev-selected bg-dev-selected text-dev-on-selected'
                 : 'border-dev-control bg-dev-bg'}"
+            data-on={value}
             aria-hidden="true"
         >
             {#if value}<span class="text-u-11 font-bold">✓</span>{/if}
         </span>
     </button>
 {:else if setting.type === "choice" && setting.control === "tiles"}
-    <div class="py-3 pr-6 pl-14">
-        <div class="mb-3 text-u-11 text-dev-muted">{@render Label()}</div>
-        {@render Tiles(setting)}
+    <div class="menu-row">
+        <div class="flex h-24 items-center pl-14 text-u-11 text-dev-muted">
+            {@render Label()}
+        </div>
+        <!-- Starts its own background tiles, so each image is on one -->
+        <div class="menu-panels flex justify-end pr-4">
+            {@render Tiles(setting)}
+        </div>
     </div>
 {:else if setting.type === "choice" && setting.control === "grid"}
     <div
-        class="flex items-start justify-between gap-6 py-3 pr-6 pl-14 text-u-11 text-dev-muted"
+        class="menu-row flex items-start justify-between gap-6 py-2 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         <div class="flex h-20 items-center">{@render Label()}</div>
         {@render Grid(setting)}
     </div>
 {:else if setting.type === "choice" && setting.control === "buttons"}
-    {@const stacked = setting.options.join("").length > 16}
+    {@const stacked =
+        setting.options.length > 2 && setting.options.join("").length > 16}
     <div
-        class="pr-6 pl-14 text-u-11 text-dev-muted
-            {stacked ? 'py-3' : 'flex h-24 items-center justify-between gap-6'}"
+        class="menu-row pr-6 pl-14 text-u-11 text-dev-muted
+            {stacked
+            ? 'flex h-48 flex-col'
+            : 'flex h-24 items-center justify-between gap-6'}"
     >
-        <div class={stacked ? "mb-3" : ""}>{@render Label()}</div>
-        {@render Segments(setting)}
+        <div class={stacked ? "flex h-24 items-center" : ""}>
+            {@render Label()}
+        </div>
+        <div class={stacked ? "mt-2 self-end" : ""}>
+            {@render Segments(setting)}
+        </div>
     </div>
 {:else if setting.type === "slider"}
     <label
-        class="flex h-24 items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+        class="menu-row flex h-24 items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         {@render Label()}
         <input
@@ -87,7 +123,7 @@
     </label>
 {:else}
     <div
-        class="flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+        class="menu-row flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         {@render Label()}
         {@render PickerControl(setting)}
@@ -108,12 +144,12 @@
             class="flex h-20 items-center border font-medium text-dev-text
                 {isOpen
                 ? 'border-dev-accent'
-                : 'border-dev-control hover:border-dev-text'}
+                : 'border-dev-control'}
                 {item.type === 'color'
-                ? `w-36 ${value}`
+                ? `menu-swatch w-68 ${value}`
                 : item.control === 'glyphs'
-                  ? 'w-48 justify-between bg-dev-bg px-5'
-                  : 'w-112 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
+                  ? 'menu-button w-68 justify-between bg-dev-bg px-5'
+                  : 'menu-button w-140 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
             aria-expanded={isOpen}
             aria-label="{fullName}, {colorName(value)}"
             onclick={handlePicker}
@@ -122,6 +158,13 @@
                 {#if item.control === "glyphs"}
                     <span class="text-u-18" style:font-family={crosshairFont}
                         >{value}</span
+                    >
+                {:else if item.control === "fonts"}
+                    <!-- In its own font, like in the list. The longest names
+                         only fit because their fonts are narrow. -->
+                    <span
+                        class="tracking-normal"
+                        style:font={fonts[String(value)]}>{value}</span
                     >
                 {:else}
                     {value}
@@ -138,17 +181,19 @@
 
 {#snippet Segments(choice: Choice)}
     <div
-        class="flex h-20 border border-dev-control bg-dev-bg font-medium text-dev-text"
+        class="menu-segments flex h-20 border border-dev-control bg-dev-bg font-medium text-dev-text"
+        style:width={units(choice.options.length * TILE - 4)}
         role="group"
         aria-label={fullName}
     >
         {#each choice.options as option, i (option)}
             <button
-                class="grow px-5 text-u-10 whitespace-nowrap border-dev-control
+                class="menu-option min-w-0 text-u-10 whitespace-nowrap border-dev-control
                 {i > 0 ? 'border-l' : ''}
                     {value === option
-                    ? 'bg-dev-accent font-bold text-dev-bg'
-                    : 'hover:bg-dev-line'}"
+                    ? 'bg-dev-selected font-bold text-dev-on-selected'
+                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                style:flex="{trackSizes(choice.options.length, TILE)[i]} 0 0"
                 aria-pressed={value === option}
                 onclick={() => setValue(choice.id, option)}>{option}</button
             >
@@ -158,18 +203,25 @@
 
 <!-- Positions are in the same places as on the screen. -->
 {#snippet Grid(choice: Choice)}
+    {@const columns = choice.columns ?? 2}
+    {@const rows = Math.ceil(choice.options.length / columns)}
+    <!-- Short options, like sizes, are half a tile wide -->
+    {@const size = columns > 3 ? TILE / 2 : TILE}
     <div
-        class="grid gap-px border border-dev-control bg-dev-control font-medium text-dev-text"
-        style:grid-template-columns="repeat({choice.columns ?? 2}, auto)"
+        class="menu-segments grid gap-px border border-dev-control bg-dev-control font-medium text-dev-text"
+        style:width={units(columns * size - 4)}
+        style:height={units(rows * 24 - 4)}
+        style:grid-template-columns={gridTracks(columns, size)}
+        style:grid-template-rows={gridTracks(rows, 24)}
         role="group"
         aria-label={fullName}
     >
         {#each choice.options as option (option)}
             <button
-                class="h-20 px-5 text-u-10 whitespace-nowrap
+                class="menu-option text-u-10 whitespace-nowrap
                     {value === option
-                    ? 'bg-dev-accent font-bold text-dev-bg'
-                    : 'bg-dev-bg hover:bg-dev-line'}"
+                    ? 'bg-dev-selected font-bold text-dev-on-selected'
+                    : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-pressed={value === option}
                 onclick={() => setValue(choice.id, option)}>{option}</button
             >
@@ -178,14 +230,23 @@
 {/snippet}
 
 {#snippet Tiles(choice: Choice)}
-    <div class="grid grid-cols-3 gap-4" role="radiogroup" aria-label={fullName}>
+    <div
+        class="grid auto-rows-[--spacing(72)]"
+        style:grid-template-columns="repeat({Math.min(
+            choice.options.length,
+            3,
+        )}, {units(TILE)})"
+        role="radiogroup"
+        aria-label={fullName}
+    >
         {#each choice.options as option (option)}
             <label
-                class="relative cursor-pointer border-2 text-center text-u-9
+                class="menu-tile relative m-2 flex cursor-pointer flex-col border-2 text-center text-u-9
                     has-focus-visible:outline-2 has-focus-visible:outline-dev-text
                     {value === option
-                    ? 'border-dev-accent bg-dev-accent font-bold text-dev-bg'
-                    : 'border-dev-control bg-dev-bg hover:border-dev-text'}"
+                    ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
+                    : 'border-dev-control bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+                data-selected={value === option}
             >
                 <input
                     class="sr-only"
@@ -197,10 +258,11 @@
                 <img
                     src={getPreviewImage(choice.id, option)}
                     alt=""
-                    class="h-45 w-full bg-dev-surface
+                    class="min-h-0 w-full grow bg-dev-surface
                         {['viewmodels', 'tfXhairStyle'].includes(choice.id)
                         ? 'object-contain'
-                        : 'object-cover'}"
+                        : 'object-cover'}
+                        {option === 'Detailed' ? 'object-left' : ''}"
                 />
                 <span class="block py-2">{option}</span>
             </label>

@@ -35,13 +35,13 @@
 
 <div
     bind:this={element}
-    class="absolute right-0 z-20 border border-dev-accent bg-dev-bg text-dev-text
+    class="menu-popover absolute right-0 z-20 border border-dev-accent bg-dev-bg text-dev-text
         {opensUp ? 'bottom-full' : 'top-full'}
         {setting.type !== 'choice'
         ? ''
         : ['fonts', 'glyphs'].includes(setting.control)
           ? 'w-max'
-          : 'w-112'}"
+          : 'w-140'}"
     role="group"
     aria-label={label}
 >

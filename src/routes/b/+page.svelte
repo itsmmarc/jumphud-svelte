@@ -21,17 +21,17 @@
 </script>
 
 <main
-    class="flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
+    class="menu-frame flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
 >
     <MenuHeader />
     <div
         class="grid min-h-0 grow grid-cols-[--spacing(84)_minmax(0,1fr)_--spacing(220)]"
     >
-        <div class="border-r border-dev-line bg-dev-surface">
+        <div class="menu-sidebar border-r border-dev-line bg-dev-surface">
             <PageNav current={pageId} onselect={handlePage} />
         </div>
 
-        <div class="min-h-0 overflow-y-auto" data-scroll>
+        <div class="menu-list min-h-0 overflow-y-auto" data-scroll>
             {#each current.sections as section (section.id)}
                 <SectionAccordion
                     {section}

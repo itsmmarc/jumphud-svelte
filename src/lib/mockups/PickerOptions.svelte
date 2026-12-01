@@ -51,8 +51,8 @@
             <button
                 class="border text-u-8
                     {isSelected
-                    ? 'border-dev-accent bg-dev-accent font-bold text-dev-bg'
-                    : 'border-dev-control bg-dev-bg hover:border-dev-text'}"
+                    ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
+                    : 'border-dev-control bg-dev-bg hover:border-dev-hover-edge hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(color)}
             >
@@ -66,10 +66,10 @@
         {#each m0reColors as color (color)}
             {@const isSelected = values[setting.id] === color}
             <button
-                class="grid size-22 place-items-center border-2 {color}
+                class="menu-color grid size-22 place-items-center border-2 {color}
                     {isSelected
                     ? 'border-dev-accent'
-                    : 'border-dev-line hover:border-dev-text'}"
+                    : 'border-dev-line hover:border-dev-hover-edge'}"
                 aria-label={colorName(color)}
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(color)}
@@ -95,10 +95,10 @@
         {#each setting.options as option (option)}
             {@const isSelected = values[setting.id] === option}
             <button
-                class="grid h-20 min-w-20 place-items-center text-u-18 leading-none
+                class="menu-item menu-glyph grid h-20 min-w-20 place-items-center text-u-18 leading-none
                     {isSelected
-                    ? 'bg-dev-accent text-dev-bg'
-                    : 'hover:bg-dev-line'}"
+                    ? 'bg-dev-selected text-dev-on-selected'
+                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-label="Style {option}"
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(option)}
@@ -122,12 +122,12 @@
         {#each setting.options as option (option)}
             {@const isSelected = values[setting.id] === option}
             <button
-                class="h-20 px-5 text-left text-u-10 whitespace-nowrap
+                class="menu-item h-20 px-5 text-left text-u-10 whitespace-nowrap
                     {isSelected
-                    ? 'bg-dev-accent font-bold text-dev-bg'
+                    ? 'bg-dev-selected font-bold text-dev-on-selected'
                     : inPanel
-                      ? 'bg-dev-surface hover:bg-dev-line'
-                      : 'hover:bg-dev-line'}"
+                      ? 'bg-dev-surface hover:bg-dev-hover hover:text-dev-on-hover'
+                      : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(option)}
             >

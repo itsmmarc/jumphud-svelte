@@ -1,0 +1,1162 @@
+/*
+ * Each theme sets the colors, then restyles parts of the menu using the menu-*
+ * classes. These styles aren't in a layer, so they override Tailwind's classes.
+ * They don't change any sizes, so every theme has the same layout.
+ *
+ * In TF2, gradients, soft edges and rounded corners would be images. The rest
+ * would be colors, borders and fonts. app.css has Dev Green's colors.
+ *
+ * --color-dev-bg has to be solid, because it's also used as a text color. To
+ * make a see-through menu, change the background of its parts instead.
+ */
+
+/* Only used directly on text, so tags keep the menu font. */
+.menu-heading {
+    font-family: var(
+        --font-heading,
+        var(--font-menu, var(--font-space-grotesk))
+    );
+}
+
+/*
+ * Hover is always weaker than selected. Dev Green's is gray, and the other
+ * themes' match their styles. The hover colors are for flat parts. These are
+ * for outlines, because themes set their own border colors. Reset All is red,
+ * at the end of this file.
+ *
+ * Old JumpHUD copies the current HUD, so it doesn't use any of these. :where()
+ * leaves it out without changing which styles override each other.
+ */
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-button:hover,
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-swatch:hover,
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-tile:hover,
+:where([data-theme]:not([data-theme="jumphud"]))
+    .menu-row:is(button):hover
+    .menu-check {
+    border-color: var(--color-dev-hover-edge);
+}
+
+/* A thin border is hard to see next to some colors */
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-swatch:hover {
+    outline: var(--spacing) solid var(--color-dev-hover-edge);
+    outline-offset: 0;
+}
+
+:where([data-theme]:not([data-theme="jumphud"]))
+    .menu-section:hover
+    > [aria-hidden] {
+    color: var(--color-dev-hover-edge);
+}
+
+[data-theme="dev"] .menu-apply[data-changed="true"]:hover {
+    border-color: #cdf27a;
+    background: #a6da3d;
+}
+
+/* Its font is wide, so this gives "Clip & Reserve" more space */
+[data-theme="dev"] .menu-option {
+    letter-spacing: -0.03em;
+}
+
+[data-theme="dev"] .menu-texture {
+    background-image:
+        linear-gradient(rgb(236 235 221 / 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(236 235 221 / 0.06) 1px, transparent 1px);
+    background-size: calc(var(--spacing) * 18) calc(var(--spacing) * 18);
+}
+
+/*
+ * Momentum Mod. The colors, fonts and button styles are from its UI code:
+ * github.com/momentum-mod/panorama (styles/config.scss and
+ * styles/components/settings.scss). The selected blue is darker than its
+ * #57c8ff to #1896d3, so white text is easier to read without a strong shadow.
+ */
+[data-theme="momentum"] {
+    --color-dev-bg: #141414;
+    --color-dev-surface: #2a2a2a;
+    --color-dev-line: #414141;
+    --color-dev-control: #828282;
+    --color-dev-muted: #c8c8c8;
+    --color-dev-text: #ffffff;
+    --color-dev-accent: #57c8ff;
+    --color-dev-selected: #1279ad;
+    --color-dev-on-selected: #ffffff;
+    --color-dev-hover: #16445e;
+    --color-dev-on-hover: #ffffff;
+    --color-dev-hover-edge: #57c8ff;
+    --color-dev-hover-row: rgb(87 200 255 / 0.1);
+    --font-menu: "Roboto", sans-serif;
+    --font-heading: "Bebas Neue", "Roboto", sans-serif;
+    --blue: linear-gradient(#167fb4, #0f6591);
+
+    .menu-frame {
+        border-color: black;
+        background: rgb(15 15 15 / 0.95);
+    }
+
+    .menu-header,
+    .menu-sidebar,
+    .menu-footer {
+        background: rgb(0 0 0 / 0.5);
+    }
+
+    .menu-nav {
+        background: none;
+    }
+
+    .menu-heading,
+    .menu-button,
+    .menu-option {
+        font-family: var(--font-heading);
+        /* Bebas Neue only has one weight, so don't add a fake bold */
+        font-synthesis: none;
+        letter-spacing: 0.03em;
+    }
+
+    /* Momentum only gets lighter, so this adds its blue */
+    .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(
+            rgb(24 150 211 / 0.04),
+            rgb(24 150 211 / 0.18)
+        );
+        box-shadow: inset 0 calc(var(--spacing) * -1) rgb(24 150 211 / 0.6);
+    }
+
+    .menu-sidebar .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(
+            90deg,
+            rgb(24 150 211 / 0.18),
+            rgb(24 150 211 / 0.04)
+        );
+        box-shadow: inset var(--spacing) 0 rgb(24 150 211 / 0.6);
+    }
+
+    .menu-tab[aria-current] {
+        background: linear-gradient(
+            rgb(255 255 255 / 0.04),
+            rgb(255 255 255 / 0.14)
+        );
+        box-shadow: inset 0 calc(var(--spacing) * -2) #1896d3;
+    }
+
+    .menu-sidebar .menu-tab[aria-current] {
+        box-shadow: inset calc(var(--spacing) * 2) 0 #1896d3;
+    }
+
+    .menu-section {
+        background: linear-gradient(
+            rgb(255 255 255 / 0.12),
+            rgb(255 255 255 / 0.07)
+        );
+
+        &:hover {
+            background: linear-gradient(
+                90deg,
+                rgb(24 150 211 / 0.45),
+                rgb(24 150 211 / 0.12)
+            );
+            box-shadow: inset var(--spacing) 0 #57c8ff;
+        }
+    }
+
+    /* Each setting is in its own box. It's drawn as a background, so it
+       doesn't take any space from the controls. */
+    .menu-row {
+        --box: rgb(255 255 255 / 0.04);
+        background: linear-gradient(var(--box), var(--box)) no-repeat
+            calc(var(--spacing) * 8) 0 / calc(100% - var(--spacing) * 10)
+            calc(100% - var(--spacing));
+
+        &:hover {
+            --box: var(--color-dev-hover-row);
+        }
+    }
+
+    .menu-button,
+    .menu-segments {
+        border-color: rgb(0 0 0 / 0.6);
+        border-radius: 2px;
+        background: linear-gradient(
+            rgb(255 255 255 / 0.22),
+            rgb(255 255 255 / 0.14)
+        );
+    }
+
+    .menu-segments {
+        overflow: hidden;
+    }
+
+    .menu-button:hover,
+    .menu-option:hover {
+        background: linear-gradient(
+            rgb(87 200 255 / 0.34),
+            rgb(24 150 211 / 0.3)
+        );
+    }
+
+    .menu-option {
+        border-color: rgb(0 0 0 / 0.6);
+        background: none;
+    }
+
+    .menu-option[aria-pressed="true"],
+    .menu-apply[data-changed="true"] {
+        background: var(--blue);
+    }
+
+    .menu-apply[data-changed="true"]:hover {
+        background: linear-gradient(#1b8bc3, #1173a5);
+        color: white;
+    }
+
+    .menu-check {
+        border-color: transparent;
+        border-radius: 3px;
+        background: rgb(255 255 255 / 0.2);
+
+        &[data-on="true"] {
+            background: #1279ad;
+        }
+    }
+
+    .menu-popover {
+        border-color: black;
+        background: #0f0f0f;
+    }
+}
+
+/*
+ * Portal 2. Its menus use light gray tiles with thin gaps and shaded edges,
+ * gray buttons with soft edges that turn light blue when clicked, and black
+ * bars with white text for lists. These are drawn here, not copied from its
+ * images. It uses Univers Condensed, so this uses a similar free font. The two
+ * portal colors have their own meanings: blue is selected, and orange is for
+ * hovering and for changes to apply.
+ */
+[data-theme="portal"] {
+    --color-dev-bg: #d9d9d9;
+    --color-dev-surface: #c9cbcc;
+    --color-dev-line: #aaadaf;
+    --color-dev-control: #686c6f;
+    --color-dev-muted: #383c3f;
+    --color-dev-text: #0d0d0d;
+    --color-dev-accent: #1b628f;
+    --color-dev-selected: #9cd5ed;
+    --color-dev-on-selected: #0d0d0d;
+    --color-dev-hover: #f5d8a5;
+    --color-dev-on-hover: #0d0d0d;
+    --color-dev-hover-edge: #a85a00;
+    --color-dev-hover-row: rgb(255 155 0 / 0.18);
+    --font-menu: "Roboto Condensed", "Arial Narrow", sans-serif;
+    --tile: calc(var(--spacing) * 72);
+    --soft-edge: inset 0 0 calc(var(--spacing) * 5);
+
+    .menu-frame {
+        border-color: #5c6063;
+        background:
+            linear-gradient(
+                90deg,
+                rgb(80 86 90 / 0.3),
+                transparent 8% 92%,
+                rgb(80 86 90 / 0.3)
+            ),
+            linear-gradient(transparent 80%, rgb(80 86 90 / 0.35)),
+            linear-gradient(
+                    rgb(70 75 78 / 0.3) 1px,
+                    rgb(255 255 255 / 0.5) 1px 2px,
+                    transparent 2px
+                )
+                0 0 / var(--tile) var(--tile),
+            linear-gradient(
+                    90deg,
+                    rgb(70 75 78 / 0.3) 1px,
+                    rgb(255 255 255 / 0.5) 1px 2px,
+                    transparent 2px
+                )
+                0 0 / var(--tile) var(--tile),
+            #d9d9d9;
+    }
+
+    .menu-header {
+        border-color: #7d8285;
+        background: linear-gradient(#f1f2f2, #d3d5d6);
+    }
+
+    .menu-nav,
+    .menu-footer {
+        background: none;
+    }
+
+    /* These cover the tile gaps, so the lines don't go through any text */
+    section,
+    .menu-sidebar {
+        background: #d9d9d9;
+    }
+
+    .menu-section {
+        background: #e8e9e9;
+    }
+
+    .menu-section:hover {
+        background: linear-gradient(90deg, #f8d698, #eeebe5);
+    }
+
+    .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(
+            rgb(255 155 0 / 0.04),
+            rgb(255 155 0 / 0.42)
+        );
+        box-shadow: inset 0 calc(var(--spacing) * -2) #ff9b00;
+    }
+
+    .menu-sidebar .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(
+            90deg,
+            rgb(255 155 0 / 0.42),
+            rgb(255 155 0 / 0.04)
+        );
+        box-shadow: inset calc(var(--spacing) * 2) 0 #ff9b00;
+    }
+
+    .menu-tab[aria-current],
+    .menu-item[aria-pressed="true"] {
+        background: #141414;
+        color: #f0f0f0;
+    }
+
+    .menu-button,
+    .menu-segments {
+        border-color: #686c6f;
+        border-radius: calc(var(--spacing) * 2);
+        background: #c6c8c9;
+    }
+
+    .menu-segments {
+        overflow: hidden;
+    }
+
+    .menu-button,
+    .menu-option {
+        box-shadow: var(--soft-edge) rgb(50 56 60 / 0.4);
+    }
+
+    .menu-option {
+        background: #c6c8c9;
+    }
+
+    .menu-button:hover,
+    .menu-option:hover {
+        background: #fbf3e4;
+        box-shadow: var(--soft-edge) rgb(232 130 0 / 0.9);
+    }
+
+    .menu-option[aria-pressed="true"] {
+        background: #9cd5ed;
+        box-shadow: var(--soft-edge) rgb(27 98 143 / 0.6);
+    }
+
+    .menu-apply[data-changed="true"] {
+        border-color: #8f5600;
+        background: #ff9b00;
+        box-shadow: var(--soft-edge) rgb(150 80 0 / 0.6);
+
+        &:hover {
+            background: #ffb540;
+            color: #0d0d0d;
+        }
+    }
+
+    .menu-check {
+        border-color: #686c6f;
+        border-radius: calc(var(--spacing) * 1);
+        background: #ebecec;
+
+        &[data-on="true"] {
+            border-color: #1b628f;
+            background: #9cd5ed;
+        }
+    }
+}
+
+/*
+ * The current JumpHUD menu, as closely as this layout allows. Don't apply
+ * changes made for other themes here, even to make text easier to read. If the
+ * HUD changes, copy its values again.
+ *
+ * Colors are from colors_scheme.res, with their names beside them. The rest is
+ * from hud_customization_frame.res and the files for its pages. Buttons that
+ * don't set their own colors use the Button.* ones: white text on
+ * Button_Bright, then black text on Button_Hover.
+ *
+ * Accordions, dropdown buttons, button groups and tags aren't in the HUD, so
+ * they use its colors. It doesn't mark the open page or selected options
+ * either. Pages use its marker for the selected font, and options use a white
+ * border.
+ */
+[data-theme="jumphud"] {
+    --color-dev-bg: #0f0f0f; /* Background_Darkest */
+    --color-dev-surface: #101111; /* Background_Dark and Button_Bright */
+    --color-dev-line: #444444; /* Background_Bright */
+    --color-dev-control: #686564; /* CustomizationOptionBG */
+    --color-dev-muted: #aeb2b2; /* Gray */
+    --color-dev-text: #ffffff; /* White */
+    --color-dev-accent: #62dbdc; /* Menu_Accent */
+    --color-dev-selected: #3a8283; /* Highlight_Color_Dark */
+    --color-dev-on-selected: #ffffff;
+    --color-dev-hover: #51b5b6; /* Button_Hover */
+    --color-dev-on-hover: #000000; /* Button.ArmedTextColor */
+    --color-dev-hover-edge: #000000; /* BorderSelectionBlack, for colors */
+    --color-dev-hover-row: #51b5b6; /* Button_Hover */
+    --font-menu: "Local Coolvetica Bold", "Inter Tight", Arial, sans-serif;
+    /* BorderSelectionGray has three 1-pixel lines */
+    --gray-border: inset 0 0 0 3px #aeb2b2;
+
+    .menu-frame {
+        border-color: transparent;
+        background: none;
+    }
+
+    /* TransparentBlack */
+    .menu-header,
+    .menu-sidebar {
+        border-color: transparent;
+        background: rgb(0 0 0 / 0.78);
+    }
+
+    /* IsItTransparentBlack */
+    .menu-list,
+    .menu-preview {
+        border-color: transparent;
+        background: rgb(0 0 0 / 0.98);
+    }
+
+    .menu-nav,
+    .menu-footer {
+        background: none;
+    }
+
+    .menu-heading {
+        text-transform: uppercase;
+    }
+
+    .menu-tab .menu-heading {
+        font-family: "Local Coolvetica", var(--font-menu);
+        font-style: italic;
+        text-transform: none;
+    }
+
+    .menu-tab {
+        background: #101111;
+
+        &:hover {
+            background: #51b5b6;
+            color: black;
+        }
+    }
+
+    /* Selected_Bar, which the HUD uses for the selected font */
+    .menu-tab[aria-current] {
+        background: #101111;
+        box-shadow: inset 0 calc(var(--spacing) * -2) #62dbdc;
+        color: white;
+    }
+
+    .menu-sidebar .menu-tab[aria-current],
+    .menu-item[aria-pressed="true"] {
+        box-shadow: inset calc(var(--spacing) * 2) 0 #62dbdc;
+    }
+
+    /* Headings have a line that fades out, instead of a filled bar */
+    section {
+        border-color: transparent;
+    }
+
+    .menu-section {
+        background: linear-gradient(90deg, #444444, transparent) no-repeat
+            bottom left / 100% calc(var(--spacing) * 2);
+        color: #aeb2b2;
+
+        &:hover,
+        &[aria-expanded="true"] {
+            color: white;
+        }
+    }
+
+    /* Button_Bright */
+    .menu-button {
+        background: #101111;
+
+        &:hover {
+            background: #51b5b6;
+            color: black;
+        }
+    }
+
+    /* Options only get a border, so their background doesn't change */
+    .menu-segments,
+    .menu-option,
+    .menu-option:hover {
+        background: #0f0f0f;
+        color: #aeb2b2;
+    }
+
+    .menu-option:hover {
+        box-shadow: var(--gray-border);
+    }
+
+    .menu-option[aria-pressed="true"] {
+        background: #444444;
+        box-shadow: inset 0 0 0 var(--spacing) white;
+        color: white;
+    }
+
+    .menu-tile:not([data-selected="true"]),
+    .menu-tile:not([data-selected="true"]):hover {
+        background: #0f0f0f;
+        color: #aeb2b2;
+    }
+
+    .menu-tile:not([data-selected="true"]):hover {
+        border-color: #aeb2b2;
+    }
+
+    /* The text is on separate labels in the HUD, so it stays white */
+    .menu-item:hover {
+        color: white;
+    }
+
+    .menu-glyph:not([aria-pressed="true"]):hover {
+        background: none;
+        box-shadow: var(--gray-border);
+    }
+
+    .menu-item[aria-pressed="true"] {
+        background: none;
+        color: white;
+    }
+
+    /* BorderSelectionBlack, or BorderSelectionWhite on black */
+    .menu-swatch:hover {
+        border-color: black;
+        box-shadow: inset 0 0 0 1px black;
+
+        &:where(.bg-m0re-black) {
+            border-color: white;
+            box-shadow: inset 0 0 0 1px white;
+        }
+    }
+
+    .menu-color:where(.bg-m0re-black):hover {
+        border-color: white;
+    }
+
+    /* Only the row changes on hover, not the checkbox */
+    .menu-check {
+        border-color: white;
+        background: black;
+        color: white;
+    }
+
+    /* Button_Red and Button_Red_Hover */
+    .menu-close {
+        background: #be3c3c;
+
+        &:hover {
+            background: #781919;
+            color: white;
+        }
+    }
+
+    .menu-reset {
+        border-color: transparent;
+        background: #c8aa41;
+        color: white;
+
+        &:hover {
+            background: #967832;
+            color: black;
+        }
+    }
+
+    /* Button_Green and Button_Green_Hover. It's always green, even when there
+       aren't any changes. */
+    .menu-apply,
+    .menu-apply[data-changed="true"] {
+        border-color: transparent;
+        background: #4b6923;
+        color: white;
+
+        &:hover {
+            background: #374b19;
+            color: black;
+        }
+    }
+
+    .menu-popover[role="dialog"] {
+        background: #1e1e1e;
+    }
+
+    /* Red */
+    .menu-confirm {
+        border-color: transparent;
+        background: #101111;
+        color: #bd3b3d;
+
+        &:hover {
+            background: #bd3b3d;
+            color: white;
+        }
+    }
+}
+
+/*
+ * Dev Keys and Dev Pads use colors like Dev Green's, and depth to show what
+ * each part does. Light always comes from above. Raised parts can be clicked,
+ * and pressed-in parts are selected, open or being clicked. Nothing else is
+ * raised, so the menu stays simple. Changes are instant, because TF2 swaps
+ * button borders without animating them.
+ *
+ * In TF2, each shape would be one gray image used as a scalable_image border,
+ * tinted with "color". Shading that goes over a color or image needs its own
+ * panel on top with "mouseinputenabled" "0", like Frame in pvprankpanel.res.
+ */
+[data-theme="dev-keys"],
+[data-theme="dev-pads"] {
+    --color-dev-hover: #3b4a20;
+    --color-dev-on-hover: #e9f7c4;
+    --color-dev-hover-edge: #a9d64a;
+    --color-dev-hover-row: rgb(143 195 31 / 0.16);
+
+    /* Panels with thin gaps between them, like Portal's */
+    .menu-frame {
+        --tile: calc(var(--spacing) * 36);
+        --gap:
+            rgb(14 15 10 / 0.45) 1px, rgb(255 255 255 / 0.05) 1px 2px,
+            transparent 2px;
+        border-color: var(--edge);
+        background:
+            linear-gradient(transparent 70%, rgb(14 15 10 / 0.35)),
+            linear-gradient(var(--gap)) 0 0 / var(--tile) var(--tile),
+            linear-gradient(90deg, var(--gap)) 0 0 / var(--tile) var(--tile),
+            var(--color-dev-bg);
+    }
+
+    /* This covers the panel gaps, so the lines don't go through the page names */
+    .menu-sidebar {
+        border-color: var(--edge);
+        background: var(--color-dev-bg);
+    }
+
+    /* Open sections and the area around Apply Changes have lighter, larger
+       panels. Their gaps are fainter, because they're behind the settings. */
+    section,
+    .menu-footer {
+        --tile: calc(var(--spacing) * 72);
+        --gap:
+            rgb(14 15 10 / 0.3) 1px, rgb(255 255 255 / 0.025) 1px 2px,
+            transparent 2px;
+        border-color: var(--edge);
+    }
+
+    /* Buttons are 2 inside the panels, and SettingRow sets their sizes. The
+       panels start from the right, like the buttons, so a scrollbar or a
+       different list width doesn't move them apart. The first row starts below
+       the section's heading. Image tiles have their own rows, so each image is
+       on one panel, with a line under the last row. */
+    section,
+    .menu-panels {
+        --top: 0px;
+        background:
+            linear-gradient(var(--gap)) 0 var(--top) / var(--tile) var(--tile),
+            linear-gradient(90deg, var(--gap)) calc(100% - var(--spacing) * 4) 0 /
+                var(--tile) var(--tile),
+            var(--panel);
+    }
+
+    section {
+        --top: calc(var(--spacing) * 28);
+    }
+
+    .menu-panels {
+        box-shadow: 0 1px rgb(14 15 10 / 0.3);
+    }
+
+    /* One panel, 2 bigger than Apply Changes on each side */
+    .menu-footer {
+        background:
+            linear-gradient(var(--gap)) 0 calc(var(--spacing) * 2) / 100%
+                calc(var(--spacing) * 40),
+            linear-gradient(90deg, var(--gap)) calc(var(--spacing) * 2) 0 /
+                calc(100% - var(--spacing) * 4) 100%,
+            var(--panel);
+    }
+
+    /* See-through, so the panels still show. It's brighter near the checkbox. */
+    .menu-row:is(button):hover {
+        background: linear-gradient(
+            90deg,
+            transparent,
+            var(--color-dev-hover-row)
+        );
+    }
+
+    .menu-preview,
+    .menu-texture {
+        border-color: var(--edge);
+    }
+
+    .menu-nav {
+        background: none;
+    }
+
+    /* The preview is set into the menu, like a screen. TF2 already has an image
+       for this: InnerShadowBorder. */
+    .menu-preview > :first-child::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        box-shadow: inset 0 calc(var(--spacing) * 1) calc(var(--spacing) * 5)
+            rgb(0 0 0 / 0.6);
+        pointer-events: none;
+    }
+
+    /* Only shading, so the color it shows doesn't change */
+    .menu-swatch {
+        box-shadow:
+            inset 0 1px rgb(255 255 255 / 0.35),
+            inset 0 calc(var(--spacing) * -1) calc(var(--spacing) * 2)
+                rgb(0 0 0 / 0.35);
+
+        &:active,
+        &[aria-expanded="true"] {
+            box-shadow: inset 0 calc(var(--spacing) * 1)
+                calc(var(--spacing) * 3) rgb(0 0 0 / 0.6);
+        }
+    }
+
+    .menu-segments {
+        overflow: hidden;
+    }
+
+    .menu-button,
+    .menu-segments,
+    .menu-confirm,
+    .menu-swatch,
+    .menu-tile {
+        border-radius: calc(var(--spacing) * 2);
+    }
+
+    .menu-check {
+        border-radius: calc(var(--spacing) * 1.5);
+    }
+}
+
+/* Dev Keys: solid keys. Selected keys sink and have a green light under them.
+   Hovering turns the light on dimly, but the key stays up. */
+[data-theme="dev-keys"] {
+    --color-dev-bg: #1f201b;
+    --color-dev-surface: #2a2b24;
+    --color-dev-line: #45473c;
+    --color-dev-control: #8c8f7d;
+    --color-dev-muted: #b5b7a5;
+    --color-dev-text: #e6e5d7;
+    --color-dev-accent: #8fc31f;
+    --color-dev-selected: #2f3a18;
+    --color-dev-on-selected: #b3d95f;
+    --font-menu: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+    --edge: #11120e;
+    --panel: #282922;
+    --key: linear-gradient(#494b3f, #383a30);
+    --key-hover: linear-gradient(#505444, #47572a);
+    --key-down: linear-gradient(#161712, #23241e);
+    --lit: linear-gradient(#a3cb4c, #7fa82c);
+    /* A light top edge and a dark bottom edge */
+    --raised:
+        inset 0 1px rgb(255 255 255 / 0.16), inset 0 -1px rgb(0 0 0 / 0.3);
+    --sunken: inset 0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
+        rgb(0 0 0 / 0.6);
+    --lamp: inset 0 calc(var(--spacing) * -1.5) var(--color-dev-accent);
+    --lamp-dim: inset 0 calc(var(--spacing) * -1) rgb(143 195 31 / 0.6);
+
+    .menu-header {
+        border-color: var(--edge);
+        background: linear-gradient(#383a30, #2b2c25);
+        box-shadow: inset 0 1px rgb(255 255 255 / 0.1);
+    }
+
+    .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(transparent, rgb(143 195 31 / 0.14));
+        box-shadow: var(--lamp-dim);
+    }
+
+    .menu-sidebar .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(
+            90deg,
+            rgb(143 195 31 / 0.14),
+            transparent
+        );
+        box-shadow: inset var(--spacing) 0 rgb(143 195 31 / 0.6);
+    }
+
+    /* The light shines up from the line at the bottom */
+    .menu-tab[aria-current] {
+        background: linear-gradient(rgb(0 0 0 / 0.25), rgb(143 195 31 / 0.2));
+        box-shadow: inset 0 calc(var(--spacing) * -2) var(--color-dev-accent);
+    }
+
+    .menu-sidebar .menu-tab[aria-current] {
+        background: linear-gradient(
+            90deg,
+            rgb(143 195 31 / 0.2),
+            rgb(0 0 0 / 0.25)
+        );
+        box-shadow: inset calc(var(--spacing) * 2) 0 var(--color-dev-accent);
+    }
+
+    .menu-section {
+        background: linear-gradient(#35372d, #2c2d26);
+        box-shadow: inset 0 1px rgb(255 255 255 / 0.08);
+
+        &:hover {
+            background: linear-gradient(#3c4033, #3a4726);
+        }
+    }
+
+    .menu-button {
+        border-color: var(--edge);
+        background: var(--key);
+        box-shadow:
+            var(--raised),
+            0 calc(var(--spacing) * 1) calc(var(--spacing) * 1.5)
+                rgb(0 0 0 / 0.35);
+
+        &:hover {
+            background: var(--key-hover);
+            box-shadow:
+                var(--lamp-dim),
+                var(--raised),
+                0 calc(var(--spacing) * 1) calc(var(--spacing) * 1.5)
+                    rgb(0 0 0 / 0.35);
+            color: var(--color-dev-on-hover);
+        }
+
+        &:active,
+        &[aria-expanded="true"] {
+            background: var(--key-down);
+            box-shadow: var(--sunken);
+        }
+    }
+
+    .menu-segments {
+        border-color: var(--edge);
+        background: var(--edge);
+    }
+
+    .menu-option {
+        border-color: var(--edge);
+        background: var(--key);
+        box-shadow: var(--raised);
+
+        &:hover {
+            background: var(--key-hover);
+            box-shadow: var(--lamp-dim), var(--raised);
+            color: var(--color-dev-on-hover);
+        }
+
+        &:active,
+        &[aria-pressed="true"] {
+            background: var(--key-down);
+            box-shadow: var(--sunken);
+        }
+
+        &[aria-pressed="true"] {
+            box-shadow: var(--lamp), var(--sunken);
+            color: var(--color-dev-on-selected);
+        }
+    }
+
+    /* These are the brightest things in the menu, because they're important */
+    .menu-apply[data-changed="true"],
+    .menu-confirm {
+        border-color: var(--edge);
+        background: var(--lit);
+        box-shadow:
+            inset 0 1px rgb(255 255 255 / 0.4),
+            inset 0 -1px rgb(0 0 0 / 0.3);
+        color: #171a0d;
+
+        &:hover {
+            background: linear-gradient(#b2d85f, #8db83a);
+            color: #171a0d;
+        }
+
+        &:active {
+            background: #7ba22b;
+            box-shadow: var(--sunken);
+        }
+    }
+
+    .menu-check {
+        border-color: var(--color-dev-control);
+        background: #161712;
+        box-shadow: var(--sunken);
+
+        &[data-on="true"] {
+            border-color: var(--edge);
+            background: var(--lit);
+            box-shadow: 0 0 calc(var(--spacing) * 4) rgb(143 195 31 / 0.35);
+            color: #171a0d;
+        }
+    }
+
+    .menu-tile[data-selected="true"] {
+        border-color: var(--color-dev-accent);
+    }
+
+    .menu-popover {
+        border-color: var(--edge);
+        background: #2a2b24;
+        box-shadow: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 8)
+            rgb(0 0 0 / 0.5);
+    }
+
+    /* The same as buttons, but the light is on the left. Options rise like keys,
+       and the selected one is sunk. */
+    .menu-item {
+        &:hover {
+            background: var(--key-hover);
+            box-shadow:
+                inset var(--spacing) 0 rgb(143 195 31 / 0.6),
+                var(--raised);
+            color: var(--color-dev-on-hover);
+        }
+
+        &:active {
+            background: var(--key-down);
+            box-shadow: var(--sunken);
+        }
+
+        &[aria-pressed="true"] {
+            background: var(--key-down);
+            box-shadow:
+                inset calc(var(--spacing) * 1.5) 0 var(--color-dev-accent),
+                var(--sunken);
+            color: var(--color-dev-on-selected);
+        }
+    }
+}
+
+/* Dev Pads: soft pads with shaded edges. Selected pads are lit from behind.
+   Hovering lights them dimly. */
+[data-theme="dev-pads"] {
+    --color-dev-bg: #282a23;
+    --color-dev-surface: #33352c;
+    --color-dev-line: #4b4e41;
+    --color-dev-control: #8f927f;
+    --color-dev-muted: #b9bba9;
+    --color-dev-text: #ecebdd;
+    --color-dev-accent: #8fc31f;
+    --color-dev-selected: #9bc44a;
+    --color-dev-on-selected: #161a0b;
+    --font-menu: "Sofia Sans Semi Condensed", "Arial Narrow", sans-serif;
+    --edge: #161711;
+    --panel: #313329;
+    --soft: inset 0 0 calc(var(--spacing) * 6) rgb(14 15 10 / 0.85);
+    --pressed: inset 0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 6)
+        rgb(10 11 7 / 0.8);
+    --backlit: inset 0 0 calc(var(--spacing) * 6) rgb(48 74 8 / 0.95);
+
+    .menu-header {
+        border-color: var(--edge);
+        background: linear-gradient(#42453a, #34372d);
+        box-shadow: inset 0 1px rgb(255 255 255 / 0.08);
+    }
+
+    .menu-section {
+        background: linear-gradient(#3d4035, #35382e);
+
+        &:hover {
+            background: linear-gradient(#485038, #424d2d);
+        }
+    }
+
+    .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(transparent, rgb(143 195 31 / 0.18));
+    }
+
+    .menu-sidebar .menu-tab:not([aria-current]):hover {
+        background: linear-gradient(
+            90deg,
+            rgb(143 195 31 / 0.18),
+            transparent
+        );
+    }
+
+    /* The light shines up from the line at the bottom */
+    .menu-tab[aria-current] {
+        background: linear-gradient(
+            rgb(143 195 31 / 0.03),
+            rgb(143 195 31 / 0.26)
+        );
+        box-shadow: inset 0 calc(var(--spacing) * -2) var(--color-dev-accent);
+        color: var(--color-dev-text);
+    }
+
+    .menu-sidebar .menu-tab[aria-current] {
+        background: linear-gradient(
+            90deg,
+            rgb(143 195 31 / 0.26),
+            rgb(143 195 31 / 0.03)
+        );
+        box-shadow: inset calc(var(--spacing) * 2) 0 var(--color-dev-accent);
+    }
+
+    .menu-button,
+    .menu-segments {
+        border-color: var(--edge);
+        background: #5b5f4f;
+    }
+
+    .menu-button,
+    .menu-option {
+        background: #5b5f4f;
+        box-shadow: var(--soft);
+
+        &:hover {
+            background: #66753f;
+            box-shadow: inset 0 0 calc(var(--spacing) * 6) rgb(30 46 8 / 0.9);
+            color: white;
+        }
+
+        &:active,
+        &[aria-expanded="true"] {
+            background: #3b3e33;
+            box-shadow: var(--pressed);
+        }
+    }
+
+    .menu-option {
+        border-color: var(--edge);
+    }
+
+    .menu-segments.grid {
+        background: var(--edge);
+    }
+
+    /* Options are flat until they light up like pads */
+    .menu-item {
+        &:hover {
+            background: #66753f;
+            box-shadow: inset 0 0 calc(var(--spacing) * 6) rgb(30 46 8 / 0.9);
+            color: white;
+        }
+
+        &:active {
+            background: #3b3e33;
+            box-shadow: var(--pressed);
+        }
+    }
+
+    .menu-option[aria-pressed="true"],
+    .menu-item[aria-pressed="true"],
+    .menu-check[data-on="true"],
+    .menu-apply[data-changed="true"],
+    .menu-confirm {
+        border-color: var(--edge);
+        background: var(--color-dev-selected);
+        box-shadow: var(--backlit);
+        color: var(--color-dev-on-selected);
+
+        &:hover {
+            color: var(--color-dev-on-selected);
+        }
+    }
+
+    .menu-apply[data-changed="true"],
+    .menu-confirm {
+        &:hover {
+            background: #abd35f;
+            color: var(--color-dev-on-selected);
+        }
+
+        &:active {
+            background: #82a83a;
+        }
+    }
+
+    .menu-check[data-on="false"] {
+        background: #1c1d17;
+        box-shadow: var(--pressed);
+    }
+
+    .menu-popover {
+        border-color: var(--edge);
+        background: #33352c;
+        box-shadow: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 8)
+            rgb(10 11 7 / 0.5);
+    }
+}
+
+/*
+ * Red means a button can reset settings. It's only used for Reset All and the
+ * Reset button in its dialog. Reset All isn't red while its dialog is open,
+ * because clicking it closes the dialog. Old JumpHUD uses the HUD's own colors.
+ * This is last so it overrides each theme's normal hover.
+ */
+[data-theme="dev"] {
+    --danger: #a83a30;
+    --danger-down: #7d281f;
+    --danger-edge: #e58a7d;
+}
+
+/* A red light under the key */
+[data-theme="dev-keys"] {
+    --danger: linear-gradient(#5a4339, #67332a);
+    --danger-down: linear-gradient(#22120f, #3a1d17);
+    --danger-edge: #e0705f;
+    --on-danger: #ffd9d1;
+    --danger-shadow:
+        inset 0 calc(var(--spacing) * -1.5) #e0705f, var(--raised);
+    --danger-down-shadow: var(--sunken);
+}
+
+/* Lit from behind in red */
+[data-theme="dev-pads"] {
+    --danger: #a5473b;
+    --danger-down: #6b2a22;
+    --danger-edge: #e98e80;
+    --danger-shadow: inset 0 0 calc(var(--spacing) * 6) rgb(70 12 6 / 0.9);
+    --danger-down-shadow: var(--pressed);
+}
+
+/* Darker than its red (#ff5757 to #d31818), so white text is easier to read */
+[data-theme="momentum"] {
+    --danger: linear-gradient(#cc3b3b, #a51616);
+    --danger-down: #8a1010;
+    --danger-edge: #ff6a6a;
+}
+
+/* Filled, so it isn't mistaken for the orange hover */
+[data-theme="portal"] {
+    --danger: #b92c22;
+    --danger-down: #8c1a12;
+    --danger-edge: #6e130c;
+    --danger-shadow: var(--soft-edge) rgb(90 8 2 / 0.6);
+    --danger-down-shadow: var(--soft-edge) rgb(50 2 0 / 0.8);
+}
+
+[data-theme]:where(:not([data-theme="jumphud"]))
+    .menu-reset:not([aria-expanded="true"]),
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-popover .menu-confirm {
+    &:hover {
+        border-color: var(--danger-edge);
+        background: var(--danger);
+        box-shadow: var(--danger-shadow, none);
+        color: var(--on-danger, white);
+    }
+
+    &:hover:active {
+        background: var(--danger-down);
+        box-shadow: var(--danger-down-shadow, none);
+    }
+}

@@ -19,13 +19,15 @@
 </script>
 
 <aside
-    class="flex min-h-0 flex-col border-l border-dev-line"
+    class="menu-preview flex min-h-0 flex-col border-l border-dev-line"
     aria-label="Preview"
 >
     <!-- shows changes before they're applied -->
     <Preview {pageId} {sectionId} />
 
-    <div class="dev-grid flex min-h-0 grow flex-col border-t border-dev-line">
+    <div
+        class="menu-texture flex min-h-0 grow flex-col border-t border-dev-line"
+    >
         {#if setting && (setting.type === "choice" || setting.type === "color")}
             {@const context = getSettingContext(setting.id)}
             <div
@@ -61,12 +63,13 @@
     </div>
 
     <!-- Always clickable, so it can also be used to reload everything again. -->
-    <div class="shrink-0 border-t border-dev-line bg-dev-surface p-4">
+    <div class="menu-footer shrink-0 border-t border-dev-line bg-dev-surface p-4">
         <button
-            class="h-36 w-full border-2 text-u-18 font-bold
+            class="menu-button menu-apply h-36 w-full border-2 text-u-18 font-bold
                 {ui.hasChanges
-                ? 'border-dev-accent bg-dev-accent text-dev-bg hover:border-dev-text hover:bg-dev-text'
-                : 'border-dev-control bg-dev-bg hover:border-dev-text'}"
+                ? 'border-dev-selected bg-dev-selected text-dev-on-selected'
+                : 'border-dev-control bg-dev-bg'}"
+            data-changed={ui.hasChanges}
             onclick={applyChanges}>Apply Changes</button
         >
     </div>

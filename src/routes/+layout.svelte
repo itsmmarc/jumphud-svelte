@@ -1,11 +1,13 @@
 <script lang="ts">
     import "../app.css";
+    import "$lib/mockups/themes.css";
     import type { Snippet } from "svelte";
     import { beforeNavigate } from "$app/navigation";
     import { page } from "$app/state";
     import favicon from "$lib/assets/favicon.svg";
     import { backgrounds } from "$lib/mockups/backgrounds";
     import { ui } from "$lib/mockups/settings.svelte";
+    import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
@@ -48,25 +50,36 @@
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400&family=Comfortaa:wght@600&family=Freeman&family=Kodchasan:wght@700&family=Montserrat:wght@400&family=Poppins:ital,wght@1,900&family=Roboto:wght@900&display=swap"
     />
+    <!-- The themes' fonts, which are also in the font lists -->
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=Inter+Tight:wght@700&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;500;700&family=Sofia+Sans+Semi+Condensed:wght@400;500;700&display=swap"
+    />
 </svelte:head>
 
 <svelte:window onclick={handleClick} />
 
 <div
-    class="stage fixed inset-0 flex flex-col items-center justify-center gap-6 bg-dev-bg bg-cover bg-center"
+    class="stage fixed inset-0 flex flex-col items-center justify-center gap-3 bg-dev-bg bg-cover bg-center"
     style:background-image="url({backgrounds[page.data.background]})"
 >
-    {@render children()}
+    <!-- Only themes the menu, so the buttons below always look the same -->
+    <div class="contents" data-theme={ui.theme}>
+        {@render children()}
+    </div>
 
-    <!-- For comparing the mockups. Not part of the HUD menu. -->
-    <div class="flex gap-8 text-u-9 text-dev-text">
+    <!-- For comparing the mockups. Not part of the HUD menu. On 4:3 and 5:4,
+         this needs two rows, which only just fit under the menu. -->
+    <div
+        class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-u-9 font-medium text-dev-text"
+    >
         <nav class="flex bg-dev-bg" aria-label="Choose a mockup">
             {#each mockups as mockup (mockup.url)}
                 {@const isCurrent = page.url.pathname === mockup.url}
                 <a
-                    class="flex h-20 items-center px-8
+                    class="flex h-18 items-center px-8
                         {isCurrent
-                        ? 'bg-dev-text font-bold text-dev-bg'
+                        ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
                     aria-current={isCurrent ? "page" : undefined}
                     href={mockup.url}>{mockup.title}</a
@@ -84,13 +97,34 @@
             {#each placements as placement (placement.id)}
                 {@const isCurrent = ui.pickerPlacement === placement.id}
                 <button
-                    class="h-20 px-8
+                    class="h-18 px-8
                         {isCurrent
-                        ? 'bg-dev-text font-bold text-dev-bg'
+                        ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
                     onclick={() => (ui.pickerPlacement = placement.id)}
                     >{placement.title}</button
+                >
+            {/each}
+        </div>
+
+        <!-- Keeps any open picker open, so its theme can be compared too -->
+        <div
+            class="flex items-center bg-dev-bg"
+            role="group"
+            aria-label="Theme"
+            data-keep-picker
+        >
+            <span class="px-8 text-dev-muted">Theme</span>
+            {#each themes as theme (theme.id)}
+                {@const isCurrent = ui.theme === theme.id}
+                <button
+                    class="h-18 px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'hover:bg-dev-line'}"
+                    aria-pressed={isCurrent}
+                    onclick={() => (ui.theme = theme.id)}>{theme.title}</button
                 >
             {/each}
         </div>
@@ -107,6 +141,14 @@
         src: local("Coolvetica Italic Italic"), local("CoolveticaItalicItalic");
         font-style: italic;
         font-weight: 700;
+    }
+
+    /* The old menu's font, which comes with the HUD */
+    @font-face {
+        font-family: "Local Coolvetica Bold";
+        src: local("Coolvetica Rg Bold"), local("CoolveticaRg-Bold"),
+            local("coolvetica_rg_bold");
+        font-weight: 1 1000;
     }
 
     /* The HUD's crosshairs. Any weight, so the browser doesn't make them bolder. */
@@ -140,15 +182,5 @@
     .stage :global(:focus-visible) {
         outline: 2px solid var(--color-dev-text);
         outline-offset: -2px;
-    }
-
-    /* A tiled image in TF2 */
-    .stage :global(.dev-grid) {
-        background-image: linear-gradient(
-                rgb(236 235 221 / 0.06) 1px,
-                transparent 1px
-            ),
-            linear-gradient(90deg, rgb(236 235 221 / 0.06) 1px, transparent 1px);
-        background-size: calc(var(--spacing) * 18) calc(var(--spacing) * 18);
     }
 </style>

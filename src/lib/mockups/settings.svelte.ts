@@ -1,5 +1,6 @@
 import type { M0reColor } from "$lib/m0reColors";
 import { fonts } from "./fonts";
+import type { Theme } from "./themes";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
 
@@ -636,12 +637,15 @@ type Ui = {
     picker: string | null;
     /** Where pickers open. Only for comparing the mockups, not a HUD setting. */
     pickerPlacement: "setting" | "preview";
+    /** Also only for comparing. Reset All doesn't change it. */
+    theme: Theme;
     /** Whether any changes haven't been applied yet. */
     hasChanges: boolean;
 };
 export const ui: Ui = $state({
     picker: null,
     pickerPlacement: "setting",
+    theme: "dev",
     hasChanges: false,
 });
 
