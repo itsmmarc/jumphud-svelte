@@ -1,6 +1,6 @@
 <script lang="ts">
     import { m0reColors } from "$lib/m0reColors";
-    import { fonts } from "./fonts";
+    import { crosshairFont, fonts } from "./fonts";
     import {
         colorName,
         setValue,
@@ -81,6 +81,29 @@
                         aria-hidden="true">✓</span
                     >
                 {/if}
+            </button>
+        {/each}
+    </div>
+{:else if setting.control === "glyphs"}
+    <!-- 11 columns fit all 88 crosshairs in 8 rows -->
+    <div
+        class="grid gap-px p-3
+            {inPanel
+            ? 'grid-cols-[repeat(auto-fill,minmax(--spacing(20),1fr))]'
+            : 'w-max grid-cols-11'}"
+    >
+        {#each setting.options as option (option)}
+            {@const isSelected = values[setting.id] === option}
+            <button
+                class="grid h-20 min-w-20 place-items-center text-u-18 leading-none
+                    {isSelected
+                    ? 'bg-dev-accent text-dev-bg'
+                    : 'hover:bg-dev-line'}"
+                aria-label="Style {option}"
+                aria-pressed={isSelected}
+                onclick={() => handleSelect(option)}
+            >
+                <span style:font-family={crosshairFont}>{option}</span>
             </button>
         {/each}
     </div>

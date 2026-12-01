@@ -1,7 +1,9 @@
-import background from "$lib/assets/backgrounds/inimica.png";
+import type { Value } from "./settings.svelte";
 
-// Copied from the previews in JumpHUD's current menu
-// (materials/vgui/logos/jh/custom)
+// Most are copied from the previews in JumpHUD's current menu
+// (materials/vgui/logos/jh/custom). It doesn't have one without a shader, so
+// shader-none is the wamps background, which shows the same place. tfXhairStyle
+// images are TF2's own (materials/vgui/crosshairs).
 const images = import.meta.glob<string>("$lib/assets/previews/*.webp", {
     eager: true,
     import: "default",
@@ -15,9 +17,6 @@ const byName = new Map(
     ]),
 );
 
-// The HUD doesn't have an image without a shader
-byName.set("shader-none", background);
-
 /** For example, "shader" and "Red Tint" use shader-red-tint.webp. */
-export const getPreviewImage = (id: string, option: string | boolean) =>
+export const getPreviewImage = (id: string, option: Value) =>
     byName.get(`${id}-${String(option).toLowerCase().replaceAll(" ", "-")}`);

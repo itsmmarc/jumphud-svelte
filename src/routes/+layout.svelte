@@ -4,7 +4,7 @@
     import { beforeNavigate } from "$app/navigation";
     import { page } from "$app/state";
     import favicon from "$lib/assets/favicon.svg";
-    import background from "$lib/assets/backgrounds/inimica.png";
+    import { backgrounds } from "$lib/mockups/backgrounds";
     import { ui } from "$lib/mockups/settings.svelte";
 
     type Props = { children: Snippet };
@@ -54,7 +54,7 @@
 
 <div
     class="stage fixed inset-0 flex flex-col items-center justify-center gap-6 bg-dev-bg bg-cover bg-center"
-    style:background-image="url({background})"
+    style:background-image="url({backgrounds[page.data.background]})"
 >
     {@render children()}
 
@@ -109,6 +109,13 @@
         font-weight: 700;
     }
 
+    /* The HUD's crosshairs. Any weight, so the browser doesn't make them bolder. */
+    @font-face {
+        font-family: "TF2 Crosshairs";
+        src: url("../lib/assets/fonts/tf2crosshairs.ttf");
+        font-weight: 1 1000;
+    }
+
     /* The names of the NK57 font that comes with the HUD */
     @font-face {
         font-family: "Local NK57";
@@ -143,17 +150,5 @@
             ),
             linear-gradient(90deg, rgb(236 235 221 / 0.06) 1px, transparent 1px);
         background-size: calc(var(--spacing) * 18) calc(var(--spacing) * 18);
-    }
-
-    /* A material proxy in TF2 */
-    .stage :global(.dev-rainbow) {
-        color: #ff5050 !important;
-        animation: dev-rainbow 4s linear infinite;
-    }
-
-    @keyframes -global-dev-rainbow {
-        to {
-            filter: hue-rotate(360deg);
-        }
     }
 </style>

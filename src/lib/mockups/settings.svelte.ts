@@ -3,23 +3,45 @@ import { fonts } from "./fonts";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
 
-type Base = { id: string; label: string };
+/** What a setting needs, or the only mode it affects. */
+export type Tag = "Restart" | "Jump only" | "Casual only";
+
+type Base = { id: string; label: string; tags?: Tag[] };
 export type Toggle = Base & { type: "toggle"; default: boolean };
-/** "fonts" is a dropdown that shows each option in its own font. */
-type Control = "buttons" | "grid" | "tiles" | "dropdown" | "fonts";
+/**
+ * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
+ * that shows a grid of characters from the crosshair font.
+ */
+type Control = "buttons" | "grid" | "tiles" | "dropdown" | "fonts" | "glyphs";
 export type Choice = Base & {
     type: "choice";
     control: Control;
     options: string[];
     default: string;
+    /** For grids. */
+    columns?: number;
 };
 export type Color = Base & { type: "color"; default: M0reColor };
-export type Setting = Toggle | Choice | Color;
+export type Slider = Base & {
+    type: "slider";
+    min: number;
+    max: number;
+    default: number;
+};
+export type Setting = Toggle | Choice | Color | Slider;
+export type Value = string | boolean | number;
 
-export type Group = { id: string; title?: string; settings: Setting[] };
+// A section or group's tags apply to everything in it
+export type Group = {
+    id: string;
+    title?: string;
+    tags?: Tag[];
+    settings: Setting[];
+};
 export type Section = {
     id: string;
     title: string;
+    tags?: Tag[];
     groups: Group[];
 };
 export type Page = { id: string; title: string; sections: Section[] };
@@ -50,13 +72,40 @@ const grid = choice("grid");
 const tiles = choice("tiles");
 const dropdown = choice("dropdown");
 const fontList = choice("fonts");
+const glyphs = choice("glyphs");
+const slider = (
+    id: string,
+    label: string,
+    min: number,
+    max: number,
+    def: number,
+): Slider => ({ type: "slider", id, label, min, max, default: def });
 const color = (
     id: string,
     label: string,
     def: M0reColor = "bg-m0re-white",
 ): Color => ({ type: "color", id, label, default: def });
 
+const tagged = (tag: Tag, setting: Setting): Setting => ({
+    ...setting,
+    tags: [tag],
+});
+
 const sizes = ["Small", "Medium", "Large"];
+const crosshairSize = (id: string): Setting => ({
+    ...grid(
+        id,
+        "Size",
+        Array.from({ length: 12 }, (_, i) => String(10 + i * 2)),
+        "18",
+    ),
+    columns: 6,
+});
+// In the current menu's order
+const crosshairStyles = [
+    ..."!#$%'()*+,-./0123456789:<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~",
+];
+const hitmarkerStyles = [..."0468>?FJNQUX[]aklnorux"];
 const fontNames = Object.keys(fonts);
 const demomanSpeedos = [
     "None",
@@ -99,13 +148,19 @@ const hudSections: Section[] = [
             {
                 id: "fonts",
                 settings: [
-                    fontList(
-                        "mainFont",
-                        "Main Font",
-                        fontNames,
-                        "Coolvetica Italic",
+                    tagged(
+                        "Restart",
+                        fontList(
+                            "mainFont",
+                            "Main Font",
+                            fontNames,
+                            "Coolvetica Italic",
+                        ),
                     ),
-                    fontList("monoFont", "Mono Font", fontNames, "NK57"),
+                    tagged(
+                        "Restart",
+                        fontList("monoFont", "Mono Font", fontNames, "NK57"),
+                    ),
                 ],
             },
         ],
@@ -117,13 +172,16 @@ const hudSections: Section[] = [
             {
                 id: "ammo",
                 settings: [
-                    buttons(
-                        "ammoStyle",
-                        "Ammo Style",
-                        ["Disabled", "Clip Only", "Clip & Reserve"],
-                        "Clip Only",
+                    tagged(
+                        "Jump only",
+                        buttons(
+                            "ammoStyle",
+                            "Ammo Style",
+                            ["Disabled", "Clip Only", "Clip & Reserve"],
+                            "Clip Only",
+                        ),
                     ),
-                    toggle("stickyCount", "Sticky Count"),
+                    tagged("Jump only", toggle("stickyCount", "Sticky Count")),
                     toggle("chargeMarkers", "Sticky Charge Bar Markers", false),
                 ],
             },
@@ -136,6 +194,7 @@ const hudSections: Section[] = [
             {
                 id: "input",
                 title: "Input Display",
+                tags: ["Jump only"],
                 settings: [
                     buttons("inputSize", "Size", sizes, "Medium"),
                     color("inputColor", "Color"),
@@ -144,6 +203,7 @@ const hudSections: Section[] = [
             {
                 id: "pipe",
                 title: "Pipe Timer",
+                tags: ["Jump only"],
                 settings: [
                     buttons(
                         "pipeStyle",
@@ -162,6 +222,7 @@ const hudSections: Section[] = [
             {
                 id: "tempus",
                 title: "Tempus Panels",
+                tags: ["Jump only"],
                 settings: [
                     grid(
                         "tempusPosition",
@@ -169,7 +230,10 @@ const hudSections: Section[] = [
                         tempusPositions,
                         "Middle Right",
                     ),
-                    toggle("tempusBackground", "Background", false),
+                    tagged(
+                        "Restart",
+                        toggle("tempusBackground", "Background", false),
+                    ),
                 ],
             },
         ],
@@ -193,6 +257,7 @@ const hudSections: Section[] = [
             {
                 id: "scoreboard",
                 title: "Scoreboard",
+                tags: ["Casual only"],
                 settings: [
                     tiles("scoreboardStyle", "Style", ["Simple", "Detailed"]),
                 ],
@@ -201,11 +266,14 @@ const hudSections: Section[] = [
                 id: "inventory",
                 title: "Inventory Background",
                 settings: [
-                    dropdown(
-                        "inventoryResolution",
-                        "Resolution",
-                        resolutions,
-                        "1080p",
+                    tagged(
+                        "Restart",
+                        dropdown(
+                            "inventoryResolution",
+                            "Resolution",
+                            resolutions,
+                            "1080p",
+                        ),
                     ),
                 ],
             },
@@ -245,14 +313,25 @@ const worldSections: Section[] = [
             {
                 id: "textures",
                 settings: [
-                    tiles(
-                        "luxels",
-                        "Luxels",
-                        ["Default", "Glass", "Clear"],
-                        "Glass",
+                    // tagged separately, because the section's title is too
+                    // long to fit a tag
+                    tagged(
+                        "Jump only",
+                        tiles(
+                            "luxels",
+                            "Luxels",
+                            ["Default", "Glass", "Clear"],
+                            "Glass",
+                        ),
                     ),
-                    tiles("triggers", "Triggers", ["Default", "Hex"], "Hex"),
-                    tiles("tools", "Tools", ["Default", "Tile"], "Tile"),
+                    tagged(
+                        "Jump only",
+                        tiles("triggers", "Triggers", ["Default", "Hex"], "Hex"),
+                    ),
+                    tagged(
+                        "Jump only",
+                        tiles("tools", "Tools", ["Default", "Tile"], "Tile"),
+                    ),
                 ],
             },
         ],
@@ -321,6 +400,7 @@ const speedoSections: Section[] = [
     {
         id: "global",
         title: "Global",
+        tags: ["Jump only"],
         groups: [
             {
                 id: "speedoGlobal",
@@ -341,6 +421,7 @@ const speedoSections: Section[] = [
     {
         id: "soldier",
         title: "Soldier Speedos",
+        tags: ["Jump only"],
         groups: [
             {
                 id: "soldierSlots",
@@ -371,6 +452,7 @@ const speedoSections: Section[] = [
     {
         id: "demoman",
         title: "Demoman Speedos",
+        tags: ["Jump only"],
         groups: [
             {
                 id: "demomanSlots",
@@ -397,6 +479,7 @@ const speedoSections: Section[] = [
     {
         id: "bars",
         title: "Speedo Bars",
+        tags: ["Jump only"],
         groups: [
             {
                 id: "barSpeedos",
@@ -429,12 +512,102 @@ const speedoSections: Section[] = [
     },
 ];
 
+const crosshairSections: Section[] = [
+    {
+        id: "xhair",
+        title: "HUD Crosshair",
+        groups: [
+            {
+                id: "xhair",
+                settings: [
+                    toggle("xhairVisible", "Show Crosshair", false),
+                    glyphs("xhairStyle", "Style", crosshairStyles, "I"),
+                    crosshairSize("xhairSize"),
+                    tagged(
+                        "Restart",
+                        buttons("xhairEdge", "Edge", [
+                            "None",
+                            "Outline",
+                            "Shadow",
+                        ]),
+                    ),
+                    color("xhairColor", "Color"),
+                ],
+            },
+        ],
+    },
+    {
+        id: "hit",
+        title: "Hit Effects",
+        groups: [
+            {
+                id: "hitEffect",
+                settings: [
+                    // the HUD can't use both at once
+                    buttons("hitEffect", "Effect", [
+                        "None",
+                        "Flash",
+                        "Hitmarker",
+                    ]),
+                ],
+            },
+            {
+                id: "flash",
+                title: "Crosshair Flash",
+                // white wouldn't show on the default white crosshair
+                settings: [color("flashColor", "Color", "bg-m0re-red")],
+            },
+            {
+                id: "hitmarker",
+                title: "Hitmarker",
+                settings: [
+                    glyphs("hitStyle", "Style", hitmarkerStyles, "8"),
+                    crosshairSize("hitSize"),
+                    color("hitColor", "Color"),
+                ],
+            },
+        ],
+    },
+    {
+        // These are cvars, so they change straight away
+        id: "tfXhair",
+        title: "TF2 Crosshair",
+        groups: [
+            {
+                id: "tfXhair",
+                settings: [
+                    toggle("tfXhairVisible", "Show Crosshair"),
+                    tiles("tfXhairStyle", "Style", [
+                        "Default",
+                        "1",
+                        "2",
+                        "3",
+                        "4",
+                        "5",
+                        "6",
+                        "7",
+                    ]),
+                    slider("tfXhairSize", "Size", 10, 50, 32),
+                ],
+            },
+            {
+                id: "tfXhairColor",
+                title: "Color",
+                settings: [
+                    slider("tfXhairRed", "Red", 0, 255, 200),
+                    slider("tfXhairGreen", "Green", 0, 255, 200),
+                    slider("tfXhairBlue", "Blue", 0, 255, 200),
+                ],
+            },
+        ],
+    },
+];
+
 export const pages: Page[] = [
     { id: "hud", title: "HUD", sections: hudSections },
     { id: "world", title: "World", sections: worldSections },
     { id: "speedos", title: "Speedos", sections: speedoSections },
-    // the existing Crosshair page has no settings yet
-    { id: "crosshair", title: "Crosshair", sections: [] },
+    { id: "crosshair", title: "Crosshair", sections: crosshairSections },
 ];
 
 const allSections = pages.flatMap((p) => p.sections);
@@ -451,12 +624,15 @@ export function getSettingContext(id: string) {
     return section?.groups.find(hasSetting)?.title ?? section?.title ?? "";
 }
 
-export const values: Record<string, string | boolean> = $state(
-    Object.fromEntries(allSettings.map((s) => [s.id, s.default])),
-);
+const getDefaults = () =>
+    Object.fromEntries(allSettings.map((s) => [s.id, s.default]));
+export const values: Record<string, Value> = $state(getDefaults());
 
 type Ui = {
-    /** The setting whose picker is open. Only one can be, like TF2's shared popup file. */
+    /**
+     * The setting whose picker is open, or "resetAll". Only one can be open,
+     * like TF2's shared popup file.
+     */
     picker: string | null;
     /** Where pickers open. Only for comparing the mockups, not a HUD setting. */
     pickerPlacement: "setting" | "preview";
@@ -473,8 +649,18 @@ export const ui: Ui = $state({
  * In TF2, every setting's alias would also log a shared "pending" file. An alias
  * can't compare values, so changing a setting back still counts as a change.
  */
-export function setValue(id: string, value: string | boolean) {
+export function setValue(id: string, value: Value) {
     values[id] = value;
+    ui.hasChanges = true;
+}
+
+/**
+ * In TF2, this would run every setting's default alias. jh_customization_reset
+ * doesn't include every setting, so it would need the missing ones.
+ */
+export function resetAll() {
+    Object.assign(values, getDefaults());
+    ui.picker = null;
     ui.hasChanges = true;
 }
 
@@ -489,5 +675,5 @@ export function applyChanges() {
 
 export const cssColor = (id: string) =>
     `var(--color-${String(values[id]).replace("bg-", "")})`;
-export const colorName = (value: string | boolean) =>
+export const colorName = (value: Value) =>
     String(value).replace("bg-m0re-", "");

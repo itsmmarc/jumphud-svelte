@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { digitsKey, rainbowColor } from "./rainbow.svelte";
     import { cssColor, values } from "./settings.svelte";
     import {
         getSpeedColor,
@@ -25,13 +26,24 @@
 <div class="stack w-72 text-center" style:--scale={scale}>
     {#each slots as slot, i (i)}
         {@const speed = roundSpeed(speeds[slot] ?? 0)}
+        {@const text = slot in speeds ? String(speed) : ""}
         <div
             class="grid h-18 place-items-center text-u-18
-                {values.speedoRainbow ? 'dev-rainbow' : ''}
                 {values.speedoShadows ? 'shadowed' : ''}"
             style:color={cssColor(getSpeedColor("speedo", cls, slot, speed))}
         >
-            <div style:font>{slot in speeds ? speed : ""}</div>
+            <div style:font>
+                {#if values.speedoRainbow}
+                    <!-- the last two digits use a separate material -->
+                    <span style:color={rainbowColor(digitsKey(cls, slot, "l"))}
+                        >{text.slice(0, -2)}</span
+                    ><span style:color={rainbowColor(digitsKey(cls, slot, "r"))}
+                        >{text.slice(-2)}</span
+                    >
+                {:else}
+                    {text}
+                {/if}
+            </div>
         </div>
     {/each}
 </div>

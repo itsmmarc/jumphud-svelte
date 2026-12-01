@@ -1,10 +1,19 @@
 <script lang="ts">
-    import background from "$lib/assets/backgrounds/inimica.png";
+    import { page } from "$app/state";
+    import Crosshair from "./Crosshair.svelte";
     import InputDisplay from "./InputDisplay.svelte";
     import SpeedoBars from "./SpeedoBars.svelte";
     import SpeedoStack from "./SpeedoStack.svelte";
+    import { backgrounds } from "./backgrounds";
     import { fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
+    import {
+        barKey,
+        digitsKey,
+        pauseRainbow,
+        resetRainbow,
+        updateRainbow,
+    } from "./rainbow.svelte";
     import { cssColor, values } from "./settings.svelte";
     import { getSpeeds, type PlayerClass } from "./speeds";
 
@@ -35,6 +44,10 @@
     // Separate in-game settings show and hide the numbers and bars. Only the
     // Speedo Bars section shows the bars, and it hides the numbers.
     let showBars = $derived(sectionId === "bars");
+    // The crosshair sections only show the HUD's crosshair
+    let isCrosshair = $derived(
+        ["xhair", "hit", "tfXhair"].includes(sectionId ?? ""),
+    );
     let ammoCount = $derived(cls === "soldier" ? 4 : 8);
     let reserveAmmoCount = $derived(cls === "soldier" ? 20 : 24);
 
@@ -50,12 +63,26 @@
 
         let frame = requestAnimationFrame(function update(now) {
             time = now / 1000;
+            if (values.speedoRainbow) updateRainbow(time, rainbowKeys);
             frame = requestAnimationFrame(update);
         });
         return () => {
             cancelAnimationFrame(frame);
+            pauseRainbow();
             time = null;
         };
+    });
+
+    // TF2 only changes a material's color while it's being drawn
+    let rainbowKeys = $derived(
+        Object.keys(speeds).flatMap((speedo) =>
+            showBars
+                ? [barKey(speedo)]
+                : [digitsKey(cls, speedo, "l"), digitsKey(cls, speedo, "r")],
+        ),
+    );
+    $effect(() => {
+        if (!values.speedoRainbow) resetRainbow();
     });
 
     // Every second marker is darker
@@ -67,7 +94,7 @@
         class="screen absolute h-480 w-640 bg-cover bg-center"
         style:--zoom={zoom}
         style:--center-y={centerY}
-        style:background-image="url({background})"
+        style:background-image="url({backgrounds[page.data.background]})"
     >
         <div class="absolute top-6 left-8 flex items-center gap-5">
             <svg
@@ -143,14 +170,18 @@
             </div>
         </div>
 
-        <svg
-            class="absolute top-1/2 left-1/2 size-10 -translate-1/2 text-m0re-cyan"
-            viewBox="0 0 30 30"
-            aria-hidden="true"
-        >
-            <path d="M15 1v28M1 15h28" stroke="black" stroke-width="6" />
-            <path d="M15 2v26M2 15h26" stroke="currentColor" stroke-width="4" />
-        </svg>
+        {#if !isCrosshair && !values.xhairVisible}
+            <!-- Guess: its size. It's always the same, because the menu can't
+                 read TF2's crosshair cvars. -->
+            <img
+                src={getPreviewImage("tfXhairStyle", "Default")}
+                alt=""
+                class="absolute top-1/2 left-1/2 size-32 -translate-1/2"
+            />
+        {/if}
+        {#if sectionId !== "tfXhair"}
+            <Crosshair isHitting={sectionId === "hit"} />
+        {/if}
 
         {#if sectionId === "jump"}
             <!-- In-game, this turns around the crosshair to show the direction. -->
@@ -166,7 +197,7 @@
             <div class="absolute top-183 left-275 h-113 w-91">
                 <SpeedoBars {speeds} />
             </div>
-        {:else}
+        {:else if !isCrosshair}
             <!-- centered 54 below the crosshair -->
             <div class="absolute top-294 left-1/2 -translate-1/2">
                 <SpeedoStack {cls} font={mainFont} {speeds} />

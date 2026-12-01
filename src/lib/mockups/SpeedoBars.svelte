@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { barKey, rainbowColor } from "./rainbow.svelte";
     import { cssColor, values } from "./settings.svelte";
     import { getSpeedColor, type Speeds } from "./speeds";
 
@@ -70,9 +71,9 @@
 {#snippet Bar(bar: BarInfo, isUpright: boolean)}
     {@const speed = speeds[bar.speedo]}
     {@const fill = Math.min(speed * bar.unitsPerSpeed, bar.length)}
-    {@const color = cssColor(
-        getSpeedColor("bar", "demoman", bar.speedo, speed),
-    )}
+    {@const color = values.speedoRainbow
+        ? rainbowColor(barKey(bar.speedo))
+        : cssColor(getSpeedColor("bar", "demoman", bar.speedo, speed))}
     <!-- In an L, the horizontal bar's parts start after the corner. -->
     {@const start = isJoined && !isUpright ? 5 : 0}
 

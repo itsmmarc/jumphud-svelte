@@ -26,7 +26,7 @@
     <Preview {pageId} {sectionId} />
 
     <div class="dev-grid flex min-h-0 grow flex-col border-t border-dev-line">
-        {#if setting && setting.type !== "toggle"}
+        {#if setting && (setting.type === "choice" || setting.type === "color")}
             {@const context = getSettingContext(setting.id)}
             <div
                 class="flex min-h-0 flex-col"

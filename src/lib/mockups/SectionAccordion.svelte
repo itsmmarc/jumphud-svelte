@@ -1,5 +1,6 @@
 <script lang="ts">
     import GroupList from "./GroupList.svelte";
+    import Tags from "./Tags.svelte";
     import type { Section } from "./settings.svelte";
 
     type Props = {
@@ -18,13 +19,14 @@
 <section class="border-b border-dev-line">
     <h2>
         <button
-            class="flex h-28 w-full items-center justify-between bg-dev-surface px-6 text-left text-u-18 font-bold hover:bg-dev-line"
+            class="flex h-28 w-full items-center gap-6 bg-dev-surface px-6 text-left text-u-18 font-bold hover:bg-dev-line"
             aria-expanded={isOpen}
             onclick={ontoggle}
         >
             {section.title}
+            <Tags tags={section.tags} />
             <span
-                class="text-u-10 {isOpen
+                class="ml-auto text-u-10 {isOpen
                     ? 'text-dev-accent'
                     : 'text-dev-muted'}"
                 aria-hidden="true">{isOpen ? "▼" : "▶"}</span

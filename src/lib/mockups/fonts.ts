@@ -15,3 +15,6 @@ export const fonts: Record<string, string> = {
     Roboto: '900 1em "Roboto", sans-serif',
     "Space Grotesk": '600 1em "Space Grotesk", sans-serif',
 };
+
+/** The HUD's crosshair font, tf2crosshairs.ttf. +layout.svelte loads it. */
+export const crosshairFont = '"TF2 Crosshairs"';

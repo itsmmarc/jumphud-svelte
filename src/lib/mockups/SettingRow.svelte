@@ -1,5 +1,7 @@
 <script lang="ts">
     import Popover from "./Popover.svelte";
+    import Tags from "./Tags.svelte";
+    import { crosshairFont } from "./fonts";
     import { getPreviewImage } from "./previewImages";
     import {
         colorName,
@@ -35,7 +37,7 @@
         aria-label={fullName}
         onclick={() => setValue(setting.id, !value)}
     >
-        {setting.label}
+        {@render Label()}
         <span
             class="grid size-14 shrink-0 place-items-center border
                 {value
@@ -48,14 +50,14 @@
     </button>
 {:else if setting.type === "choice" && setting.control === "tiles"}
     <div class="py-3 pr-6 pl-14">
-        <div class="mb-3 text-u-11 text-dev-muted">{setting.label}</div>
+        <div class="mb-3 text-u-11 text-dev-muted">{@render Label()}</div>
         {@render Tiles(setting)}
     </div>
 {:else if setting.type === "choice" && setting.control === "grid"}
     <div
         class="flex items-start justify-between gap-6 py-3 pr-6 pl-14 text-u-11 text-dev-muted"
     >
-        <span class="flex h-20 items-center">{setting.label}</span>
+        <div class="flex h-20 items-center">{@render Label()}</div>
         {@render Grid(setting)}
     </div>
 {:else if setting.type === "choice" && setting.control === "buttons"}
@@ -64,17 +66,40 @@
         class="pr-6 pl-14 text-u-11 text-dev-muted
             {stacked ? 'py-3' : 'flex h-24 items-center justify-between gap-6'}"
     >
-        <div class={stacked ? "mb-3" : ""}>{setting.label}</div>
+        <div class={stacked ? "mb-3" : ""}>{@render Label()}</div>
         {@render Segments(setting)}
     </div>
+{:else if setting.type === "slider"}
+    <label
+        class="flex h-24 items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+    >
+        {@render Label()}
+        <input
+            class="ml-auto w-112 accent-dev-accent"
+            type="range"
+            min={setting.min}
+            max={setting.max}
+            value={Number(value)}
+            aria-label={fullName}
+            oninput={(e) => setValue(setting.id, e.currentTarget.valueAsNumber)}
+        />
+        <span class="w-22 text-right font-medium text-dev-text">{value}</span>
+    </label>
 {:else}
     <div
         class="flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
-        <span>{setting.label}</span>
+        {@render Label()}
         {@render PickerControl(setting)}
     </div>
 {/if}
+
+{#snippet Label()}
+    <span class="flex items-center gap-6">
+        {setting.label}
+        <Tags tags={setting.tags} />
+    </span>
+{/snippet}
 
 <!-- Only the control opens the picker, so a popover is always next to the mouse. -->
 {#snippet PickerControl(item: Choice | Color)}
@@ -86,13 +111,21 @@
                 : 'border-dev-control hover:border-dev-text'}
                 {item.type === 'color'
                 ? `w-36 ${value}`
-                : 'w-112 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
+                : item.control === 'glyphs'
+                  ? 'w-48 justify-between bg-dev-bg px-5'
+                  : 'w-112 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
             aria-expanded={isOpen}
             aria-label="{fullName}, {colorName(value)}"
             onclick={handlePicker}
         >
             {#if item.type === "choice"}
-                {value}
+                {#if item.control === "glyphs"}
+                    <span class="text-u-18" style:font-family={crosshairFont}
+                        >{value}</span
+                    >
+                {:else}
+                    {value}
+                {/if}
                 <span class="text-u-8 text-dev-muted" aria-hidden="true">▼</span
                 >
             {/if}
@@ -123,10 +156,11 @@
     </div>
 {/snippet}
 
-<!-- Two columns, in the same places as on the screen -->
+<!-- Positions are in the same places as on the screen. -->
 {#snippet Grid(choice: Choice)}
     <div
-        class="grid grid-cols-2 gap-px border border-dev-control bg-dev-control font-medium text-dev-text"
+        class="grid gap-px border border-dev-control bg-dev-control font-medium text-dev-text"
+        style:grid-template-columns="repeat({choice.columns ?? 2}, auto)"
         role="group"
         aria-label={fullName}
     >
@@ -164,7 +198,7 @@
                     src={getPreviewImage(choice.id, option)}
                     alt=""
                     class="h-45 w-full bg-dev-surface
-                        {choice.id === 'viewmodels'
+                        {['viewmodels', 'tfXhairStyle'].includes(choice.id)
                         ? 'object-contain'
                         : 'object-cover'}"
                 />

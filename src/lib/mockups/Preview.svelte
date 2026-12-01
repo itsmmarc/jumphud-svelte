@@ -1,7 +1,8 @@
 <script lang="ts">
     import type { ComponentProps } from "svelte";
-    import background from "$lib/assets/backgrounds/inimica.png";
+    import { page } from "$app/state";
     import HudScene from "./HudScene.svelte";
+    import { backgrounds } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
     import { cssColor, values } from "./settings.svelte";
 
@@ -26,15 +27,21 @@
         soldier: { cls: "soldier", zoom: 2, centerY: 300 },
         demoman: { cls: "demoman", zoom: 2, centerY: 300 },
         bars: { cls: "demoman", zoom: 2, centerY: 270 },
+        xhair: { cls: "soldier", zoom: 5 },
+        hit: { cls: "soldier", zoom: 5 },
+        tfXhair: { cls: "soldier", zoom: 5 },
     };
 
     const textures = ["luxels", "triggers", "tools"];
 
     // In-game, Mirror World replaces the other shaders
     let worldImage = $derived(
-        sectionId === "shaders" && !values.mirrorWorld
-            ? getPreviewImage("shader", values.shader)
-            : background,
+        sectionId === "shaders"
+            ? getPreviewImage(
+                  "shader",
+                  values.mirrorWorld ? "None" : values.shader,
+              )
+            : backgrounds[page.data.background],
     );
 
     const isEmpty = (...slots: string[]) =>
@@ -55,11 +62,21 @@
                 return !values.barHorizontal && !values.barVertical
                     ? "Both speedo bars are off"
                     : undefined;
+            case "xhair":
+                return values.xhairVisible
+                    ? undefined
+                    : "The HUD crosshair is off";
+            case "hit":
+                return values.hitEffect === "None"
+                    ? "Hit effects are off"
+                    : undefined;
+            case "tfXhair": // the menu can't read cvars
+                return "TF2's crosshair can't be previewed here";
         }
     });
 </script>
 
-{#if pageId === "hud" || pageId === "speedos"}
+{#if pageId !== "world"}
     <div class="relative">
         <HudScene {...views[sectionId ?? ""] ?? overview} {sectionId} />
         {#if emptyNote}
@@ -82,14 +99,12 @@
     <div
         class="relative grid aspect-4/3 w-full place-items-center overflow-hidden bg-dev-surface"
     >
-        {#if pageId === "world"}
-            <img
-                src={worldImage}
-                alt=""
-                class="absolute inset-0 size-full object-cover
-                    {values.mirrorWorld ? '-scale-x-100' : ''}"
-            />
-        {/if}
+        <img
+            src={worldImage}
+            alt=""
+            class="absolute inset-0 size-full object-cover
+                {values.mirrorWorld ? '-scale-x-100' : ''}"
+        />
 
         {#if sectionId === "textures"}
             <div class="absolute inset-0 grid grid-rows-3">
@@ -114,8 +129,6 @@
                 {@render Projectiles()}
             {:else if sectionId === "visibility"}
                 {@render Note("Needs in-game screenshots")}
-            {:else if pageId === "crosshair"}
-                {@render Note("No preview yet")}
             {/if}
         </div>
     </div>

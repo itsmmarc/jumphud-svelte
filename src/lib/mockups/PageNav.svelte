@@ -15,13 +15,25 @@
     aria-label="Settings pages"
 >
     {#each pages as page (page.id)}
+        {@const isCurrent = page.id === current}
         <button
-            class="px-10 text-u-13 {tabs ? '' : 'h-30 text-left'}
-                {page.id === current
+            class="grid items-center px-10 text-u-13
+                {tabs ? 'justify-items-center' : 'h-30 justify-items-start'}
+                {isCurrent
                 ? 'bg-dev-accent font-bold text-dev-bg'
                 : 'font-medium hover:bg-dev-line'}"
-            aria-current={page.id === current ? "page" : undefined}
-            onclick={() => onselect(page.id)}>{page.title}</button
+            aria-current={isCurrent ? "page" : undefined}
+            onclick={() => onselect(page.id)}
         >
+            <span class="col-start-1 row-start-1">{page.title}</span>
+            <!-- The weight that isn't showing. Either one can be wider, so this
+                 leaves room for both and the tabs don't move. TF2 doesn't need
+                 it, because its tabs have set widths. -->
+            <span
+                class="invisible col-start-1 row-start-1
+                    {isCurrent ? 'font-medium' : 'font-bold'}"
+                aria-hidden="true">{page.title}</span
+            >
+        </button>
     {/each}
 </nav>
