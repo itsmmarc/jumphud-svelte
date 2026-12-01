@@ -17,6 +17,15 @@
     --color-transparent-light-black: rgba(0, 0, 0, 0.4);
     --color-transparent-lightest-black: rgba(0, 0, 0, 0.2);
 
+    /* mockup colors (/mockups) */
+    --color-dev-bg: #1b1c17;
+    --color-dev-surface: #2a2b24;
+    --color-dev-line: #55574a;
+    --color-dev-control: #8c8f7d;
+    --color-dev-muted: #b5b7a5;
+    --color-dev-text: #ecebdd;
+    --color-dev-accent: #8fc31f;
+
     /* customization colors */
     --color-m0re-white: rgb(255, 255, 255);
     --color-m0re-tan: rgb(235, 226, 202);
@@ -38,6 +47,12 @@
     --color-m0re-violet: rgb(190, 150, 210);
     --color-m0re-pink: rgb(250, 185, 240);
     --color-m0re-magenta: rgb(255, 0, 127);
+}
+
+/* Font size in spacing units. In /mockups, 1 unit = 1 TF2 proportional unit. */
+@utility text-u-* {
+    font-size: calc(var(--spacing) * --value(integer));
+    line-height: 1.2;
 }
 
 :root {

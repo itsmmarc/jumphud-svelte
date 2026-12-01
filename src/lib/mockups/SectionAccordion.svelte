@@ -1,0 +1,35 @@
+<script lang="ts">
+    import GroupList from "./GroupList.svelte";
+    import type { Section } from "./settings.svelte";
+
+    type Props = {
+        section: Section;
+        isOpen: boolean;
+        ontoggle: () => void;
+    };
+    let { section, isOpen, ontoggle }: Props = $props();
+</script>
+
+<!--
+    Opens instantly. toggle_collapse can't also run the alias that changes the
+    preview. In TF2, the header needs two click areas: one that opens the section
+    (visible while it's closed) and one that closes it (visible while it's open).
+-->
+<section class="border-b border-dev-line">
+    <h2>
+        <button
+            class="flex h-28 w-full items-center justify-between px-6 text-left text-u-14 font-bold hover:bg-dev-surface"
+            aria-expanded={isOpen}
+            onclick={ontoggle}
+        >
+            {section.title}
+            <span
+                class="text-u-10 {isOpen
+                    ? 'text-dev-accent'
+                    : 'text-dev-muted'}"
+                aria-hidden="true">{isOpen ? "▼" : "▶"}</span
+            >
+        </button>
+    </h2>
+    {#if isOpen}<GroupList groups={section.groups} />{/if}
+</section>
