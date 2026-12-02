@@ -327,7 +327,12 @@ const worldSections: Section[] = [
                     ),
                     tagged(
                         "Jump only",
-                        tiles("triggers", "Triggers", ["Default", "Hex"], "Hex"),
+                        tiles(
+                            "triggers",
+                            "Triggers",
+                            ["Default", "Hex"],
+                            "Hex",
+                        ),
                     ),
                     tagged(
                         "Jump only",
@@ -641,13 +646,24 @@ type Ui = {
     theme: Theme;
     /** Whether any changes haven't been applied yet. */
     hasChanges: boolean;
+    /** The in-game mockup's screen shape. Only for comparing. */
+    screen: ScreenShape;
 };
 export const ui: Ui = $state({
     picker: null,
     pickerPlacement: "setting",
     theme: "dev",
     hasChanges: false,
+    screen: "16:9",
 });
+
+/** Screen widths in TF2 units, where the screen is 480 tall */
+export const screenShapes = [
+    { id: "4:3", wide: 640 },
+    { id: "16:10", wide: 768 },
+    { id: "16:9", wide: 2560 / 3 },
+] as const;
+export type ScreenShape = (typeof screenShapes)[number]["id"];
 
 /**
  * In TF2, every setting's alias would also log a shared "pending" file. An alias

@@ -2,28 +2,17 @@
     import "../app.css";
     import "$lib/mockups/themes.css";
     import type { Snippet } from "svelte";
-    import { beforeNavigate } from "$app/navigation";
-    import { page } from "$app/state";
     import favicon from "$lib/assets/favicon.svg";
-    import { backgrounds } from "$lib/mockups/backgrounds";
-    import { ui } from "$lib/mockups/settings.svelte";
+    import { screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
-    const mockups = [
-        { url: "/", title: "A: Top tabs" },
-        { url: "/b", title: "B: Sidebar" },
-    ];
     const placements = [
         { id: "setting", title: "At setting" },
         { id: "preview", title: "Under preview" },
     ] as const;
-
-    beforeNavigate(() => {
-        ui.picker = null;
-    });
 
     // Any click outside a picker and its control closes it, and still does
     // what it normally would. In TF2, this needs a Catch button behind the
@@ -60,8 +49,7 @@
 <svelte:window onclick={handleClick} />
 
 <div
-    class="stage fixed inset-0 flex flex-col items-center justify-center gap-3 bg-dev-bg bg-cover bg-center"
-    style:background-image="url({backgrounds[page.data.background]})"
+    class="stage fixed inset-0 flex flex-col items-center justify-center gap-3 bg-dev-bg"
 >
     <!-- Only themes the menu, so the buttons below always look the same -->
     <div class="contents" data-theme={ui.theme}>
@@ -69,35 +57,41 @@
     </div>
 
     <!-- For comparing the mockups. Not part of the HUD menu. On 4:3 and 5:4,
-         this needs two rows, which only just fit under the menu. -->
+         this needs two rows. Pickers and Theme only change the HUD settings
+         menu, not the pause menu, which copies the HUD as it is. -->
     <div
         class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-u-9 font-medium text-dev-text"
     >
-        <nav class="flex bg-dev-bg" aria-label="Choose a mockup">
-            {#each mockups as mockup (mockup.url)}
-                {@const isCurrent = page.url.pathname === mockup.url}
-                <a
-                    class="flex h-18 items-center px-8
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            role="group"
+            aria-label="Screen shape"
+        >
+            <span class="px-6 text-dev-muted">Screen</span>
+            {#each screenShapes as shape (shape.id)}
+                {@const isCurrent = ui.screen === shape.id}
+                <button
+                    class="h-16 px-8
                         {isCurrent
                         ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
-                    aria-current={isCurrent ? "page" : undefined}
-                    href={mockup.url}>{mockup.title}</a
+                    aria-pressed={isCurrent}
+                    onclick={() => (ui.screen = shape.id)}>{shape.id}</button
                 >
             {/each}
-        </nav>
+        </div>
 
         <div
-            class="flex items-center bg-dev-bg"
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
             role="group"
             aria-label="Where pickers open"
             data-keep-picker
         >
-            <span class="px-8 text-dev-muted">Pickers</span>
+            <span class="px-6 text-dev-muted">Pickers</span>
             {#each placements as placement (placement.id)}
                 {@const isCurrent = ui.pickerPlacement === placement.id}
                 <button
-                    class="h-18 px-8
+                    class="h-16 px-8
                         {isCurrent
                         ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
@@ -110,16 +104,16 @@
 
         <!-- Keeps any open picker open, so its theme can be compared too -->
         <div
-            class="flex items-center bg-dev-bg"
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
             role="group"
             aria-label="Theme"
             data-keep-picker
         >
-            <span class="px-8 text-dev-muted">Theme</span>
+            <span class="px-6 text-dev-muted">Theme</span>
             {#each themes as theme (theme.id)}
                 {@const isCurrent = ui.theme === theme.id}
                 <button
-                    class="h-18 px-8
+                    class="h-16 px-8
                         {isCurrent
                         ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
@@ -138,16 +132,23 @@
      */
     @font-face {
         font-family: "Local Coolvetica";
-        src: local("Coolvetica Italic Italic"), local("CoolveticaItalicItalic");
+        src:
+            local("Coolvetica Italic Italic"),
+            local("CoolveticaItalicItalic"),
+            url("../lib/assets/fonts/coolvetica_italic.otf");
         font-style: italic;
         font-weight: 700;
     }
 
-    /* The old menu's font, which comes with the HUD */
+    /* The old menu's font, which comes with the HUD. The copies from the HUD
+       are for browsers that don't have it installed. */
     @font-face {
         font-family: "Local Coolvetica Bold";
-        src: local("Coolvetica Rg Bold"), local("CoolveticaRg-Bold"),
-            local("coolvetica_rg_bold");
+        src:
+            local("Coolvetica Rg Bold"),
+            local("CoolveticaRg-Bold"),
+            local("coolvetica_rg_bold"),
+            url("../lib/assets/fonts/coolvetica_regular_bold.ttf");
         font-weight: 1 1000;
     }
 

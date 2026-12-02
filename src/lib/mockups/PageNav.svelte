@@ -4,21 +4,18 @@
     type Props = {
         current: string;
         onselect: (id: string) => void;
-        /** Shows the pages as tabs in a row, for MenuHeader. */
-        tabs?: boolean;
     };
-    let { current, onselect, tabs = false }: Props = $props();
+    let { current, onselect }: Props = $props();
 </script>
 
 <nav
-    class="menu-nav flex {tabs ? 'ml-8' : 'flex-col bg-dev-surface'}"
+    class="menu-nav ml-8 flex"
     aria-label="Settings pages"
 >
     {#each pages as page (page.id)}
         {@const isCurrent = page.id === current}
         <button
-            class="menu-tab grid items-center px-10 text-u-13
-                {tabs ? 'justify-items-center' : 'h-30 justify-items-start'}
+            class="menu-tab grid items-center justify-items-center px-10 text-u-13
                 {isCurrent
                 ? 'bg-dev-selected font-bold text-dev-on-selected'
                 : 'font-medium hover:bg-dev-hover hover:text-dev-on-hover'}"

@@ -3,7 +3,8 @@
  * styles of its font files. The HUD doesn't have the themes' fonts yet: Bebas
  * Neue, IBM Plex Sans Condensed, Inter Tight, Roboto Condensed and Sofia Sans
  * Semi Condensed. routes/+layout.svelte loads them all except Space Grotesk,
- * which app.css loads. "Local" fonts aren't on Google Fonts, so they need to be
+ * which app.css loads. "Local" fonts aren't on Google Fonts. Coolvetica falls
+ * back to the HUD's copies in lib/assets/fonts, and NK57 needs to be
  * installed. Otherwise, a similar font is used.
  */
 export const fonts: Record<string, string> = {
