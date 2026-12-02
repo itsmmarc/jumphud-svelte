@@ -140,6 +140,11 @@ const dynamicColors = (prefix: string): Setting[] => [
     color(`${prefix}Close`, "Close Color", "bg-m0re-blue"),
     color(`${prefix}Good`, "Good Color", "bg-m0re-green"),
 ];
+const dynamicColorsBar = (prefix: string): Setting[] => [
+    color(`${prefix}Main`, "Main Color", "bg-m0re-grey"),
+    color(`${prefix}Close`, "Close Color", "bg-m0re-blue"),
+    color(`${prefix}Good`, "Good Color", "bg-m0re-green"),
+];
 
 const hudSections: Section[] = [
     {
@@ -512,7 +517,7 @@ const speedoSections: Section[] = [
             {
                 id: "barColors",
                 title: "Dynamic Colors",
-                settings: dynamicColors("bar"),
+                settings: dynamicColorsBar("bar"),
             },
         ],
     },
