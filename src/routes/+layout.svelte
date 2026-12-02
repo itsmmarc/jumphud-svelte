@@ -32,7 +32,7 @@
 </script>
 
 <svelte:head>
-    <title>HUD settings mockups</title>
+    <title>HUD Settings Mockups</title>
     <link rel="icon" href={favicon} />
     <!-- The HUD's fonts that are on Google Fonts. app.css loads Space Grotesk. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -185,9 +185,7 @@
      */
     @font-face {
         font-family: "Local Coolvetica";
-        src:
-            local("Coolvetica Italic Italic"),
-            local("CoolveticaItalicItalic"),
+        src: local("Coolvetica Italic Italic"), local("CoolveticaItalicItalic"),
             url("../lib/assets/fonts/coolvetica_italic.otf");
         font-style: italic;
         font-weight: 700;
@@ -197,9 +195,7 @@
        are for browsers that don't have it installed. */
     @font-face {
         font-family: "Local Coolvetica Bold";
-        src:
-            local("Coolvetica Rg Bold"),
-            local("CoolveticaRg-Bold"),
+        src: local("Coolvetica Rg Bold"), local("CoolveticaRg-Bold"),
             local("coolvetica_rg_bold"),
             url("../lib/assets/fonts/coolvetica_regular_bold.ttf");
         font-weight: 1 1000;

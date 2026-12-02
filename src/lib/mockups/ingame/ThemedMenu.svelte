@@ -14,7 +14,7 @@
     const hover = "hover:bg-dev-hover hover:text-dev-on-hover";
 </script>
 
-<nav class="flex flex-col py-4 text-dev-text" aria-label="Menu">
+<nav class="main-menu flex flex-col py-4 text-dev-text" aria-label="Menu">
     <div class="flex px-4 pb-4">
         {#each menuTools as tool (tool.tip)}
             <button
@@ -40,15 +40,17 @@
             aria-label="Create Server">+</button
         >
     </div>
-    <button class="{row} {hover}"><span class="menu-heading">Items</span></button>
+    <button class="{row} {hover}"
+        ><span class="menu-heading">Items</span></button
+    >
     <button class="{row} {hover}"
         ><span class="menu-heading">Settings</span></button
     >
     <button class="{row} {hover}"
-        ><span class="menu-heading">Adv. settings</span></button
+        ><span class="menu-heading">Adv. Settings</span></button
     >
     <button class="{row} {hover}" onclick={onhudsettings}
-        ><span class="menu-heading">HUD settings</span></button
+        ><span class="menu-heading">HUD Settings</span></button
     >
 
     <div class="mx-8 my-4 border-t border-dev-line"></div>

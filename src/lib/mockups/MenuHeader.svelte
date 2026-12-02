@@ -23,6 +23,6 @@
         <!-- hud version -->
         <span class="text-u-8 text-dev-muted" aria-hidden="true">3.0.0</span>
         <ResetAll />
-        <CloseX label="Close HUD settings" onclick={onclose} />
+        <CloseX label="Close HUD Settings" onclick={onclose} />
     </div>
 </header>
