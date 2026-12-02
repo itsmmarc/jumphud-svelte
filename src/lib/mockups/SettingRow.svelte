@@ -264,7 +264,7 @@
                         : 'object-cover'}
                         {option === 'Detailed' ? 'object-left' : ''}"
                 />
-                <span class="block py-2">{option}</span>
+                <span class="menu-tile-label block py-2">{option}</span>
             </label>
         {/each}
     </div>

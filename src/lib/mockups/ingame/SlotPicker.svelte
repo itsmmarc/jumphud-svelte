@@ -52,7 +52,7 @@
                 list keeps its size however narrow its parent is.
             -->
             <div
-                class="menu-popover absolute z-30 grid w-max gap-px border border-dev-accent bg-dev-control
+                class="menu-popover absolute z-30 grid w-max gap-px border border-dev-accent bg-dev-control font-medium
                     {isBeside ? 'bottom-0 left-full ml-2' : 'bottom-full left-0 mb-2'}"
                 style:grid-template-columns="calc(var(--spacing) * 34)"
                 style:grid-auto-rows="calc(var(--spacing) * 18)"
@@ -65,7 +65,7 @@
                         class="menu-item flex items-center px-3 text-u-10
                             {isSelected
                             ? 'bg-dev-selected font-bold text-dev-on-selected'
-                            : 'bg-dev-bg font-medium hover:bg-dev-hover hover:text-dev-on-hover'}"
+                            : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
                         aria-pressed={isSelected}
                         onclick={() => handleSelect(slot)}>{slot}</button
                     >

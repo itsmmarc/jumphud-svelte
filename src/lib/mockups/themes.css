@@ -36,6 +36,23 @@
     border-color: var(--color-dev-hover-edge);
 }
 
+/* Selected options keep the weight of the unselected ones, which they get
+   from their group. The lamps and colors show what's selected. */
+[data-theme]:where(:not([data-theme="jumphud"])) [aria-pressed="true"],
+[data-theme]:where(:not([data-theme="jumphud"])) [data-selected="true"] {
+    font-weight: inherit;
+}
+
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-tab[aria-current] {
+    font-weight: 500;
+}
+
+/* The tab titles don't change weight, so they don't need the hidden copy
+   that saves room for the other weight */
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-tab > [aria-hidden] {
+    display: none;
+}
+
 /* A thin border is hard to see next to some colors */
 [data-theme]:where(:not([data-theme="jumphud"])) .menu-swatch:hover {
     outline: var(--spacing) solid var(--color-dev-hover-edge);
@@ -744,7 +761,7 @@
     --sunken: inset 0 calc(var(--spacing) * 1) calc(var(--spacing) * 3)
         rgb(0 0 0 / 0.6);
     --lamp: inset 0 calc(var(--spacing) * -1.5) var(--color-dev-accent);
-    --lamp-dim: inset 0 calc(var(--spacing) * -1) rgb(143 195 31 / 0.6);
+    --lamp-dim: inset 0 calc(var(--spacing) * -1.5) rgb(143 195 31 / 0.6);
 
     .menu-header {
         border-color: var(--edge);
@@ -781,10 +798,11 @@
             0 calc(var(--spacing) * 1) calc(var(--spacing) * 1.5)
                 rgb(0 0 0 / 0.35);
 
+        /* The lamp is the color of the hover border, like Reset All's */
         &:hover {
             background: var(--key-hover);
             box-shadow:
-                var(--lamp-dim),
+                inset 0 calc(var(--spacing) * -1) var(--color-dev-hover-edge),
                 var(--raised),
                 0 calc(var(--spacing) * 1) calc(var(--spacing) * 1.5)
                     rgb(0 0 0 / 0.35);
@@ -860,8 +878,55 @@
         }
     }
 
+    /* Tiles are big radio keys with an image on top: raised, and lit dimly
+       along the bottom on hover. The selected one's label bar is sunk in with
+       the lamp, and only it has a green border. */
+    /* A thin black edge like the radio buttons' frame. The selected one keeps
+       its thick green outline. */
+    .menu-tile:not([data-selected="true"]),
+    .menu-tile:not([data-selected="true"]):hover {
+        border-width: 1px;
+        border-color: var(--edge);
+    }
+
+    /* Its bottom is the radio buttons' thin black frame under the lamp */
     .menu-tile[data-selected="true"] {
         border-color: var(--color-dev-accent);
+        border-bottom: 1px solid var(--edge);
+    }
+
+    /* Keeps the label bar inside the rounded corners */
+    .menu-tile {
+        overflow: hidden;
+    }
+
+    /* The label is lettered and edged like a radio button. The edges are on
+       the label because the image would cover the tile's top edge. */
+    .menu-tile-label {
+        font-size: calc(var(--spacing) * 10);
+        font-weight: 500;
+    }
+
+    .menu-tile:not([data-selected="true"]) {
+        background: var(--key);
+
+        .menu-tile-label {
+            box-shadow: var(--raised);
+        }
+
+        &:hover {
+            background: var(--key-hover);
+            color: var(--color-dev-on-hover);
+        }
+
+        &:hover .menu-tile-label {
+            box-shadow: var(--lamp-dim), var(--raised);
+        }
+    }
+
+    .menu-tile[data-selected="true"] .menu-tile-label {
+        background: var(--key-down);
+        box-shadow: var(--lamp), var(--sunken);
     }
 
     .menu-popover {
@@ -872,12 +937,12 @@
     }
 
     /* The same as buttons, but the light is on the left. Options rise like keys,
-       and the selected one is sunk. */
+       and the selected one is sunk. The lamps are 2 thick, like the tiles'. */
     .menu-item {
         &:hover {
             background: var(--key-hover);
             box-shadow:
-                inset var(--spacing) 0 rgb(143 195 31 / 0.6),
+                inset calc(var(--spacing) * 2) 0 rgb(143 195 31 / 0.6),
                 var(--raised);
             color: var(--color-dev-on-hover);
         }
@@ -890,17 +955,10 @@
         &[aria-pressed="true"] {
             background: var(--key-down);
             box-shadow:
-                inset calc(var(--spacing) * 1.5) 0 var(--color-dev-accent),
+                inset calc(var(--spacing) * 2) 0 var(--color-dev-accent),
                 var(--sunken);
             color: var(--color-dev-on-selected);
         }
-    }
-
-    /* The pause menu's lamps are 2 thick, like the tiles' */
-    .main-menu .menu-item:not(.menu-exit):hover {
-        box-shadow:
-            inset calc(var(--spacing) * 2) 0 rgb(143 195 31 / 0.6),
-            var(--raised);
     }
 
     /* Disconnect and Quit put their red lamp on the left like the rest */
