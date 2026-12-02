@@ -659,7 +659,7 @@ type Ui = {
 export const ui: Ui = $state({
     picker: null,
     pickerPlacement: "setting",
-    theme: "dev",
+    theme: "dev-keys",
     hasChanges: false,
     screen: "16:9",
     pauseLayout: "new",

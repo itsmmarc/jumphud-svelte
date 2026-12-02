@@ -194,7 +194,7 @@
             {#each row as tool, i (tool.tip)}
                 <HudButton
                     label={tool.label}
-                    font={tool.font}
+                    font={tool.hudFont ?? tool.font}
                     tip={tool.tip}
                     x={u(i * 24)}
                     y={16 + r * 24}

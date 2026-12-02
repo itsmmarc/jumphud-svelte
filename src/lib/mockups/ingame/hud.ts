@@ -35,6 +35,11 @@ const families = {
     m0reIcons: { family: '"JH m0rehud Icons"', ratio: 0.941, style: "400" },
     jumphudIcons: { family: '"JH JumpHUD Icons"', ratio: 1, style: "400" },
     classIcons: { family: '"JH Class Icons"', ratio: 0.941, style: "400" },
+    // Copies of the icon fonts where each Utilities icon is one tile (30)
+    // wide with its ink centered, as in the HUD (jh_tile_icons_m/_j). The J
+    // copy has fixed metrics, so its em is its tall.
+    tileIconsM: { family: '"JH Tile Icons M"', ratio: 0.941, style: "400" },
+    tileIconsJ: { family: '"JH Tile Icons J"', ratio: 1, style: "400" },
     hypnotizeIcons: {
         family: '"JH Hypnotize Icons"',
         ratio: 0.941,
@@ -59,6 +64,8 @@ export const schemeFonts = {
     JumpHUDIcons24: ["jumphudIcons", 24],
     ClassSymbols28: ["classIcons", 28],
     HypnotizeIcons16: ["hypnotizeIcons", 16],
+    JH_UtIconM24: ["tileIconsM", 24],
+    JH_UtIconJ24: ["tileIconsJ", 24],
 } as const satisfies Record<string, [keyof typeof families, number]>;
 
 export type SchemeFont = keyof typeof schemeFonts;

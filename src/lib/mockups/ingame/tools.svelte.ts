@@ -20,6 +20,8 @@ export type Tool = {
     id: string;
     label: string;
     font: SchemeFont;
+    /** The font the current HUD uses, where the new layout's differs */
+    hudFont?: SchemeFont;
     tip: string;
     name: string;
     kind: ToolKind;
@@ -50,23 +52,25 @@ export const speedoRows: Tool[][] = [
     ],
 ];
 
+// The new Utilities section uses the tile icon fonts (see hud.ts). The
+// Current layout copies the old HUD, so it keeps the old fonts (hudFont).
 export const utilityRows: Tool[][] = [
     [
-        { id: "tempusHud", label: "'", font: "Symbols24", tip: "Toggle Tempus HUD", name: "Tempus HUD", kind: "server", command: "sm_hud" },
-        { id: "mapText", label: "E", font: "Symbols24", tip: "Toggle Map Text Pop-Ups", name: "Map text", kind: "log", command: "jh_hudmessage_toggle" },
-        { id: "health", label: "g", font: "Symbols24", tip: "Toggle Health Value", name: "Health", kind: "cvar", command: "cl_hud_minmode" },
-        { id: "inputs", label: "0", font: "JumpHUDIcons24", tip: "Toggle Input Display", name: "Inputs", kind: "log", command: "jh_skeys_toggle" },
-        { id: "mapTime", label: "-", font: "Symbols24", tip: "Toggle Server Map Time", name: "Map time", kind: "log", command: "jh_ctime_toggle" },
+        { id: "tempusHud", label: "'", font: "JH_UtIconM24", hudFont: "Symbols24", tip: "Toggle Tempus HUD", name: "Tempus HUD", kind: "server", command: "sm_hud" },
+        { id: "mapText", label: "E", font: "JH_UtIconM24", hudFont: "Symbols24", tip: "Toggle Map Text Pop-Ups", name: "Map text", kind: "log", command: "jh_hudmessage_toggle" },
+        { id: "health", label: "g", font: "JH_UtIconM24", hudFont: "Symbols24", tip: "Toggle Health Value", name: "Health", kind: "cvar", command: "cl_hud_minmode" },
+        { id: "inputs", label: "0", font: "JH_UtIconJ24", hudFont: "JumpHUDIcons24", tip: "Toggle Input Display", name: "Inputs", kind: "log", command: "jh_skeys_toggle" },
+        { id: "mapTime", label: "-", font: "JH_UtIconM24", hudFont: "Symbols24", tip: "Toggle Server Map Time", name: "Map time", kind: "log", command: "jh_ctime_toggle" },
     ],
     [
-        { id: "luxels", label: "L", font: "JumpHUDIcons24", tip: "Toggle Luxels", name: "Luxels", kind: "cvar", command: "mat_luxels" },
+        { id: "luxels", label: "L", font: "JH_UtIconJ24", hudFont: "JumpHUDIcons24", tip: "Toggle Luxels", name: "Luxels", kind: "cvar", command: "mat_luxels" },
         // sm_showtriggers on the server, and showtriggers_toggle, which has no cvar
-        { id: "triggers", label: "@", font: "Symbols24", tip: "Toggle Show Triggers", name: "Triggers", kind: "server", command: "jh_showtriggers" },
+        { id: "triggers", label: "@", font: "JH_UtIconM24", hudFont: "Symbols24", tip: "Toggle Show Triggers", name: "Triggers", kind: "server", command: "jh_showtriggers" },
         // The HUD toggles 0 and 2 (solid). A CvarToggleCheckButton sets 1
         // (outlines), so this one may need its own check, which is untested.
-        { id: "clips", label: "B", font: "JumpHUDIcons24", tip: "Toggle Clip Brushes", name: "Clips", kind: "cvar", command: "r_drawclipbrushes" },
-        { id: "fullbright", label: "F", font: "JumpHUDIcons24", tip: "Toggle Full Bright", name: "Fullbright", kind: "cvar", command: "mat_fullbright" },
-        { id: "sprays", label: "E", font: "JumpHUDIcons24", tip: "Clear Sprays", name: "Sprays", kind: "action", command: "r_cleardecals permanent" },
+        { id: "clips", label: "B", font: "JH_UtIconJ24", hudFont: "JumpHUDIcons24", tip: "Toggle Clip Brushes", name: "Clips", kind: "cvar", command: "r_drawclipbrushes" },
+        { id: "fullbright", label: "F", font: "JH_UtIconJ24", hudFont: "JumpHUDIcons24", tip: "Toggle Full Bright", name: "Fullbright", kind: "cvar", command: "mat_fullbright" },
+        { id: "sprays", label: "E", font: "JH_UtIconJ24", hudFont: "JumpHUDIcons24", tip: "Clear Sprays", name: "Sprays", kind: "action", command: "r_cleardecals permanent" },
     ],
 ];
 

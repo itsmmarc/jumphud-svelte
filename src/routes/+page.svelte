@@ -130,6 +130,17 @@
         descent-override: 0%;
     }
 
+    /* The Utilities tiles' icon fonts, from the HUD (see hud.ts) */
+    @font-face {
+        font-family: "JH Tile Icons M";
+        src: url("../lib/assets/fonts/jh_tile_icons_m.ttf");
+    }
+
+    @font-face {
+        font-family: "JH Tile Icons J";
+        src: url("../lib/assets/fonts/jh_tile_icons_j.otf");
+    }
+
     @font-face {
         font-family: "JH Class Icons";
         src: url("../lib/assets/fonts/tf2_class_icons.ttf");

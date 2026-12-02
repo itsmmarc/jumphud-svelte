@@ -14,7 +14,7 @@
         { id: "above", title: "Above" },
         { id: "beside", title: "Beside" },
     ] as const;
-    let hasSlotList = $derived(ui.pauseLayout === "new");
+    let isNewLayout = $derived(ui.pauseLayout === "new");
     const placements = [
         { id: "setting", title: "At setting" },
         { id: "preview", title: "Under preview" },
@@ -111,7 +111,7 @@
              Only New has slot dropdowns, so it's disabled for Current. -->
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2
-                {hasSlotList ? '' : 'opacity-40'}"
+                {isNewLayout ? '' : 'opacity-40'}"
             role="group"
             aria-label="How slot dropdowns list their slots"
         >
@@ -122,12 +122,12 @@
                     class="h-16 px-8
                         {isCurrent
                         ? 'bg-dev-text text-dev-bg'
-                        : hasSlotList
+                        : isNewLayout
                           ? 'hover:bg-dev-line'
                           : ''}"
                     aria-pressed={isCurrent}
-                    disabled={!hasSlotList}
-                    title={hasSlotList ? undefined : "Only for the New layout"}
+                    disabled={!isNewLayout}
+                    title={isNewLayout ? undefined : "Only for the New layout"}
                     onclick={() => (ui.slotList = slotList.id)}
                     >{slotList.title}</button
                 >
