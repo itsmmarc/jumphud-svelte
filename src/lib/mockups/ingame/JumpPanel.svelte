@@ -4,7 +4,8 @@
 
     // A CMatchHistoryEntryPanel: the title runs toggle_collapse, which resizes
     // it between collapsed_height (16) and expanded_height over resize_time.
-    // Its top edge stays put, so it shrinks up toward its title.
+    // TF2 always creates it collapsed. Its top edge stays put, so it opens
+    // downward.
     type Props = {
         title: string;
         x: string;
@@ -15,7 +16,7 @@
     };
     let { title, x, y, wide, expandedHeight, children }: Props = $props();
 
-    let isCollapsed = $state(false);
+    let isCollapsed = $state(true);
 </script>
 
 <!--

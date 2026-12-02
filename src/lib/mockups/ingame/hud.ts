@@ -64,8 +64,10 @@ export const schemeFonts = {
 export type SchemeFont = keyof typeof schemeFonts;
 
 /** A CSS font shorthand. The line height is the font's cell height. */
-export function font(name: SchemeFont) {
-    const [key, tall] = schemeFonts[name];
+export function font(name: SchemeFont, size?: number) {
+    const [key, schemeTall] = schemeFonts[name];
+    // A different size, for icons in the themed layouts' tiles
+    const tall = size ?? schemeTall;
     const { family, ratio, style } = families[key];
     return `${style} ${u(tall * ratio)} / ${u(tall)} ${family}`;
 }

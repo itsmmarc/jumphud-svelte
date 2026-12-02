@@ -4,11 +4,17 @@
     import type { Snippet } from "svelte";
     import favicon from "$lib/assets/favicon.svg";
     import { screenShapes, ui } from "$lib/mockups/settings.svelte";
+    import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
+    const slotLists = [
+        { id: "above", title: "Above" },
+        { id: "beside", title: "Beside" },
+    ] as const;
+    let hasSlotList = $derived(ui.pauseLayout === "new");
     const placements = [
         { id: "setting", title: "At setting" },
         { id: "preview", title: "Under preview" },
@@ -77,6 +83,53 @@
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
                     onclick={() => (ui.screen = shape.id)}>{shape.id}</button
+                >
+            {/each}
+        </div>
+
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            role="group"
+            aria-label="Pause menu layout"
+        >
+            <span class="px-6 text-dev-muted">Layout</span>
+            {#each pauseLayouts as pauseLayout (pauseLayout.id)}
+                {@const isCurrent = ui.pauseLayout === pauseLayout.id}
+                <button
+                    class="h-16 px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'hover:bg-dev-line'}"
+                    aria-pressed={isCurrent}
+                    onclick={() => (ui.pauseLayout = pauseLayout.id)}
+                    >{pauseLayout.title}</button
+                >
+            {/each}
+        </div>
+
+        <!-- Always shown, so the bar doesn't change shape between layouts.
+             Only New has slot dropdowns, so it's disabled for Current. -->
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2
+                {hasSlotList ? '' : 'opacity-40'}"
+            role="group"
+            aria-label="How slot dropdowns list their slots"
+        >
+            <span class="px-6 text-dev-muted">Slot list</span>
+            {#each slotLists as slotList (slotList.id)}
+                {@const isCurrent = ui.slotList === slotList.id}
+                <button
+                    class="h-16 px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : hasSlotList
+                          ? 'hover:bg-dev-line'
+                          : ''}"
+                    aria-pressed={isCurrent}
+                    disabled={!hasSlotList}
+                    title={hasSlotList ? undefined : "Only for the New layout"}
+                    onclick={() => (ui.slotList = slotList.id)}
+                    >{slotList.title}</button
                 >
             {/each}
         </div>

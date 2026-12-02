@@ -1080,7 +1080,9 @@
 
 [data-theme]:where(:not([data-theme="jumphud"]))
     .menu-reset:not([aria-expanded="true"]),
-[data-theme]:where(:not([data-theme="jumphud"])) .menu-popover .menu-confirm {
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-popover .menu-confirm,
+/* The pause menu's Disconnect and Quit */
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-exit {
     &:hover {
         border-color: var(--danger-edge);
         background: var(--danger);

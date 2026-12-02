@@ -648,6 +648,13 @@ type Ui = {
     hasChanges: boolean;
     /** The in-game mockup's screen shape. Only for comparing. */
     screen: ScreenShape;
+    /** An id from ingame/layouts.ts. Only for comparing. */
+    pauseLayout: string;
+    /**
+     * How the New layout's slot dropdowns list their slots: one column above the
+     * dropdown, or two rows beside it. Only for comparing.
+     */
+    slotList: "above" | "beside";
 };
 export const ui: Ui = $state({
     picker: null,
@@ -655,6 +662,8 @@ export const ui: Ui = $state({
     theme: "dev",
     hasChanges: false,
     screen: "16:9",
+    pauseLayout: "new",
+    slotList: "above",
 });
 
 /** Screen widths in TF2 units, where the screen is 480 tall */
