@@ -880,19 +880,23 @@
 
     /* Tiles are big radio keys with an image on top: raised, and lit dimly
        along the bottom on hover. The selected one's label bar is sunk in with
-       the lamp, and only it has a green border. */
-    /* A thin black edge like the radio buttons' frame. The selected one keeps
-       its thick green outline. */
-    .menu-tile:not([data-selected="true"]),
-    .menu-tile:not([data-selected="true"]):hover {
-        border-width: 1px;
+       the lamp. */
+    /* Every tile's bottom is the radio buttons' thin black frame under the
+       lamp. The top and sides are as thick as the selected green outline, so
+       nothing moves: black at rest, and the hover lamp's dim green on hover. */
+    .menu-tile {
+        border-width: 2px 2px 1px;
         border-color: var(--edge);
     }
 
-    /* Its bottom is the radio buttons' thin black frame under the lamp */
+    .menu-tile:not([data-selected="true"]):hover {
+        border-color: rgb(143 195 31 / 0.6);
+        border-bottom-color: var(--edge);
+    }
+
     .menu-tile[data-selected="true"] {
         border-color: var(--color-dev-accent);
-        border-bottom: 1px solid var(--edge);
+        border-bottom-color: var(--edge);
     }
 
     /* Keeps the label bar inside the rounded corners */
