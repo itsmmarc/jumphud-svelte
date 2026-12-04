@@ -29,6 +29,7 @@
         xhair: { cls: "soldier", zoom: 5 },
         hit: { cls: "soldier", zoom: 5 },
         tfXhair: { cls: "soldier", zoom: 5 },
+        weaponXhair: { cls: "soldier", zoom: 5 },
     };
 
     const textures = ["luxels", "triggers", "tools"];

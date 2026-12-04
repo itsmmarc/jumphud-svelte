@@ -14,7 +14,9 @@
         resetRainbow,
         updateRainbow,
     } from "./rainbow.svelte";
-    import { cssColor, values } from "./settings.svelte";
+    import SheetFrame from "./SheetFrame.svelte";
+    import { cssColor, ui, values } from "./settings.svelte";
+    import { getWeaponFrame } from "./weaponCrosshairs";
     import { getSpeeds, type PlayerClass } from "./speeds";
 
     // A 4:3 TF2 screen (640 x 480 units). Sizes and positions are from JumpHUD's
@@ -45,8 +47,17 @@
     // Speedo Bars section shows the bars, and it hides the numbers.
     let showBars = $derived(sectionId === "bars");
     // The crosshair sections only show the HUD's crosshair
+    // Weapon Crosshairs shows the last row whose picker was opened
+    let weaponRow = $state("wx_so_p");
+    $effect(() => {
+        if (ui.picker?.startsWith("wx_")) weaponRow = ui.picker;
+    });
+    let crosshairColor = $derived(
+        `rgb(${values.tfXhairRed} ${values.tfXhairGreen} ${values.tfXhairBlue})`,
+    );
+
     let isCrosshair = $derived(
-        ["xhair", "hit", "tfXhair"].includes(sectionId ?? ""),
+        ["xhair", "hit", "tfXhair", "weaponXhair"].includes(sectionId ?? ""),
     );
     let ammoCount = $derived(cls === "soldier" ? 4 : 8);
     let reserveAmmoCount = $derived(cls === "soldier" ? 20 : 24);
@@ -183,7 +194,15 @@
                 class="absolute top-1/2 left-1/2 size-32 -translate-1/2"
             />
         {/if}
-        {#if sectionId !== "tfXhair"}
+        {#if sectionId === "weaponXhair"}
+            <!-- 64 pixels at 1080p, like TF2 at cl_crosshair_scale 32. TF2
+                 doesn't scale it with the screen. -->
+            <SheetFrame
+                frame={getWeaponFrame(weaponRow, values[weaponRow])}
+                tint={crosshairColor}
+                class="absolute top-1/2 left-1/2 size-28.5 -translate-1/2"
+            />
+        {:else if sectionId !== "tfXhair"}
             <Crosshair isHitting={sectionId === "hit"} />
         {/if}
 

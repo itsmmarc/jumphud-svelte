@@ -39,7 +39,7 @@
         {opensUp ? 'bottom-full' : 'top-full'}
         {setting.type !== 'choice'
         ? ''
-        : ['fonts', 'glyphs'].includes(setting.control)
+        : ['fonts', 'glyphs', 'sheet'].includes(setting.control)
           ? 'w-max'
           : 'w-140'}"
     role="group"

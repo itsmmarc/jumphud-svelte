@@ -2,7 +2,9 @@
     import Popover from "./Popover.svelte";
     import Tags from "./Tags.svelte";
     import { crosshairFont, fonts } from "./fonts";
+    import SheetFrame from "./SheetFrame.svelte";
     import { getPreviewImage } from "./previewImages";
+    import { getWeaponFrame } from "./weaponCrosshairs";
     import {
         colorName,
         getSettingContext,
@@ -152,7 +154,7 @@
                 : 'border-dev-control'}
                 {item.type === 'color'
                 ? `menu-swatch w-68 ${value}`
-                : item.control === 'glyphs'
+                : item.control === 'glyphs' || item.control === 'sheet'
                   ? 'menu-button w-68 justify-between bg-dev-bg px-5'
                   : 'menu-button w-140 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
             aria-expanded={isOpen}
@@ -164,6 +166,11 @@
                     <span class="text-u-18" style:font-family={crosshairFont}
                         >{value}</span
                     >
+                {:else if item.control === "sheet"}
+                    <SheetFrame
+                        frame={getWeaponFrame(item.id, value)}
+                        class="size-18"
+                    />
                 {:else if item.control === "fonts"}
                     <!-- In its own font, like in the list. The longest names
                          only fit because their fonts are narrow. -->

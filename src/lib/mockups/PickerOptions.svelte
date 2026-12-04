@@ -1,6 +1,8 @@
 <script lang="ts">
     import { m0reColors } from "$lib/m0reColors";
     import DynamicStripes from "./DynamicStripes.svelte";
+    import SheetFrame from "./SheetFrame.svelte";
+    import { DEFAULT, getWeaponFrame } from "./weaponCrosshairs";
     import { crosshairFont, fonts } from "./fonts";
     import {
         colorName,
@@ -121,6 +123,46 @@
                 {/if}
             </button>
         {/each}
+    </div>
+{:else if setting.control === "sheet"}
+    <!-- Like the HUD's page: TF2 Default, then 12 columns of crosshairs -->
+    {@const isDefault = values[setting.id] === DEFAULT}
+    <div class="p-3">
+        <button
+            class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                {isDefault
+                ? 'bg-dev-selected font-bold text-dev-on-selected'
+                : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+            aria-pressed={isDefault}
+            onclick={() => handleSelect(DEFAULT)}
+        >
+            <SheetFrame
+                frame={getWeaponFrame(setting.id, DEFAULT)}
+                class="size-18 shrink-0"
+            />
+            TF2 Default
+        </button>
+        <div
+            class="mt-2 grid gap-px
+                {inPanel
+                ? 'grid-cols-[repeat(auto-fill,minmax(--spacing(20),1fr))]'
+                : 'w-max grid-cols-12'}"
+        >
+            {#each setting.options.slice(1) as option (option)}
+                {@const isSelected = values[setting.id] === option}
+                <button
+                    class="menu-item menu-glyph grid h-20 min-w-20 place-items-center
+                        {isSelected
+                        ? 'bg-dev-selected text-dev-on-selected'
+                        : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                    aria-label="Crosshair {Number(option) + 1}"
+                    aria-pressed={isSelected}
+                    onclick={() => handleSelect(option)}
+                >
+                    <SheetFrame frame={Number(option)} class="size-18" />
+                </button>
+            {/each}
+        </div>
     </div>
 {:else if setting.control === "glyphs"}
     <!-- 11 columns fit all 88 crosshairs in 8 rows -->

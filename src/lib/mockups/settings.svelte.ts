@@ -1,6 +1,12 @@
 import type { M0reColor } from "$lib/m0reColors";
 import { fonts } from "./fonts";
 import type { Theme } from "./themes";
+import {
+    DEFAULT,
+    PICKS,
+    weaponBlocks,
+    weaponSettingId,
+} from "./weaponCrosshairs";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
 
@@ -11,9 +17,17 @@ type Base = { id: string; label: string; tags?: Tag[] };
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
  * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
- * that shows a grid of characters from the crosshair font.
+ * that shows a grid of characters from the crosshair font. "sheet" is one that
+ * shows frames of the Weapon Crosshairs sheet (see weaponCrosshairs.ts).
  */
-type Control = "buttons" | "grid" | "tiles" | "dropdown" | "fonts" | "glyphs";
+type Control =
+    | "buttons"
+    | "grid"
+    | "tiles"
+    | "dropdown"
+    | "fonts"
+    | "glyphs"
+    | "sheet";
 export type Choice = Base & {
     type: "choice";
     control: Control;
@@ -84,6 +98,7 @@ const tiles = choice("tiles");
 const dropdown = choice("dropdown");
 const fontList = choice("fonts");
 const glyphs = choice("glyphs");
+const sheet = choice("sheet");
 const slider = (
     id: string,
     label: string,
@@ -606,6 +621,12 @@ const hiddenSettings: Setting[] = [
     ...staticColors("bar", barSpeedos),
 ];
 
+/** Default (each weapon's own TF2 crosshair), then frames 0 to 95 */
+const weaponXhairOptions = [
+    DEFAULT,
+    ...Array.from({ length: PICKS }, (_, i) => String(i)),
+];
+
 const crosshairSections: Section[] = [
     {
         id: "xhair",
@@ -694,6 +715,25 @@ const crosshairSections: Section[] = [
                 ],
             },
         ],
+    },
+    {
+        // The current HUD's Weapon Crosshairs page: TF2's crosshair for each
+        // class and slot, through weapon scripts. Picking one also clears
+        // cl_crosshair_file, so it replaces the TF2 Crosshair style above.
+        id: "weaponXhair",
+        title: "Weapon Crosshairs",
+        groups: weaponBlocks.map((block) => ({
+            id: `wx-${block.title}`,
+            title: block.title,
+            settings: block.rows.map((row) =>
+                sheet(
+                    weaponSettingId(row),
+                    row.label,
+                    weaponXhairOptions,
+                    DEFAULT,
+                ),
+            ),
+        })),
     },
 ];
 
