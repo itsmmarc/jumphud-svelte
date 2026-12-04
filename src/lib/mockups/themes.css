@@ -548,8 +548,9 @@
         color: white;
     }
 
-    /* Button_Red and Button_Red_Hover */
+    /* Button_Red and Button_Red_Hover, with no border */
     .menu-close {
+        border-color: transparent;
         background: #be3c3c;
 
         &:hover {
@@ -1107,9 +1108,10 @@
 }
 
 /*
- * Red means a button can reset settings. It's only used for Reset All and the
- * Reset button in its dialog. Reset All isn't red while its dialog is open,
- * because clicking it closes the dialog. Old JumpHUD uses the HUD's own colors.
+ * Red is for Reset All, the Reset button in its dialog, and the header's close
+ * button, which the user asked to match Reset All. Reset All isn't red while
+ * its dialog is open, because clicking it closes the dialog. Old JumpHUD uses
+ * the HUD's own colors.
  * This is last so it overrides each theme's normal hover.
  */
 [data-theme="dev"] {
@@ -1155,6 +1157,7 @@
 
 [data-theme]:where(:not([data-theme="jumphud"]))
     .menu-reset:not([aria-expanded="true"]),
+[data-theme]:where(:not([data-theme="jumphud"])) .menu-header .menu-close,
 [data-theme]:where(:not([data-theme="jumphud"])) .menu-popover .menu-confirm,
 /* The pause menu's Disconnect and Quit */
 [data-theme]:where(:not([data-theme="jumphud"])) .menu-exit {

@@ -1,13 +1,13 @@
 <script lang="ts">
     import PickerOptions from "./PickerOptions.svelte";
-    import type { Choice, Color } from "./settings.svelte";
+    import type { Choice, Color, SpeedoColor } from "./settings.svelte";
 
     // Put this inside the relative element that wraps the control.
     //
     // TF2 clips panels to their parent, so there this can't be inside its row.
     // It has to be directly inside the scroll content, with a high zpos, and
     // pinned to its section at a fixed offset. It still scrolls with the setting.
-    type Props = { setting: Choice | Color; label: string };
+    type Props = { setting: Choice | Color | SpeedoColor; label: string };
     let { setting, label }: Props = $props();
 
     let element: HTMLElement | undefined = $state();

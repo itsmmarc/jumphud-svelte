@@ -1,5 +1,6 @@
 <script lang="ts">
     import SettingRow from "./SettingRow.svelte";
+    import SpeedoColorRow from "./SpeedoColorRow.svelte";
     import Tags from "./Tags.svelte";
     import type { Group } from "./settings.svelte";
 
@@ -23,7 +24,11 @@
             </div>
         {/if}
         {#each group.settings as setting (setting.id)}
-            <SettingRow {setting} />
+            {#if setting.type === "speedoColor"}
+                <SpeedoColorRow {setting} />
+            {:else}
+                <SettingRow {setting} />
+            {/if}
         {/each}
     {/each}
 </div>

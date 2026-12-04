@@ -71,7 +71,7 @@
 {#snippet Bar(bar: BarInfo, isUpright: boolean)}
     {@const speed = speeds[bar.speedo]}
     {@const fill = Math.min(speed * bar.unitsPerSpeed, bar.length)}
-    {@const color = values.speedoRainbow
+    {@const color = values.barRainbow
         ? rainbowColor(barKey(bar.speedo))
         : cssColor(getSpeedColor("bar", "demoman", bar.speedo, speed))}
     <!-- In an L, the horizontal bar's parts start after the corner. -->

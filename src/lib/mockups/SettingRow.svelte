@@ -12,9 +12,11 @@
         type Choice,
         type Color,
         type Setting,
+        type SpeedoColor,
     } from "./settings.svelte";
 
-    type Props = { setting: Setting };
+    // SpeedoColorRow shows speedo colors
+    type Props = { setting: Exclude<Setting, SpeedoColor> };
     let { setting }: Props = $props();
 
     let value = $derived(values[setting.id]);
@@ -90,8 +92,11 @@
         {@render Grid(setting)}
     </div>
 {:else if setting.type === "choice" && setting.control === "buttons"}
-    {@const stacked =
-        setting.options.length > 2 && setting.options.join("").length > 16}
+    <!-- Three buttons take 3 tiles, which leaves about 60 units for the label.
+         These are rough widths: about 6 per letter, and 46 per tag. -->
+    {@const labelWidth =
+        setting.label.length * 6 + (setting.tags?.length ?? 0) * 46}
+    {@const stacked = setting.options.length > 2 && labelWidth > 60}
     <div
         class="menu-row pr-6 pl-14 text-u-11 text-dev-muted
             {stacked

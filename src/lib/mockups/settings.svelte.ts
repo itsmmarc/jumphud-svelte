@@ -29,7 +29,17 @@ export type Slider = Base & {
     max: number;
     default: number;
 };
-export type Setting = Toggle | Choice | Color | Slider;
+/**
+ * A speedo's color: "Dynamic" or "Static". colorId is its static color, and
+ * dynamicIds are the colors it uses when dynamic.
+ */
+export type SpeedoColor = Base & {
+    type: "speedoColor";
+    default: string;
+    colorId: string;
+    dynamicIds: string[];
+};
+export type Setting = Toggle | Choice | Color | Slider | SpeedoColor;
 export type Value = string | boolean | number;
 
 // A section or group's tags apply to everything in it
@@ -135,16 +145,97 @@ const resolutions = [
     "664p",
     "600p",
 ];
-const dynamicColors = (prefix: string): Setting[] => [
-    color(`${prefix}Main`, "Main Color"),
-    color(`${prefix}Close`, "Close Color", "bg-m0re-blue"),
-    color(`${prefix}Good`, "Good Color", "bg-m0re-green"),
+const barSpeedos = ["Horizontal Speedo", "Vertical Speedo"];
+/**
+ * Soldier, Demoman and the bars each have their own dynamic colors, and each
+ * speedo can use them or one static color, like the current HUD.
+ */
+export type SpeedoOwner = "soldier" | "demoman" | "bar";
+const shortName = (speedo: string) => speedo.split(" ")[0];
+export const speedoModeId = (owner: SpeedoOwner, speedo: string) =>
+    `${owner}${shortName(speedo)}Mode`;
+export const speedoStaticId = (owner: SpeedoOwner, speedo: string) =>
+    `${owner}${shortName(speedo)}Color`;
+const heightoColorIds = [
+    "heightoMain",
+    "heightoDouble",
+    "heightoTriple",
+    "heightoMax",
 ];
-const dynamicColorsBar = (prefix: string): Setting[] => [
-    color(`${prefix}Main`, "Main Color", "bg-m0re-grey"),
-    color(`${prefix}Close`, "Close Color", "bg-m0re-blue"),
-    color(`${prefix}Good`, "Good Color", "bg-m0re-green"),
+
+const speedoColor = (owner: SpeedoOwner, speedo: string): SpeedoColor => ({
+    type: "speedoColor",
+    id: speedoModeId(owner, speedo),
+    label: speedo,
+    default: "Dynamic",
+    colorId: speedoStaticId(owner, speedo),
+    dynamicIds:
+        speedo === "Heighto"
+            ? heightoColorIds
+            : [`${owner}Main`, `${owner}Close`, `${owner}Good`],
+});
+
+/** Not shown as rows, but always need a value. */
+const staticColors = (owner: SpeedoOwner, speedos: string[]): Color[] =>
+    speedos.map((speedo) =>
+        color(speedoStaticId(owner, speedo), `${speedo} Color`),
+    );
+
+const dynamicColors = (owner: SpeedoOwner): Setting[] => [
+    color(
+        `${owner}Main`,
+        "Main Color",
+        owner === "bar" ? "bg-m0re-grey" : undefined,
+    ),
+    color(`${owner}Close`, "Close Color", "bg-m0re-blue"),
+    color(`${owner}Good`, "Good Color", "bg-m0re-green"),
 ];
+const heightoColors = (): Setting[] => [
+    color("heightoMain", "Main Color"),
+    color("heightoDouble", "Re-Double Color", "bg-m0re-blue"),
+    color("heightoTriple", "Re-Triple Color", "bg-m0re-green"),
+    color("heightoMax", "Max Velocity Color", "bg-m0re-yellow"),
+];
+
+/**
+ * Each speedo has a swatch that shows its static color, or stripes of its
+ * dynamic colors, and its picker has Dynamic above the colors. Demoman's and
+ * the bars' Horizontal Speedo each have their own Precise setting above it.
+ */
+const preciseSettings: Partial<Record<SpeedoOwner, Setting>> = {
+    demoman: toggle("demomanPrecise", "Precise Horizontal Speedo"),
+    bar: toggle("barPrecise", "Precise Horizontal Speedo"),
+};
+
+function colorGroups(owner: SpeedoOwner, speedos: string[]): Group[] {
+    const precise = preciseSettings[owner];
+    const heighto: Group[] = speedos.includes("Heighto")
+        ? [
+              {
+                  id: "heightoColors",
+                  title: "Heighto Dynamic Colors",
+                  settings: heightoColors(),
+              },
+          ]
+        : [];
+    return [
+        {
+            id: `${owner}Colors`,
+            title: "Colors",
+            settings: speedos.flatMap((speedo) =>
+                speedo === "Horizontal Speedo" && precise
+                    ? [precise, speedoColor(owner, speedo)]
+                    : [speedoColor(owner, speedo)],
+            ),
+        },
+        {
+            id: `${owner}Dynamic`,
+            title: "Dynamic Colors",
+            settings: dynamicColors(owner),
+        },
+        ...heighto,
+    ];
+}
 
 const hudSections: Section[] = [
     {
@@ -407,28 +498,17 @@ const worldSections: Section[] = [
     },
 ];
 
+// Each class has its own size, rounding, shadows and rainbow, like the current
+// HUD's Soldier and Demo pages. Its one rainbow setting is split up here, so it
+// would need a file for each class.
+const speedoStyle = (cls: "soldier" | "demoman"): Setting[] => [
+    buttons(`${cls}Size`, "Size", sizes, "Medium"),
+    toggle(`${cls}Rounding`, "Rounding"),
+    toggle(`${cls}Shadows`, "Shadows"),
+    toggle(`${cls}Rainbow`, "Rainbow", false),
+];
+
 const speedoSections: Section[] = [
-    {
-        id: "global",
-        title: "Global",
-        tags: ["Jump only"],
-        groups: [
-            {
-                id: "speedoGlobal",
-                settings: [
-                    buttons("speedoSize", "Size", sizes, "Medium"),
-                    toggle("speedoRounding", "Rounding"),
-                    toggle("speedoShadows", "Shadows"),
-                    toggle("speedoRainbow", "Rainbow", false),
-                ],
-            },
-            {
-                id: "speedoColors",
-                title: "Dynamic Colors",
-                settings: dynamicColors("speedo"),
-            },
-        ],
-    },
     {
         id: "soldier",
         title: "Soldier Speedos",
@@ -449,15 +529,11 @@ const speedoSections: Section[] = [
                 ],
             },
             {
-                id: "heightoColors",
-                title: "Heighto Colors",
-                settings: [
-                    color("heightoMain", "Main Color"),
-                    color("heightoDouble", "Re-Double Color", "bg-m0re-blue"),
-                    color("heightoTriple", "Re-Triple Color", "bg-m0re-green"),
-                    color("heightoMax", "Max Velocity Color", "bg-m0re-yellow"),
-                ],
+                id: "soldierStyle",
+                title: "Style",
+                settings: speedoStyle("soldier"),
             },
+            ...colorGroups("soldier", soldierSpeedos.slice(1)),
         ],
     },
     {
@@ -481,10 +557,14 @@ const speedoSections: Section[] = [
                         "Vertical Speedo",
                     ),
                     dropdown("demoman3", "Slot 3", demomanSpeedos),
-                    // also used by the speedo bars
-                    toggle("demomanPrecise", "Precise Horizontal Speedo"),
                 ],
             },
+            {
+                id: "demomanStyle",
+                title: "Style",
+                settings: speedoStyle("demoman"),
+            },
+            ...colorGroups("demoman", demomanSpeedos.slice(1)),
         ],
     },
     {
@@ -502,7 +582,7 @@ const speedoSections: Section[] = [
             },
             {
                 id: "barOptions",
-                title: "Options",
+                title: "Style",
                 settings: [
                     toggle("barCompact", "Compact", false),
                     toggle("barMarkers", "Markers"),
@@ -512,15 +592,18 @@ const speedoSections: Section[] = [
                         ["Disabled", "Minimal", "Outlined"],
                         "Minimal",
                     ),
+                    toggle("barRainbow", "Rainbow", false),
                 ],
             },
-            {
-                id: "barColors",
-                title: "Dynamic Colors",
-                settings: dynamicColorsBar("bar"),
-            },
+            ...colorGroups("bar", barSpeedos),
         ],
     },
+];
+
+const hiddenSettings: Setting[] = [
+    ...staticColors("soldier", soldierSpeedos.slice(1)),
+    ...staticColors("demoman", demomanSpeedos.slice(1)),
+    ...staticColors("bar", barSpeedos),
 ];
 
 const crosshairSections: Section[] = [
@@ -623,17 +706,32 @@ export const pages: Page[] = [
 
 const allSections = pages.flatMap((p) => p.sections);
 const allGroups = allSections.flatMap((s) => s.groups);
-const allSettings = allGroups.flatMap((g) => g.settings);
+const allSettings = [
+    ...allGroups.flatMap((g) => g.settings),
+    ...hiddenSettings,
+];
 
 export const getPage = (id: string) => pages.find((p) => p.id === id)!;
+
 export const getSetting = (id: string) => allSettings.find((s) => s.id === id);
 
 /** Says what a setting belongs to, since labels like "Color" repeat. */
 export function getSettingContext(id: string) {
-    const hasSetting = (g: Group) => g.settings.some((s) => s.id === id);
+    const hasSetting = (g: Group) =>
+        g.settings.some(
+            (s) =>
+                s.id === id || (s.type === "speedoColor" && s.colorId === id),
+        );
     const section = allSections.find((s) => s.groups.some(hasSetting));
     return section?.groups.find(hasSetting)?.title ?? section?.title ?? "";
 }
+
+/** Picking a speedo's static color makes it use that color. */
+const staticColorModes = Object.fromEntries(
+    allSettings.flatMap((s) =>
+        s.type === "speedoColor" ? [[s.colorId, s.id]] : [],
+    ),
+);
 
 const getDefaults = () =>
     Object.fromEntries(allSettings.map((s) => [s.id, s.default]));
@@ -685,6 +783,7 @@ export type ScreenShape = (typeof screenShapes)[number]["id"];
  */
 export function setValue(id: string, value: Value) {
     values[id] = value;
+    if (id in staticColorModes) values[staticColorModes[id]] = "Static";
     ui.hasChanges = true;
 }
 

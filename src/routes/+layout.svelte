@@ -5,7 +5,7 @@
     import favicon from "$lib/assets/favicon.svg";
     import { screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
-    import { themes } from "$lib/mockups/themes";
+    import { shownThemes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
@@ -163,7 +163,7 @@
             data-keep-picker
         >
             <span class="px-6 text-dev-muted">Theme</span>
-            {#each themes as theme (theme.id)}
+            {#each shownThemes as theme (theme.id)}
                 {@const isCurrent = ui.theme === theme.id}
                 <button
                     class="h-16 px-8

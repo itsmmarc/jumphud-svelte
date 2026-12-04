@@ -23,7 +23,6 @@
         fonts: { cls: "soldier", zoom: 1.6, centerY: 330 },
         ammo: { cls: "demoman", zoom: 2, centerY: 320 },
         jump: { cls: "demoman" },
-        global: { cls: "soldier", zoom: 2, centerY: 300 },
         soldier: { cls: "soldier", zoom: 2, centerY: 300 },
         demoman: { cls: "demoman", zoom: 2, centerY: 300 },
         bars: { cls: "demoman", zoom: 2, centerY: 270 },
@@ -49,7 +48,6 @@
     // Explains why the preview is empty
     let emptyNote = $derived.by(() => {
         switch (sectionId) {
-            case "global": // previews Soldier's speedos
             case "soldier":
                 return isEmpty("soldier1", "soldier2", "soldier3", "soldier4")
                     ? "No Soldier speedos selected"

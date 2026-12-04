@@ -1,5 +1,6 @@
 <script lang="ts">
     import { m0reColors } from "$lib/m0reColors";
+    import DynamicStripes from "./DynamicStripes.svelte";
     import { crosshairFont, fonts } from "./fonts";
     import {
         colorName,
@@ -8,10 +9,11 @@
         values,
         type Choice,
         type Color,
+        type SpeedoColor,
     } from "./settings.svelte";
 
     type Props = {
-        setting: Choice | Color;
+        setting: Choice | Color | SpeedoColor;
         /** For the panel under the preview, which has room for color names. */
         inPanel?: boolean;
     };
@@ -29,8 +31,17 @@
             setting.options.every((option) => option.length <= 6),
     );
 
-    function handleSelect(value: string) {
-        setValue(setting.id, value);
+    // A speedo's picker has Dynamic above its colors, which set its static color
+    let isSpeedo = $derived(setting.type === "speedoColor");
+    let colorId = $derived(
+        setting.type === "speedoColor" ? setting.colorId : setting.id,
+    );
+    let isDynamic = $derived(isSpeedo && values[setting.id] === "Dynamic");
+    const isColorSelected = (color: string) =>
+        !isDynamic && values[colorId] === color;
+
+    function handleSelect(value: string, id = setting.id) {
+        setValue(id, value);
         // the picker is about to close, so move focus back to its control
         document
             .querySelector<HTMLElement>(
@@ -41,30 +52,55 @@
     }
 </script>
 
-{#if setting.type === "color" && inPanel}
+{#if setting.type === "speedoColor"}
+    <div class={inPanel ? "px-4 pt-4" : "px-3 pt-3"}>
+        <button
+            class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                {isDynamic
+                ? 'bg-dev-selected font-bold text-dev-on-selected'
+                : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+            aria-pressed={isDynamic}
+            onclick={() => handleSelect("Dynamic")}
+        >
+            <span class="block h-12 w-22 shrink-0 border border-dev-line">
+                <DynamicStripes ids={setting.dynamicIds} />
+            </span>
+            Dynamic
+        </button>
+        <!-- The colors below are the speedo's static color. A label in TF2. -->
+        <h3
+            class="menu-heading flex h-16 items-end px-2 text-u-10 font-medium text-dev-muted"
+        >
+            Static
+        </h3>
+        <div class="border-b w-full border-dev-line"></div>
+    </div>
+{/if}
+
+{#if (setting.type === "color" || setting.type === "speedoColor") && inPanel}
     <!-- 7 columns in A and 5 in B -->
     <div
         class="grid grid-cols-[repeat(auto-fill,minmax(--spacing(36),1fr))] gap-2 p-4"
     >
         {#each m0reColors as color (color)}
-            {@const isSelected = values[setting.id] === color}
+            {@const isSelected = isColorSelected(color)}
             <button
                 class="border text-u-8
                     {isSelected
                     ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
                     : 'border-dev-control bg-dev-bg hover:border-dev-hover-edge hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-pressed={isSelected}
-                onclick={() => handleSelect(color)}
+                onclick={() => handleSelect(color, colorId)}
             >
                 <span class="block h-16 border-b border-dev-bg {color}"></span>
                 <span class="block py-2 capitalize">{colorName(color)}</span>
             </button>
         {/each}
     </div>
-{:else if setting.type === "color"}
+{:else if setting.type === "color" || setting.type === "speedoColor"}
     <div class="grid w-max grid-cols-5 gap-2 p-3">
         {#each m0reColors as color (color)}
-            {@const isSelected = values[setting.id] === color}
+            {@const isSelected = isColorSelected(color)}
             <button
                 class="menu-color grid size-22 place-items-center border-2 {color}
                     {isSelected
@@ -72,14 +108,16 @@
                     : 'border-dev-line hover:border-dev-hover-edge'}"
                 aria-label={colorName(color)}
                 aria-pressed={isSelected}
-                onclick={() => handleSelect(color)}
+                onclick={() => handleSelect(color, colorId)}
             >
                 {#if isSelected}
                     <!-- the dark box keeps the tick visible on any color -->
                     <span
                         class="grid size-12 place-items-center bg-dev-bg text-u-9 font-bold text-dev-accent"
-                        aria-hidden="true">✓</span
+                        aria-hidden="true"
                     >
+                        ✓
+                    </span>
                 {/if}
             </button>
         {/each}

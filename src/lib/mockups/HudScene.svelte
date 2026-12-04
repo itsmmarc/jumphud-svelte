@@ -53,7 +53,11 @@
 
     // Only the speedo sections move, so other previews aren't distracting
     let isMoving = $derived(
-        ["global", "soldier", "demoman", "bars"].includes(sectionId ?? ""),
+        ["soldier", "demoman", "bars"].includes(sectionId ?? ""),
+    );
+    // Soldier, Demoman and the bars each have their own Rainbow setting
+    let isRainbow = $derived(
+        showBars ? values.barRainbow : values[`${cls}Rainbow`],
     );
     let time: number | null = $state(null);
     let speeds = $derived(getSpeeds(cls, sectionId, time));
@@ -63,7 +67,7 @@
 
         let frame = requestAnimationFrame(function update(now) {
             time = now / 1000;
-            if (values.speedoRainbow) updateRainbow(time, rainbowKeys);
+            if (isRainbow) updateRainbow(time, rainbowKeys);
             frame = requestAnimationFrame(update);
         });
         return () => {
@@ -82,7 +86,7 @@
         ),
     );
     $effect(() => {
-        if (!values.speedoRainbow) resetRainbow();
+        if (!isRainbow) resetRainbow();
     });
 
     // Every second marker is darker

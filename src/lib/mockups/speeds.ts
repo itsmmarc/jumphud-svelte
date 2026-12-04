@@ -1,4 +1,9 @@
-import { values } from "./settings.svelte";
+import {
+    speedoModeId,
+    speedoStaticId,
+    values,
+    type SpeedoOwner,
+} from "./settings.svelte";
 
 // Copies how JumpHUD's current menu previews choose speeds and colors. They're
 // in materials/vgui/logos/jh/custom, and the color ranges are in
@@ -46,7 +51,7 @@ export function getSpeeds(
     if (time === null) return speeds;
 
     // Changes slowly, so it's easy to see the rounding
-    if (sectionId === "global") {
+    if (sectionId === "soldier" || sectionId === "demoman") {
         speeds["Horizontal Speedo"] = sine(time, 20, 800, 1200);
     }
     // Fills the bars smoothly
@@ -57,8 +62,8 @@ export function getSpeeds(
     return speeds;
 }
 
-export const roundSpeed = (speed: number) =>
-    values.speedoRounding ? Math.floor(speed / 10) * 10 : Math.floor(speed);
+export const roundSpeed = (cls: PlayerClass, speed: number) =>
+    values[`${cls}Rounding`] ? Math.floor(speed / 10) * 10 : Math.floor(speed);
 
 /** The speeds above which the color becomes Close, Good, Close, then Main. */
 type Range = [close: number, good: number, closeAgain: number, main: number];
@@ -67,23 +72,32 @@ const horizontalDemoman: Range = [699, 849, 900, 1200];
 const horizontalPrecise: Range = [699, 859, 890, 1200];
 const verticalDemoman: Range = [799, 1099, 1200, 1500];
 
-function getRange(cls: PlayerClass, speedo: string): Range | undefined {
+function getRange(
+    owner: SpeedoOwner,
+    cls: PlayerClass,
+    speedo: string,
+): Range | undefined {
     if (cls === "soldier") {
         return speedo === "Vertical Speedo" ? undefined : horizontalSoldier;
     }
     if (speedo === "Horizontal Speedo") {
-        return values.demomanPrecise ? horizontalPrecise : horizontalDemoman;
+        // Demoman and the bars each have their own Precise setting
+        const isPrecise = values[`${owner}Precise`];
+        return isPrecise ? horizontalPrecise : horizontalDemoman;
     }
     return speedo === "Vertical Speedo" ? verticalDemoman : undefined;
 }
 
 /** Returns the id of the color setting to use. */
 export function getSpeedColor(
-    prefix: "speedo" | "bar",
+    owner: SpeedoOwner,
     cls: PlayerClass,
     speedo: string,
     speed: number,
 ) {
+    if (values[speedoModeId(owner, speedo)] === "Static") {
+        return speedoStaticId(owner, speedo);
+    }
     if (speedo === "Heighto") {
         if (speed > 7699) return "heightoMax";
         if (speed > 7500) return "heightoMain";
@@ -91,12 +105,12 @@ export function getSpeedColor(
         return speed > 1259 ? "heightoDouble" : "heightoMain";
     }
 
-    const range = getRange(cls, speedo);
-    if (!range) return `${prefix}Main`;
+    const range = getRange(owner, cls, speedo);
+    if (!range) return `${owner}Main`;
 
     const [close, good, closeAgain, main] = range;
-    if (speed <= close || speed > main) return `${prefix}Main`;
+    if (speed <= close || speed > main) return `${owner}Main`;
     return speed > good && speed <= closeAgain
-        ? `${prefix}Good`
-        : `${prefix}Close`;
+        ? `${owner}Good`
+        : `${owner}Close`;
 }

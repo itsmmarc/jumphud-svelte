@@ -28,7 +28,7 @@
     <div
         class="menu-texture flex min-h-0 grow flex-col border-t border-dev-line"
     >
-        {#if setting && (setting.type === "choice" || setting.type === "color")}
+        {#if setting && (setting.type === "choice" || setting.type === "color" || setting.type === "speedoColor")}
             {@const context = getSettingContext(setting.id)}
             <div
                 class="flex min-h-0 flex-col"
