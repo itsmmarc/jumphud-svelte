@@ -50,5 +50,8 @@
             </div>
         {/if}
     </div>
-    {#if isOpen}<GroupList groups={section.groups} />{/if}
+    {#if isOpen}<GroupList
+            groups={section.groups}
+            sectionBroken={section.brokenOnLinux}
+        />{/if}
 </section>

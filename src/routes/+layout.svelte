@@ -3,7 +3,7 @@
     import "$lib/mockups/themes.css";
     import type { Snippet } from "svelte";
     import favicon from "$lib/assets/favicon.svg";
-    import { screenShapes, ui } from "$lib/mockups/settings.svelte";
+    import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { shownThemes } from "$lib/mockups/themes";
 
@@ -115,6 +115,27 @@
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
                     onclick={() => (ui.theme = theme.id)}>{theme.title}</button
+                >
+            {/each}
+        </div>
+
+        <!-- Linux shows the Broken on Linux tags, like [$LINUX] in TF2 -->
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            role="group"
+            aria-label="Platform"
+            data-keep-picker
+        >
+            <span class="px-6 text-dev-muted">Platform</span>
+            {#each platforms as platform (platform)}
+                {@const isCurrent = ui.platform === platform}
+                <button
+                    class="h-16 px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'hover:bg-dev-line'}"
+                    aria-pressed={isCurrent}
+                    onclick={() => (ui.platform = platform)}>{platform}</button
                 >
             {/each}
         </div>

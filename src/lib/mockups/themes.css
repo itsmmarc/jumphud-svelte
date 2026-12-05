@@ -1185,3 +1185,18 @@
         box-shadow: var(--danger-down-shadow, none);
     }
 }
+
+/*
+ * Marks settings that may not work on Linux (GroupList) and the note that
+ * explains it (PreviewColumn). Each theme's light red. Old JumpHUD has none, so
+ * it uses the HUD's own "Red", which its Linux_Disabled_Cross uses.
+ */
+.linux-stripe {
+    /* 2 units. A border, rounded to whole pixels, because the browser snaps
+       border widths to device pixels. A background's width would round
+       differently depending on where the stripe is, so the list's and the
+       preview's stripes could be a pixel apart. TF2 always uses whole pixels. */
+    width: 0;
+    border-left: round(calc(var(--spacing) * 2), 1px) solid
+        var(--danger-edge, rgb(189 59 61));
+}

@@ -2,10 +2,15 @@
     import SettingRow from "./SettingRow.svelte";
     import SpeedoColorRow from "./SpeedoColorRow.svelte";
     import Tags from "./Tags.svelte";
-    import type { Group } from "./settings.svelte";
+    import { ui, type Group, type Setting } from "./settings.svelte";
 
-    type Props = { groups: Group[] };
-    let { groups }: Props = $props();
+    /** sectionBroken: the whole section may not work on Linux. */
+    type Props = { groups: Group[]; sectionBroken?: boolean };
+    let { groups, sectionBroken = false }: Props = $props();
+
+    const isMarked = (group: Group, setting: Setting) =>
+        ui.platform === "Linux" &&
+        (sectionBroken || !!group.brokenOnLinux || !!setting.brokenOnLinux);
 </script>
 
 <!--
@@ -14,6 +19,11 @@
 
     Headings and settings line up with the 72 x 72 background tiles in Dev Keys
     and Dev Pads. Each row is 24 tall, so a tile is 3 rows. See SettingRow.
+
+    Settings that may not work on Linux get a 1-unit stripe in the row's left
+    padding, so nothing moves. They stay clickable, because some players say
+    they work. In TF2, it's a panel with "visible" "1" [$LINUX] and no mouse
+    input. PreviewColumn explains it.
 -->
 <div class="pb-4">
     {#each groups as group (group.id)}
@@ -24,11 +34,19 @@
             </div>
         {/if}
         {#each group.settings as setting (setting.id)}
-            {#if setting.type === "speedoColor"}
-                <SpeedoColorRow {setting} />
-            {:else}
-                <SettingRow {setting} />
-            {/if}
+            <div class="relative">
+                {#if setting.type === "speedoColor"}
+                    <SpeedoColorRow {setting} />
+                {:else}
+                    <SettingRow {setting} />
+                {/if}
+                {#if isMarked(group, setting)}
+                    <span
+                        class="linux-stripe pointer-events-none absolute inset-y-0 left-6"
+                        aria-hidden="true"
+                    ></span>
+                {/if}
+            </div>
         {/each}
     {/each}
 </div>

@@ -8,7 +8,12 @@ import type { Theme } from "./themes";
 /** What a setting needs, or the only mode it affects. */
 export type Tag = "Restart" | "Jump only" | "Casual only";
 
-type Base = { id: string; label: string; tags?: Tag[] };
+/**
+ * brokenOnLinux marks settings that may not work on Linux (see the HUD's
+ * LINUX_CUSTOMIZATION_GUIDE.md). Some players say they do, so they stay
+ * clickable. On a group or section, it marks everything in it.
+ */
+type Base = { id: string; label: string; tags?: Tag[]; brokenOnLinux?: boolean };
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
  * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
@@ -58,12 +63,14 @@ export type Group = {
     id: string;
     title?: string;
     tags?: Tag[];
+    brokenOnLinux?: boolean;
     settings: Setting[];
 };
 export type Section = {
     id: string;
     title: string;
     tags?: Tag[];
+    brokenOnLinux?: boolean;
     /** Has a button that resets only this section, like the HUD's presets. */
     hasPreset?: boolean;
     groups: Group[];
@@ -128,6 +135,10 @@ const gameColor = (
 const tagged = (tag: Tag, setting: Setting): Setting => ({
     ...setting,
     tags: [tag],
+});
+const brokenOnLinux = (setting: Setting): Setting => ({
+    ...setting,
+    brokenOnLinux: true,
 });
 
 const sizes = ["Small", "Medium", "Large"];
@@ -194,6 +205,7 @@ const speedoColor = (owner: SpeedoOwner, speedo: string): SpeedoColor => ({
     type: "speedoColor",
     id: speedoModeId(owner, speedo),
     label: speedo,
+    brokenOnLinux: true,
     default: "Dynamic",
     colorId: speedoStaticId(owner, speedo),
     dynamicIds:
@@ -242,6 +254,7 @@ function colorGroups(owner: SpeedoOwner, speedos: string[]): Group[] {
               {
                   id: "heightoColors",
                   title: "Heighto Dynamic Colors",
+                  brokenOnLinux: true,
                   settings: heightoColors(),
               },
           ]
@@ -259,6 +272,7 @@ function colorGroups(owner: SpeedoOwner, speedos: string[]): Group[] {
         {
             id: `${owner}Dynamic`,
             title: "Dynamic Colors",
+            brokenOnLinux: true,
             settings: dynamicColors(owner),
         },
         ...heighto,
@@ -325,7 +339,12 @@ const hudSections: Section[] = [
                     grid(
                         "inputPosition",
                         "Position",
-                        ["Top Left", "Top Right", "Bottom Left", "Bottom Right"],
+                        [
+                            "Top Left",
+                            "Top Right",
+                            "Bottom Left",
+                            "Bottom Right",
+                        ],
                         "Bottom Right",
                     ),
                     color("inputColor", "Color"),
@@ -349,6 +368,7 @@ const hudSections: Section[] = [
             {
                 id: "damage",
                 title: "Damage Indicator",
+                brokenOnLinux: true,
                 settings: [
                     gameColor(
                         "damageColor",
@@ -365,7 +385,9 @@ const hudSections: Section[] = [
                 title: "Spraypaint",
                 tags: ["Jump only"],
                 settings: [
-                    buttons("spraySize", "Size", sizes, "Medium"),
+                    brokenOnLinux(
+                        buttons("spraySize", "Size", sizes, "Medium"),
+                    ),
                     color("sprayColor", "Color", "bg-m0re-blue"),
                 ],
             },
@@ -495,27 +517,38 @@ const worldSections: Section[] = [
                 settings: [
                     // tagged separately, because the section's title is too
                     // long to fit a tag
-                    tagged(
-                        "Jump only",
-                        tiles(
-                            "luxels",
-                            "Luxels",
-                            ["Default", "Glass", "Clear"],
-                            "Default",
+                    brokenOnLinux(
+                        tagged(
+                            "Jump only",
+                            tiles(
+                                "luxels",
+                                "Luxels",
+                                ["Default", "Glass", "Clear"],
+                                "Default",
+                            ),
                         ),
                     ),
-                    tagged(
-                        "Jump only",
-                        tiles(
-                            "triggers",
-                            "Triggers",
-                            ["Default", "Hex"],
-                            "Hex",
+                    brokenOnLinux(
+                        tagged(
+                            "Jump only",
+                            tiles(
+                                "triggers",
+                                "Triggers",
+                                ["Default", "Hex"],
+                                "Hex",
+                            ),
                         ),
                     ),
-                    tagged(
-                        "Jump only",
-                        tiles("tools", "Tools", ["Default", "Tile"], "Default"),
+                    brokenOnLinux(
+                        tagged(
+                            "Jump only",
+                            tiles(
+                                "tools",
+                                "Tools",
+                                ["Default", "Tile"],
+                                "Default",
+                            ),
+                        ),
                     ),
                 ],
             },
@@ -524,6 +557,8 @@ const worldSections: Section[] = [
     {
         id: "projectiles",
         title: "Projectiles",
+        // Includes Trails, which is the Draw Rocket Trails cvar
+        brokenOnLinux: true,
         groups: [
             {
                 id: "rockets",
@@ -570,7 +605,9 @@ const worldSections: Section[] = [
                 settings: [
                     toggle("drawWater", "Draw Water"),
                     toggle("drawWaterFog", "Draw Water Fog"),
-                    toggle("drawWaterParticles", "Draw Water Particles"),
+                    brokenOnLinux(
+                        toggle("drawWaterParticles", "Draw Water Particles"),
+                    ),
                 ],
             },
             {
@@ -700,7 +737,9 @@ const speedoSections: Section[] = [
                 settings: [
                     // TODO: not in the current HUD
                     toggle("barCompact", "Compact", false),
-                    toggle("barTransparent", "Transparent", false),
+                    brokenOnLinux(
+                        toggle("barTransparent", "Transparent", false),
+                    ),
                     toggle("barMarkers", "Markers"),
                     buttons(
                         "barBorders",
@@ -866,6 +905,8 @@ type Ui = {
     screen: ScreenShape;
     /** An id from ingame/layouts.ts. Only for comparing. */
     pauseLayout: string;
+    /** Linux shows which settings may not work there. Only for comparing. */
+    platform: Platform;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -873,7 +914,11 @@ export const ui: Ui = $state({
     hasChanges: false,
     screen: "16:9",
     pauseLayout: "new",
+    platform: "Windows",
 });
+
+export const platforms = ["Windows", "Linux"] as const;
+export type Platform = (typeof platforms)[number];
 
 /** Screen widths in TF2 units, where the screen is 480 tall */
 export const screenShapes = [
