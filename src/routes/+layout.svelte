@@ -10,10 +10,6 @@
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
-    const placements = [
-        { id: "setting", title: "At setting" },
-        { id: "preview", title: "Under preview" },
-    ] as const;
 
     // Any click outside a picker and its control closes it, and still does
     // what it normally would. In TF2, this needs a Catch button behind the
@@ -58,7 +54,7 @@
     </div>
 
     <!-- For comparing the mockups. Not part of the HUD menu. On 4:3 and 5:4,
-         this needs two rows. Pickers and Theme only change the HUD settings
+         this needs two rows. Theme only changes the HUD settings
          menu, not the pause menu, which copies the HUD as it is. -->
     <div
         class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-u-9 font-medium text-dev-text"
@@ -98,27 +94,6 @@
                     aria-pressed={isCurrent}
                     onclick={() => (ui.pauseLayout = pauseLayout.id)}
                     >{pauseLayout.title}</button
-                >
-            {/each}
-        </div>
-
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label="Where pickers open"
-            data-keep-picker
-        >
-            <span class="px-6 text-dev-muted">Pickers</span>
-            {#each placements as placement (placement.id)}
-                {@const isCurrent = ui.pickerPlacement === placement.id}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => (ui.pickerPlacement = placement.id)}
-                    >{placement.title}</button
                 >
             {/each}
         </div>

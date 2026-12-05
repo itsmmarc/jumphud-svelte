@@ -13,12 +13,8 @@
         type SpeedoColor,
     } from "./settings.svelte";
 
-    type Props = {
-        setting: Choice | Color | SpeedoColor;
-        /** For the panel under the preview, which has room for color names. */
-        inPanel?: boolean;
-    };
-    let { setting, inPanel = false }: Props = $props();
+    type Props = { setting: Choice | Color | SpeedoColor };
+    let { setting }: Props = $props();
 
     let showsFonts = $derived(
         setting.type === "choice" && setting.control === "fonts",
@@ -51,12 +47,12 @@
                 '[data-popover-anchor] > [aria-expanded="true"]',
             )
             ?.focus();
-        if (ui.pickerPlacement == "setting") ui.picker = null;
+        ui.picker = null;
     }
 </script>
 
 {#if setting.type === "speedoColor"}
-    <div class={inPanel ? "px-4 pt-4" : "px-3 pt-3"}>
+    <div class="px-3 pt-3">
         {#each ["Dynamic", "Rainbow"] as mode (mode)}
             {@const isSelected = values[setting.id] === mode}
             <button
@@ -92,7 +88,7 @@
 
 {#if setting.type === "color" && setting.extras}
     <!-- Like a speedo's Dynamic row. The swatch shows what each one looks like. -->
-    <div class={inPanel ? "px-4 pt-4" : "px-3 pt-3"}>
+    <div class="px-3 pt-3">
         {#each setting.extras as extra (extra)}
             {@const isSelected = values[setting.id] === extra}
             <button
@@ -105,7 +101,9 @@
             >
                 <span
                     class="block h-12 w-22 shrink-0 border border-dev-line
-                        {extra === 'Disabled' ? 'disabled-swatch bg-dev-bg' : ''}"
+                        {extra === 'Disabled'
+                        ? 'disabled-swatch bg-dev-bg'
+                        : ''}"
                     style:background={extra === "Rainbow"
                         ? rainbowSwatch
                         : extra === "Default"
@@ -125,59 +123,32 @@
     </div>
 {/if}
 
-{#if (setting.type === "color" || setting.type === "speedoColor") && inPanel}
-    <!-- 7 columns in A and 5 in B -->
-    <div
-        class="grid grid-cols-[repeat(auto-fill,minmax(--spacing(36),1fr))] gap-2 p-4"
-    >
+{#if setting.type === "color" || setting.type === "speedoColor"}
+    <!-- Small radio tiles, like SettingRow's, with the color in place of the
+         image. Each is named, so they're easy to tell apart. 5 columns, so the
+         20 colors make 4 rows, and wide enough for the themes' tile labels. -->
+    <div class="grid w-max grid-cols-[repeat(5,--spacing(44))] gap-2 p-3">
         {#each m0reColors as color (color)}
             {@const isSelected = isColorSelected(color)}
             <button
-                class="border text-u-8
+                class="menu-tile flex flex-col border-2 text-center text-u-9
                     {isSelected
                     ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
-                    : 'border-dev-control bg-dev-bg hover:border-dev-hover-edge hover:bg-dev-hover hover:text-dev-on-hover'}"
+                    : 'border-dev-control bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+                data-selected={isSelected}
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(color, colorId)}
             >
-                <span class="block h-16 border-b border-dev-bg {color}"></span>
-                <span class="block py-2 capitalize">{colorName(color)}</span>
-            </button>
-        {/each}
-    </div>
-{:else if setting.type === "color" || setting.type === "speedoColor"}
-    <div class="grid w-max grid-cols-5 gap-2 p-3">
-        {#each m0reColors as color (color)}
-            {@const isSelected = isColorSelected(color)}
-            <button
-                class="menu-color grid size-22 place-items-center border-2 {color}
-                    {isSelected
-                    ? 'border-dev-accent'
-                    : 'border-dev-line hover:border-dev-hover-edge'}"
-                aria-label={colorName(color)}
-                aria-pressed={isSelected}
-                onclick={() => handleSelect(color, colorId)}
-            >
-                {#if isSelected}
-                    <!-- the dark box keeps the tick visible on any color -->
-                    <span
-                        class="grid size-12 place-items-center bg-dev-bg text-u-9 font-bold text-dev-accent"
-                        aria-hidden="true"
-                    >
-                        ✓
-                    </span>
-                {/if}
+                <span class="block h-16 w-full {color}"></span>
+                <span class="menu-tile-label block py-2 capitalize">
+                    {colorName(color)}
+                </span>
             </button>
         {/each}
     </div>
 {:else if setting.control === "glyphs"}
     <!-- 11 columns fit all 88 crosshairs in 8 rows -->
-    <div
-        class="grid gap-px p-3
-            {inPanel
-            ? 'grid-cols-[repeat(auto-fill,minmax(--spacing(20),1fr))]'
-            : 'w-max grid-cols-11'}"
-    >
+    <div class="grid w-max grid-cols-11 gap-px p-3">
         {#each setting.options as option (option)}
             {@const isSelected = values[setting.id] === option}
             <button
@@ -195,15 +166,9 @@
     </div>
 {:else}
     <div
-        class="grid
-            {inPanel ? 'gap-2 p-4' : ''}
-            {showsFonts
-            ? ''
-            : inPanel && isLong
-              ? 'grid-cols-3'
-              : inPanel || (isLong && hasShortOptions)
-                ? 'grid-cols-2'
-                : ''}"
+        class="grid {!showsFonts && isLong && hasShortOptions
+            ? 'grid-cols-2'
+            : ''}"
     >
         {#each setting.options as option (option)}
             {@const isSelected = values[setting.id] === option}
@@ -211,9 +176,7 @@
                 class="menu-item h-20 px-5 text-left text-u-10 whitespace-nowrap
                     {isSelected
                     ? 'bg-dev-selected font-bold text-dev-on-selected'
-                    : inPanel
-                      ? 'bg-dev-surface hover:bg-dev-hover hover:text-dev-on-hover'
-                      : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(option)}
             >

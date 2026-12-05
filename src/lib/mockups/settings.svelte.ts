@@ -858,8 +858,6 @@ type Ui = {
      * like TF2's shared popup file.
      */
     picker: string | null;
-    /** Where pickers open. Only for comparing the mockups, not a HUD setting. */
-    pickerPlacement: "setting" | "preview";
     /** Also only for comparing. Reset All doesn't change it. */
     theme: Theme;
     /** Whether any changes haven't been applied yet. */
@@ -871,7 +869,6 @@ type Ui = {
 };
 export const ui: Ui = $state({
     picker: null,
-    pickerPlacement: "setting",
     theme: "dev-keys",
     hasChanges: false,
     screen: "16:9",

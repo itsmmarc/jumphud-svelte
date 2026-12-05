@@ -537,10 +537,6 @@
         }
     }
 
-    .menu-color:where(.bg-m0re-black):hover {
-        border-color: white;
-    }
-
     /* Only the row changes on hover, not the checkbox */
     .menu-check {
         border-color: white;

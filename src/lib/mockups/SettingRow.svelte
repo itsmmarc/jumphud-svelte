@@ -188,7 +188,7 @@
                 >
             {/if}
         </button>
-        {#if isOpen && ui.pickerPlacement === "setting"}
+        {#if isOpen}
             <Popover setting={item} label={fullName} />
         {/if}
     </div>

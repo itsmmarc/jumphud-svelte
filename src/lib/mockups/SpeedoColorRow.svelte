@@ -49,7 +49,7 @@
                 <DynamicStripes ids={setting.dynamicIds} />
             {/if}
         </button>
-        {#if isOpen && ui.pickerPlacement === "setting"}
+        {#if isOpen}
             <Popover {setting} label={fullName} />
         {/if}
     </div>
