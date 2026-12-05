@@ -1,7 +1,8 @@
 /**
  * Every font's CSS. The HUD's fonts use the weights and styles of its font
- * files. The HUD doesn't have the themes' fonts yet: Bebas Neue, IBM Plex Sans
- * Condensed, Inter Tight, Roboto Condensed and Sofia Sans Semi Condensed.
+ * files. The HUD doesn't have IBM Plex Mono or the themes' fonts yet: Bebas
+ * Neue, IBM Plex Sans Condensed, Inter Tight, Roboto Condensed and Sofia Sans
+ * Semi Condensed.
  * routes/+layout.svelte loads them all except Space Grotesk, which app.css
  * loads. "Local" fonts aren't on Google Fonts: +layout.svelte loads the HUD's
  * copies, except NK57, which needs to be installed. Bahnschrift and Comic Sans
@@ -29,6 +30,7 @@ export const fonts: Record<string, string> = {
     "Chivo Mono": '400 1em "Chivo Mono", monospace',
     Kodchasan: '700 1em "Kodchasan", sans-serif',
     "Comic Sans": '400 1em "Comic Sans MS", "Comic Neue", cursive',
+    "IBM Plex Mono": '400 1em "IBM Plex Mono", monospace',
     "Bebas Neue": '400 1em "Bebas Neue", sans-serif',
     "IBM Plex Sans Condensed":
         '700 1em "IBM Plex Sans Condensed", sans-serif',
@@ -38,8 +40,9 @@ export const fonts: Record<string, string> = {
         '700 1em "Sofia Sans Semi Condensed", sans-serif',
 };
 
-/** The themes' fonts, after the HUD's in each list. */
-const themeFonts = [
+/** Fonts the HUD doesn't have yet, after its own in each list. */
+const newFonts = [
+    "IBM Plex Mono",
     "Bebas Neue",
     "IBM Plex Sans Condensed",
     "Inter Tight",
@@ -75,7 +78,7 @@ export const mainFonts = [
     "Chivo Mono",
     "Kodchasan",
     "Comic Sans",
-    ...themeFonts,
+    ...newFonts,
 ];
 
 /** The same, but NK57 first and without Steelfish. */

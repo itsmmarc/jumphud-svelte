@@ -39,7 +39,7 @@
     <!-- The themes' fonts, which are also in the font lists -->
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=Inter+Tight:wght@700&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;500;700&family=Sofia+Sans+Semi+Condensed:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans+Condensed:wght@400;500;700&family=Inter+Tight:wght@700&family=Roboto:wght@400;500;700&family=Roboto+Condensed:wght@400;500;700&family=Sofia+Sans+Semi+Condensed:wght@400;500;700&display=swap"
     />
 </svelte:head>
 
