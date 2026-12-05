@@ -1,3 +1,12 @@
+<script lang="ts" module>
+    /**
+     * Each list's scroll position. In TF2, a list is a hidden panel that keeps
+     * its position (hud_reloadscheme doesn't reset it), so it reopens where it
+     * was left. It can't scroll to the selected option by itself.
+     */
+    const scrollPositions = new Map<string, number>();
+</script>
+
 <script lang="ts">
     import { m0reColors } from "$lib/m0reColors";
     import DynamicStripes from "./DynamicStripes.svelte";
@@ -15,6 +24,12 @@
 
     type Props = { setting: Choice | Color | SpeedoColor };
     let { setting }: Props = $props();
+
+    // Reopens where it was left, like the hidden panel in TF2
+    let list: HTMLElement | undefined = $state();
+    $effect(() => {
+        if (list) list.scrollTop = scrollPositions.get(setting.id) ?? 0;
+    });
 
     let showsFonts = $derived(
         setting.type === "choice" && setting.control === "fonts",
@@ -165,10 +180,14 @@
         {/each}
     </div>
 {:else}
+    <!-- The font list is capped at 10 rows and scrolls. In TF2, it's a
+         CExScrollingEditablePanel inside the scrolling page (user-tested). -->
     <div
-        class="grid {!showsFonts && isLong && hasShortOptions
-            ? 'grid-cols-2'
-            : ''}"
+        bind:this={list}
+        class="grid
+            {showsFonts ? 'max-h-200 overflow-y-auto scrollbar-thin' : ''}
+            {!showsFonts && isLong && hasShortOptions ? 'grid-cols-2' : ''}"
+        onscroll={() => list && scrollPositions.set(setting.id, list.scrollTop)}
     >
         {#each setting.options as option (option)}
             {@const isSelected = values[setting.id] === option}
