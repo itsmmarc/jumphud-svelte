@@ -10,11 +10,6 @@
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
-    const slotLists = [
-        { id: "above", title: "Above" },
-        { id: "beside", title: "Beside" },
-    ] as const;
-    let isNewLayout = $derived(ui.pauseLayout === "new");
     const placements = [
         { id: "setting", title: "At setting" },
         { id: "preview", title: "Under preview" },
@@ -103,33 +98,6 @@
                     aria-pressed={isCurrent}
                     onclick={() => (ui.pauseLayout = pauseLayout.id)}
                     >{pauseLayout.title}</button
-                >
-            {/each}
-        </div>
-
-        <!-- Always shown, so the bar doesn't change shape between layouts.
-             Only New has slot dropdowns, so it's disabled for Current. -->
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2
-                {isNewLayout ? '' : 'opacity-40'}"
-            role="group"
-            aria-label="How slot dropdowns list their slots"
-        >
-            <span class="px-6 text-dev-muted">Slot list</span>
-            {#each slotLists as slotList (slotList.id)}
-                {@const isCurrent = ui.slotList === slotList.id}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : isNewLayout
-                          ? 'hover:bg-dev-line'
-                          : ''}"
-                    aria-pressed={isCurrent}
-                    disabled={!isNewLayout}
-                    title={isNewLayout ? undefined : "Only for the New layout"}
-                    onclick={() => (ui.slotList = slotList.id)}
-                    >{slotList.title}</button
                 >
             {/each}
         </div>

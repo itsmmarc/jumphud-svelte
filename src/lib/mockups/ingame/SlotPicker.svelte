@@ -4,9 +4,8 @@
     import { locationTools, saveSlots, saves } from "./tools.svelte";
 
     // A compact slot control for the New layout: the action, then a dropdown
-    // showing the selected slot. Its list is one column, either above it or
-    // beside it (ui.slotList). Like the HUD settings menu's
-    // pickers, it shares TF2's one popup file, so only one is open at a time,
+    // showing the selected slot. Its list is one column above it. Like the HUD
+    // settings menu's pickers, it shares TF2's one popup file, so only one is open at a time,
     // and a click anywhere else closes it. Built and tested in-game: popups
     // there are 0 x 0 until opened, with a full-screen Catch behind them.
     type Props = { kind: "save" | "tele" };
@@ -15,7 +14,6 @@
     let tool = $derived(locationTools[kind === "save" ? 0 : 1]);
     let pickerId = $derived(`pause-${kind}`);
     let isOpen = $derived(ui.picker === pickerId);
-    let isBeside = $derived(ui.slotList === "beside");
 
     function handleSelect(slot: number) {
         saves[kind] = slot;
@@ -40,20 +38,18 @@
         >
             {saves[kind]}
             <!-- Always a down arrow, which is what people expect from a
-                 dropdown, even though the list opens above or beside it -->
+                 dropdown, even though the list opens above it -->
             <span class="text-u-7 text-dev-muted" aria-hidden="true">▼</span>
         </button>
         {#if isOpen}
             <!--
-                One column as wide as the dropdown, 0 at the top. Above, its
-                numbers line up with the dropdown's. Beside, it's to the right,
-                with its bottom level with the dropdown's, so it grows upward
-                and stays on screen near the bottom edge. Fixed tracks, so the
-                list keeps its size however narrow its parent is.
+                One column as wide as the dropdown, 0 at the top, with its
+                numbers lined up with the dropdown's. Fixed tracks, so the list
+                keeps its size however narrow its parent is.
             -->
             <div
                 class="menu-popover absolute z-30 grid w-max gap-px border border-dev-accent bg-dev-control font-medium
-                    {isBeside ? 'bottom-0 left-full ml-2' : 'bottom-full left-0 mb-2'}"
+                    bottom-full left-0 mb-2"
                 style:grid-template-columns="calc(var(--spacing) * 34)"
                 style:grid-auto-rows="calc(var(--spacing) * 18)"
                 role="dialog"
