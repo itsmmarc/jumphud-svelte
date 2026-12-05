@@ -1,8 +1,7 @@
 <script lang="ts">
     import type { ComponentProps } from "svelte";
-    import { page } from "$app/state";
     import HudScene from "./HudScene.svelte";
-    import { backgrounds } from "./backgrounds";
+    import { previewBackground } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
     import { animateColors } from "./rainbow.svelte";
     import { cssColor, values } from "./settings.svelte";
@@ -55,7 +54,7 @@
                   "shader",
                   values.mirrorWorld ? "None" : values.shader,
               )
-            : backgrounds[page.data.background],
+            : previewBackground,
     );
 
     const isEmpty = (...slots: string[]) =>

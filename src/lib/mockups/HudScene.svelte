@@ -1,11 +1,10 @@
 <script lang="ts">
     import { untrack } from "svelte";
-    import { page } from "$app/state";
     import Crosshair from "./Crosshair.svelte";
     import InputDisplay from "./InputDisplay.svelte";
     import SpeedoBars from "./SpeedoBars.svelte";
     import SpeedoStack from "./SpeedoStack.svelte";
-    import { backgrounds } from "./backgrounds";
+    import { previewBackground } from "./backgrounds";
     import { fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
     import {
@@ -117,7 +116,7 @@
         class="screen absolute h-480 w-640 bg-cover bg-center"
         style:--zoom={zoom}
         style:--center-y={centerY}
-        style:background-image="url({backgrounds[page.data.background]})"
+        style:background-image="url({previewBackground})"
     >
         <div class="absolute top-6 left-8 flex items-center gap-5">
             <svg
