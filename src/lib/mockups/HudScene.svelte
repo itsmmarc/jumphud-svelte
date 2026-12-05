@@ -196,12 +196,11 @@
         {#if values.tempusSpeedoBg}
             <!-- tempusspeedobg.res: 80 x 24, 91 below the middle, rounded,
                  TransparentBlack (0 0 0 200). It's always there, and the Tempus
-                 speedo from the pause menu draws on it. Guess: the speedo's
-                 font, which is the game's, so the font settings don't change it. -->
+                 speedo from the pause menu draws on it, in the Main Font. -->
             <div
-                class="absolute top-319 left-280 grid h-24 w-80 place-items-center rounded-lg bg-black/78 font-[Verdana,sans-serif] text-u-12 font-bold"
+                class="absolute top-319 left-280 grid h-24 w-80 place-items-center rounded-lg bg-black/78 text-u-12"
             >
-                520
+                <div style:font={mainFont}>520</div>
             </div>
         {/if}
 
