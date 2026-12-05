@@ -3,6 +3,7 @@
     import Tags from "./Tags.svelte";
     import { crosshairFont, fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
+    import { rainbowSwatch } from "./rainbow.svelte";
     import {
         colorName,
         getSettingContext,
@@ -23,6 +24,12 @@
     let isOpen = $derived(ui.picker === setting.id);
     let fullName = $derived(
         `${getSettingContext(setting.id)}: ${setting.label}`,
+    );
+
+    // Default, Rainbow or Disabled
+    let isExtra = $derived(
+        setting.type === "color" &&
+            (setting.extras ?? []).some((extra) => extra === value),
     );
 
     const TILE = 72;
@@ -151,14 +158,17 @@
                 ? 'border-dev-accent'
                 : 'border-dev-control'}
                 {item.type === 'color'
-                ? `menu-swatch w-68 ${value}`
+                ? `menu-swatch w-68 ${isExtra ? 'justify-center bg-dev-bg text-u-10' : value}`
                 : item.control === 'glyphs'
                   ? 'menu-button w-68 justify-between bg-dev-bg px-5'
                   : 'menu-button w-140 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
+            style:background={value === "Rainbow" ? rainbowSwatch : undefined}
             aria-expanded={isOpen}
             aria-label="{fullName}, {colorName(value)}"
             onclick={handlePicker}
         >
+            <!-- Rainbow shows itself, but the others need their names -->
+            {#if value === "Default" || value === "Disabled"}{value}{/if}
             {#if item.type === "choice"}
                 {#if item.control === "glyphs"}
                     <span class="text-u-18" style:font-family={crosshairFont}

@@ -1,6 +1,6 @@
 <script lang="ts">
     import { barKey, rainbowColor } from "./rainbow.svelte";
-    import { cssColor, values } from "./settings.svelte";
+    import { cssColor, speedoModeId, values } from "./settings.svelte";
     import { getSpeedColor, type Speeds } from "./speeds";
 
     // Fills its parent, which is 91 x 113 HUD units. Normally, the vertical bar
@@ -44,6 +44,8 @@
     );
     let hasCaps = $derived(values.barBorders !== "Disabled");
     let hasOutline = $derived(values.barBorders === "Outlined");
+    // Transparent sets the fill's material to half alpha ($prealpha 0.5)
+    let fillOpacity = $derived(values.barTransparent ? 0.5 : 1);
 </script>
 
 <div class="relative size-full">
@@ -71,7 +73,8 @@
 {#snippet Bar(bar: BarInfo, isUpright: boolean)}
     {@const speed = speeds[bar.speedo]}
     {@const fill = Math.min(speed * bar.unitsPerSpeed, bar.length)}
-    {@const color = values.barRainbow
+    {@const color =
+        values[speedoModeId("bar", bar.speedo)] === "Rainbow"
         ? rainbowColor(barKey(bar.speedo))
         : cssColor(getSpeedColor("bar", "demoman", bar.speedo, speed))}
     <!-- In an L, the horizontal bar's parts start after the corner. -->
@@ -83,6 +86,7 @@
             class="absolute inset-x-0 bottom-0"
             style:height="calc(var(--hud) * {fill})"
             style:background={color}
+            style:opacity={fillOpacity}
         ></div>
     {:else}
         <div
@@ -94,6 +98,7 @@
             style:left="calc(var(--hud) * {start})"
             style:width="calc(var(--hud) * {Math.max(fill - start, 0)})"
             style:background={color}
+            style:opacity={fillOpacity}
         ></div>
     {/if}
 

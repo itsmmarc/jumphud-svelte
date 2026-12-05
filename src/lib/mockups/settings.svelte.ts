@@ -1,5 +1,6 @@
 import type { M0reColor } from "$lib/m0reColors";
-import { fonts } from "./fonts";
+import { mainFonts, monoFonts } from "./fonts";
+import { colorKey, rainbowColor } from "./rainbow.svelte";
 import type { Theme } from "./themes";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
@@ -22,7 +23,15 @@ export type Choice = Base & {
     /** For grids. */
     columns?: number;
 };
-export type Color = Base & { type: "color"; default: M0reColor };
+/** Choices some colors have before the standard colors. */
+export type ColorExtra = "Default" | "Rainbow" | "Disabled";
+export type Color = Base & {
+    type: "color";
+    default: M0reColor | ColorExtra;
+    extras?: ColorExtra[];
+    /** What Default looks like in the preview. */
+    defaultLook?: M0reColor;
+};
 export type Slider = Base & {
     type: "slider";
     min: number;
@@ -30,8 +39,10 @@ export type Slider = Base & {
     default: number;
 };
 /**
- * A speedo's color: "Dynamic" or "Static". colorId is its static color, and
- * dynamicIds are the colors it uses when dynamic.
+ * A speedo's color: "Dynamic", "Rainbow" or "Static". colorId is its static
+ * color, and dynamicIds are the colors it uses when dynamic. In TF2, Rainbow
+ * would be another choice in each speedo's color file, which the current HUD
+ * already has for Dynamic and Static.
  */
 export type SpeedoColor = Base & {
     type: "speedoColor";
@@ -53,6 +64,8 @@ export type Section = {
     id: string;
     title: string;
     tags?: Tag[];
+    /** Has a button that resets only this section, like the HUD's presets. */
+    hasPreset?: boolean;
     groups: Group[];
 };
 export type Page = { id: string; title: string; sections: Section[] };
@@ -97,6 +110,21 @@ const color = (
     def: M0reColor = "bg-m0re-white",
 ): Color => ({ type: "color", id, label, default: def });
 
+/** A color whose default is the game's own, like a projectile's. */
+const gameColor = (
+    id: string,
+    label: string,
+    extras: ColorExtra[],
+    defaultLook: M0reColor,
+): Color => ({
+    type: "color",
+    id,
+    label,
+    default: "Default",
+    extras,
+    defaultLook,
+});
+
 const tagged = (tag: Tag, setting: Setting): Setting => ({
     ...setting,
     tags: [tag],
@@ -117,7 +145,6 @@ const crosshairStyles = [
     ..."!#$%'()*+,-./0123456789:<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~",
 ];
 const hitmarkerStyles = [..."0468>?FJNQUX[]aklnorux"];
-const fontNames = Object.keys(fonts);
 const demomanSpeedos = [
     "None",
     "Horizontal Speedo",
@@ -204,6 +231,7 @@ const heightoColors = (): Setting[] => [
  */
 const preciseSettings: Partial<Record<SpeedoOwner, Setting>> = {
     demoman: toggle("demomanPrecise", "Precise Horizontal Speedo"),
+    // TODO: not in the current HUD, which only has Precise for Demoman
     bar: toggle("barPrecise", "Precise Horizontal Speedo"),
 };
 
@@ -250,13 +278,13 @@ const hudSections: Section[] = [
                         fontList(
                             "mainFont",
                             "Main Font",
-                            fontNames,
+                            mainFonts,
                             "Coolvetica Italic",
                         ),
                     ),
                     tagged(
                         "Restart",
-                        fontList("monoFont", "Mono Font", fontNames, "NK57"),
+                        fontList("monoFont", "Mono Font", monoFonts, "NK57"),
                     ),
                 ],
             },
@@ -294,6 +322,12 @@ const hudSections: Section[] = [
                 tags: ["Jump only"],
                 settings: [
                     buttons("inputSize", "Size", sizes, "Medium"),
+                    grid(
+                        "inputPosition",
+                        "Position",
+                        ["Top Left", "Top Right", "Bottom Left", "Bottom Right"],
+                        "Bottom Right",
+                    ),
                     color("inputColor", "Color"),
                 ],
             },
@@ -304,17 +338,36 @@ const hudSections: Section[] = [
                 settings: [
                     buttons(
                         "pipeStyle",
-                        "Bar Style",
-                        ["Separate Bar", "Charge Meter"],
-                        "Charge Meter",
+                        "Type",
+                        ["Disabled", "Charge Bar", "Separate Bar"],
+                        "Charge Bar",
                     ),
-                    color("pipeColor", "Color", "bg-m0re-blue"),
+                    color("pipeColor", "Main Color", "bg-m0re-blue"),
+                    color("pipeFlash", "Flash Color", "bg-m0re-green"),
                 ],
             },
             {
                 id: "damage",
                 title: "Damage Indicator",
-                settings: [color("damageColor", "Color", "bg-m0re-red")],
+                settings: [
+                    gameColor(
+                        "damageColor",
+                        "Color",
+                        ["Default", "Rainbow", "Disabled"],
+                        "bg-m0re-red",
+                    ),
+                ],
+            },
+            {
+                // Only for the "change color in hud settings" bind. The other
+                // spraypaint binds have their own colors.
+                id: "spraypaint",
+                title: "Spraypaint",
+                tags: ["Jump only"],
+                settings: [
+                    buttons("spraySize", "Size", sizes, "Medium"),
+                    color("sprayColor", "Color", "bg-m0re-blue"),
+                ],
             },
             {
                 id: "tempus",
@@ -331,6 +384,7 @@ const hudSections: Section[] = [
                         "Restart",
                         toggle("tempusBackground", "Background", false),
                     ),
+                    toggle("tempusSpeedoBg", "Speedo Background", false),
                 ],
             },
         ],
@@ -354,9 +408,38 @@ const hudSections: Section[] = [
             {
                 id: "scoreboard",
                 title: "Scoreboard",
+                settings: [
+                    tagged(
+                        "Casual only",
+                        tiles("scoreboardStyle", "Style", [
+                            "Simple",
+                            "Detailed",
+                        ]),
+                    ),
+                    // cvars, with TF2's defaults
+                    toggle("scoreboardMouse", "Allow Mouse Input", false),
+                    toggle("scoreboardPing", "Show Ping As Text", false),
+                ],
+            },
+            {
+                id: "disguise",
+                title: "Disguise Status",
                 tags: ["Casual only"],
                 settings: [
-                    tiles("scoreboardStyle", "Style", ["Simple", "Detailed"]),
+                    buttons(
+                        "disguisePosition",
+                        "Position",
+                        ["Corner", "Center"],
+                        "Center",
+                    ),
+                ],
+            },
+            {
+                id: "misc",
+                title: "Miscellaneous",
+                settings: [
+                    toggle("closedCaptions", "Closed Captions", false),
+                    toggle("playerModel", "Show Player Model"),
                 ],
             },
             {
@@ -418,7 +501,7 @@ const worldSections: Section[] = [
                             "luxels",
                             "Luxels",
                             ["Default", "Glass", "Clear"],
-                            "Glass",
+                            "Default",
                         ),
                     ),
                     tagged(
@@ -432,7 +515,7 @@ const worldSections: Section[] = [
                     ),
                     tagged(
                         "Jump only",
-                        tiles("tools", "Tools", ["Default", "Tile"], "Tile"),
+                        tiles("tools", "Tools", ["Default", "Tile"], "Default"),
                     ),
                 ],
             },
@@ -446,7 +529,12 @@ const worldSections: Section[] = [
                 id: "rockets",
                 title: "Rockets",
                 settings: [
-                    color("rocketColor", "Color"),
+                    gameColor(
+                        "rocketColor",
+                        "Color",
+                        ["Default", "Rainbow"],
+                        "bg-m0re-grey",
+                    ),
                     toggle("rocketTrails", "Trails"),
                 ],
             },
@@ -454,8 +542,20 @@ const worldSections: Section[] = [
                 id: "stickies",
                 title: "Stickies",
                 settings: [
-                    color("stickyColor", "Stickybomb Color"),
-                    color("stickyTrailColor", "Sticky Trail Color"),
+                    // The current menu has one color for both. These are
+                    // jh_stickybomb_<color> and jh_stickytrail_<color>.
+                    gameColor(
+                        "stickyColor",
+                        "Stickybomb Color",
+                        ["Default", "Rainbow"],
+                        "bg-m0re-red",
+                    ),
+                    gameColor(
+                        "stickyTrailColor",
+                        "Sticky Trail Color",
+                        ["Default", "Rainbow"],
+                        "bg-m0re-red",
+                    ),
                 ],
             },
         ],
@@ -492,20 +592,23 @@ const worldSections: Section[] = [
                 id: "viewmodels",
                 settings: [
                     tiles("viewmodels", "Style", ["Opaque", "Transparent"]),
+                    // cvars, with TF2's defaults
+                    toggle("showViewmodels", "Show Viewmodels"),
+                    toggle("minViewmodels", "Minimal Viewmodels", false),
+                    toggle("flipViewmodels", "Flip Viewmodels", false),
+                    slider("viewmodelFov", "FOV", 0, 150, 54),
                 ],
             },
         ],
     },
 ];
 
-// Each class has its own size, rounding, shadows and rainbow, like the current
-// HUD's Soldier and Demo pages. Its one rainbow setting is split up here, so it
-// would need a file for each class.
+// Each class has its own size, rounding and shadows, like the current HUD's
+// Soldier and Demo pages. Rainbow is in each speedo's color.
 const speedoStyle = (cls: "soldier" | "demoman"): Setting[] => [
     buttons(`${cls}Size`, "Size", sizes, "Medium"),
     toggle(`${cls}Rounding`, "Rounding"),
     toggle(`${cls}Shadows`, "Shadows"),
-    toggle(`${cls}Rainbow`, "Rainbow", false),
 ];
 
 const speedoSections: Section[] = [
@@ -513,6 +616,7 @@ const speedoSections: Section[] = [
         id: "soldier",
         title: "Soldier Speedos",
         tags: ["Jump only"],
+        hasPreset: true,
         groups: [
             {
                 id: "soldierSlots",
@@ -531,7 +635,15 @@ const speedoSections: Section[] = [
             {
                 id: "soldierStyle",
                 title: "Style",
-                settings: speedoStyle("soldier"),
+                settings: [
+                    ...speedoStyle("soldier"),
+                    buttons(
+                        "heightoUnits",
+                        "Heighto Units",
+                        ["Height", "Velocity"],
+                        "Height",
+                    ),
+                ],
             },
             ...colorGroups("soldier", soldierSpeedos.slice(1)),
         ],
@@ -540,6 +652,7 @@ const speedoSections: Section[] = [
         id: "demoman",
         title: "Demoman Speedos",
         tags: ["Jump only"],
+        hasPreset: true,
         groups: [
             {
                 id: "demomanSlots",
@@ -571,6 +684,7 @@ const speedoSections: Section[] = [
         id: "bars",
         title: "Speedo Bars",
         tags: ["Jump only"],
+        hasPreset: true,
         groups: [
             {
                 id: "barSpeedos",
@@ -584,7 +698,9 @@ const speedoSections: Section[] = [
                 id: "barOptions",
                 title: "Style",
                 settings: [
+                    // TODO: not in the current HUD
                     toggle("barCompact", "Compact", false),
+                    toggle("barTransparent", "Transparent", false),
                     toggle("barMarkers", "Markers"),
                     buttons(
                         "barBorders",
@@ -592,7 +708,6 @@ const speedoSections: Section[] = [
                         ["Disabled", "Minimal", "Outlined"],
                         "Minimal",
                     ),
-                    toggle("barRainbow", "Rainbow", false),
                 ],
             },
             ...colorGroups("bar", barSpeedos),
@@ -798,6 +913,22 @@ export function resetAll() {
 }
 
 /**
+ * Like the current HUD's JumpHUD preset on each speedo page, which runs that
+ * page's default aliases.
+ */
+export function resetSection(id: string) {
+    const section = allSections.find((s) => s.id === id)!;
+    for (const setting of section.groups.flatMap((g) => g.settings)) {
+        values[setting.id] = setting.default;
+        if (setting.type === "speedoColor") {
+            values[setting.colorId] = getSetting(setting.colorId)!.default;
+        }
+    }
+    ui.picker = null;
+    ui.hasChanges = true;
+}
+
+/**
  * In TF2, this would reload the HUD and all necessary materials, and clear the
  * "pending" file. Startup would clear that file too, because restarting the game
  * loads everything.
@@ -806,7 +937,21 @@ export function applyChanges() {
     ui.hasChanges = false;
 }
 
-export const cssColor = (id: string) =>
-    `var(--color-${String(values[id]).replace("bg-", "")})`;
+const colorVar = (color: string) => `var(--color-${color.replace("bg-", "")})`;
+
+/**
+ * Default and Disabled show the game's own color. Rainbow only changes while a
+ * preview runs animateColors.
+ */
+export function cssColor(id: string) {
+    const value = String(values[id]);
+    if (value === "Rainbow") return rainbowColor(colorKey(id));
+    if (value === "Default" || value === "Disabled") {
+        const setting = getSetting(id);
+        const look = setting?.type === "color" ? setting.defaultLook : null;
+        return colorVar(look ?? "bg-m0re-white");
+    }
+    return colorVar(value);
+}
 export const colorName = (value: Value) =>
     String(value).replace("bg-m0re-", "");

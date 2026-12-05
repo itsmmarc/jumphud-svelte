@@ -1,6 +1,6 @@
 <script lang="ts">
     import { digitsKey, rainbowColor } from "./rainbow.svelte";
-    import { cssColor, values } from "./settings.svelte";
+    import { cssColor, speedoModeId, values } from "./settings.svelte";
     import {
         getSpeedColor,
         roundSpeed,
@@ -33,7 +33,7 @@
             style:color={cssColor(getSpeedColor(cls, cls, slot, speed))}
         >
             <div style:font>
-                {#if values[`${cls}Rainbow`]}
+                {#if slot in speeds && values[speedoModeId(cls, slot)] === "Rainbow"}
                     <!-- the last two digits use a separate material -->
                     <span style:color={rainbowColor(digitsKey(cls, slot, "l"))}
                         >{text.slice(0, -2)}</span

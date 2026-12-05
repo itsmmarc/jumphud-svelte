@@ -215,6 +215,52 @@
     }
 
     /*
+     * The HUD's other font choices, copied from it. Any weight, so the browser
+     * doesn't add its own bold. Bahnschrift and Comic Sans come with Windows,
+     * so they aren't copied, and use similar fonts elsewhere.
+     */
+    @font-face {
+        font-family: "Local Steelfish";
+        src: url("../lib/assets/fonts/steelfish_italic.otf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local Renogare";
+        src: url("../lib/assets/fonts/renogare.ttf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local Square";
+        src: url("../lib/assets/fonts/square_edit.ttf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local HandelGothic";
+        src: url("../lib/assets/fonts/handelgothic.ttf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local Surface";
+        src: url("../lib/assets/fonts/surface_medium.otf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local Eternal";
+        src: url("../lib/assets/fonts/EternalUi2Regular-rglwx.ttf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local Minecraft";
+        src: url("../lib/assets/fonts/1_Minecraft-Regular.otf");
+        font-weight: 1 1000;
+    }
+    @font-face {
+        font-family: "Local TF2 Build";
+        src: url("../lib/assets/fonts/tf2build.ttf");
+        font-weight: 1 1000;
+    }
+
+    /*
      * 1 spacing unit = 1 TF2 proportional unit (the screen is 480 tall), so
      * Tailwind's w-112 matches "wide" "112". On screens narrower than 5:4
      * (600 units wide), everything shrinks to fit.

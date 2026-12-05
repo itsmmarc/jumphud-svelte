@@ -4,6 +4,7 @@
     import HudScene from "./HudScene.svelte";
     import { backgrounds } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
+    import { animateColors } from "./rainbow.svelte";
     import { cssColor, values } from "./settings.svelte";
 
     // In TF2, these would be prepared images or materials. They're 4:3, so they
@@ -32,6 +33,20 @@
     };
 
     const textures = ["luxels", "triggers", "tools"];
+
+    // Like the speedos' Rainbow, but each projectile changes separately
+    $effect(() =>
+        animateColors(
+            ["rocketColor", "stickyColor", "stickyTrailColor"],
+            (id) => sectionId === "projectiles" && values[id] === "Rainbow",
+        ),
+    );
+
+    // Mirror World flips the whole screen, viewmodels included, so with Flip
+    // Viewmodels too they end up on the right again
+    let isViewmodelLeft = $derived(
+        values.flipViewmodels !== values.mirrorWorld,
+    );
 
     // In-game, Mirror World replaces the other shaders
     let worldImage = $derived(
@@ -114,11 +129,15 @@
                     />
                 {/each}
             </div>
-        {:else if sectionId === "viewmodels"}
+        {:else if sectionId === "viewmodels" && values.showViewmodels}
+            <!-- Transparent is the opaque image at half opacity. Flipped, it's
+                 mirrored across the middle of the screen. -->
             <img
-                src={getPreviewImage("viewmodels", values.viewmodels)}
+                src={getPreviewImage("viewmodels", "Opaque")}
                 alt=""
-                class="absolute right-0 bottom-0 h-3/5"
+                class="absolute bottom-0 h-3/5
+                    {isViewmodelLeft ? 'left-0 -scale-x-100' : 'right-0'}
+                    {values.viewmodels === 'Transparent' ? 'opacity-50' : ''}"
             />
         {/if}
 

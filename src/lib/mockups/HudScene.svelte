@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { untrack } from "svelte";
     import { page } from "$app/state";
     import Crosshair from "./Crosshair.svelte";
     import InputDisplay from "./InputDisplay.svelte";
@@ -10,11 +11,13 @@
     import {
         barKey,
         digitsKey,
+        animateColors,
+        isColorKey,
         pauseRainbow,
         resetRainbow,
         updateRainbow,
     } from "./rainbow.svelte";
-    import { cssColor, values } from "./settings.svelte";
+    import { cssColor, speedoModeId, values } from "./settings.svelte";
     import { getSpeeds, type PlayerClass } from "./speeds";
 
     // A 4:3 TF2 screen (640 x 480 units). Sizes and positions are from JumpHUD's
@@ -55,10 +58,6 @@
     let isMoving = $derived(
         ["soldier", "demoman", "bars"].includes(sectionId ?? ""),
     );
-    // Soldier, Demoman and the bars each have their own Rainbow setting
-    let isRainbow = $derived(
-        showBars ? values.barRainbow : values[`${cls}Rainbow`],
-    );
     let time: number | null = $state(null);
     let speeds = $derived(getSpeeds(cls, sectionId, time));
 
@@ -67,27 +66,47 @@
 
         let frame = requestAnimationFrame(function update(now) {
             time = now / 1000;
-            if (isRainbow) updateRainbow(time, rainbowKeys);
+            updateRainbow(time, rainbowKeys);
             frame = requestAnimationFrame(update);
         });
         return () => {
             cancelAnimationFrame(frame);
-            pauseRainbow();
+            pauseRainbow((key) => !isColorKey(key));
             time = null;
         };
     });
 
-    // TF2 only changes a material's color while it's being drawn
+    // Each speedo has its own Rainbow choice. TF2 only changes a material's
+    // color while it's being drawn.
     let rainbowKeys = $derived(
-        Object.keys(speeds).flatMap((speedo) =>
-            showBars
-                ? [barKey(speedo)]
-                : [digitsKey(cls, speedo, "l"), digitsKey(cls, speedo, "r")],
+        Object.keys(speeds)
+            .filter(
+                (speedo) =>
+                    values[speedoModeId(showBars ? "bar" : cls, speedo)] ===
+                    "Rainbow",
+            )
+            .flatMap((speedo) =>
+                showBars
+                    ? [barKey(speedo)]
+                    : [digitsKey(cls, speedo, "l"), digitsKey(cls, speedo, "r")],
+            ),
+    );
+    // A string, so this only runs when the list changes, not every frame
+    let rainbowList = $derived(rainbowKeys.join("|"));
+    $effect(() => {
+        const keep = rainbowList.split("|");
+        untrack(() =>
+            resetRainbow((key) => !isColorKey(key) && !keep.includes(key)),
+        );
+    });
+
+    // The damage indicator only shows in the Jump section
+    $effect(() =>
+        animateColors(
+            ["damageColor"],
+            (id) => sectionId === "jump" && values[id] === "Rainbow",
         ),
     );
-    $effect(() => {
-        if (!isRainbow) resetRainbow();
-    });
 
     // Every second marker is darker
     const chargeMarkers = [0, 18, 35, 52, 70, 87, 105, 122, 139];
@@ -174,6 +193,18 @@
             </div>
         </div>
 
+        {#if values.tempusSpeedoBg}
+            <!-- tempusspeedobg.res: 80 x 24, 91 below the middle, rounded,
+                 TransparentBlack (0 0 0 200). It's always there, and the Tempus
+                 speedo from the pause menu draws on it. Guess: the speedo's
+                 font, which is the game's, so the font settings don't change it. -->
+            <div
+                class="absolute top-319 left-280 grid h-24 w-80 place-items-center rounded-lg bg-black/78 font-[Verdana,sans-serif] text-u-12 font-bold"
+            >
+                520
+            </div>
+        {/if}
+
         {#if !isCrosshair && !values.xhairVisible}
             <!-- Guess: its size. It's always the same, because the menu can't
                  read TF2's crosshair cvars. -->
@@ -187,7 +218,7 @@
             <Crosshair isHitting={sectionId === "hit"} />
         {/if}
 
-        {#if sectionId === "jump"}
+        {#if sectionId === "jump" && values.damageColor !== "Disabled"}
             <!-- In-game, this turns around the crosshair to show the direction. -->
             <div class="absolute top-1/2 left-1/2 rotate-40">
                 <div
@@ -250,7 +281,7 @@
                 {/if}
             </div>
         {/if}
-        <!-- With Charge Meter selected, only the normal charge bar is shown. -->
+        <!-- With Charge Bar selected, only the normal charge bar is shown. -->
         {#if cls === "demoman" && values.pipeStyle === "Separate Bar"}
             <div class="absolute top-303 left-275 h-4 w-91 bg-black/25">
                 {#if sectionId === "jump"}
@@ -262,7 +293,15 @@
             </div>
         {/if}
 
-        <div class="absolute right-5 bottom-5">
+        <div
+            class="absolute
+                {String(values.inputPosition).startsWith('Top')
+                ? 'top-5'
+                : 'bottom-5'}
+                {String(values.inputPosition).endsWith('Left')
+                ? 'left-5'
+                : 'right-5'}"
+        >
             <InputDisplay font={mainFont} isPressed={sectionId === "jump"} />
         </div>
     </div>

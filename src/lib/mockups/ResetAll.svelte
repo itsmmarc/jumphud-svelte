@@ -1,47 +1,16 @@
 <script lang="ts">
-    import { resetAll, ui } from "./settings.svelte";
-
-    // Uses the same state as the pickers, so only one can be open. In TF2,
-    // they'd share a popup file.
-    let isOpen = $derived(ui.picker === "resetAll");
+    import ResetButton from "./ResetButton.svelte";
+    import { resetAll } from "./settings.svelte";
 </script>
 
 <!--
     In the header because it affects every page, and away from Apply Changes so
-    it's hard to click by mistake. In TF2, the dialog has to be directly inside
-    the menu with a high zpos, because the header would clip it.
+    it's hard to click by mistake.
 -->
-<div class="relative" data-keep-picker>
-    <button
-        class="menu-button menu-reset h-20 border bg-dev-bg px-6 text-u-10 font-medium whitespace-nowrap
-            {isOpen
-            ? 'border-dev-accent'
-            : 'border-dev-control'}"
-        aria-expanded={isOpen}
-        onclick={() => (ui.picker = isOpen ? null : "resetAll")}
-        >Reset All</button
-    >
-    {#if isOpen}
-        <div
-            class="menu-popover absolute top-full right-0 z-30 w-200 border border-dev-accent bg-dev-bg p-8"
-            role="dialog"
-            aria-label="Reset all settings?"
-        >
-            <h2 class="text-u-14 font-bold">Reset all settings?</h2>
-            <p class="mt-4 mb-8 text-u-10 text-dev-muted">
-                Every setting on every page will go back to its default. You
-                can't undo this. Restart TF2 afterwards to finish.
-            </p>
-            <div class="grid grid-cols-2 gap-4 text-u-11 font-bold">
-                <button
-                    class="menu-button h-24 border border-dev-control"
-                    onclick={() => (ui.picker = null)}>Cancel</button
-                >
-                <button
-                    class="menu-confirm h-24 border border-dev-text bg-dev-text text-dev-bg"
-                    onclick={resetAll}>Reset</button
-                >
-            </div>
-        </div>
-    {/if}
-</div>
+<ResetButton
+    id="resetAll"
+    label="Reset All"
+    title="Reset all settings?"
+    message="Every setting on every page will go back to its default. You can't undo this. Restart TF2 afterwards to finish."
+    onconfirm={resetAll}
+/>

@@ -2,6 +2,7 @@
     import { m0reColors } from "$lib/m0reColors";
     import DynamicStripes from "./DynamicStripes.svelte";
     import { crosshairFont, fonts } from "./fonts";
+    import { rainbowSwatch } from "./rainbow.svelte";
     import {
         colorName,
         setValue,
@@ -31,14 +32,16 @@
             setting.options.every((option) => option.length <= 6),
     );
 
-    // A speedo's picker has Dynamic above its colors, which set its static color
-    let isSpeedo = $derived(setting.type === "speedoColor");
+    // A speedo's picker has Dynamic and Rainbow above its colors, which set its
+    // static color
     let colorId = $derived(
         setting.type === "speedoColor" ? setting.colorId : setting.id,
     );
-    let isDynamic = $derived(isSpeedo && values[setting.id] === "Dynamic");
+    let isStatic = $derived(
+        setting.type !== "speedoColor" || values[setting.id] === "Static",
+    );
     const isColorSelected = (color: string) =>
-        !isDynamic && values[colorId] === color;
+        isStatic && values[colorId] === color;
 
     function handleSelect(value: string, id = setting.id) {
         setValue(id, value);
@@ -54,24 +57,69 @@
 
 {#if setting.type === "speedoColor"}
     <div class={inPanel ? "px-4 pt-4" : "px-3 pt-3"}>
-        <button
-            class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
-                {isDynamic
-                ? 'bg-dev-selected font-bold text-dev-on-selected'
-                : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
-            aria-pressed={isDynamic}
-            onclick={() => handleSelect("Dynamic")}
-        >
-            <span class="block h-12 w-22 shrink-0 border border-dev-line">
-                <DynamicStripes ids={setting.dynamicIds} />
-            </span>
-            Dynamic
-        </button>
+        {#each ["Dynamic", "Rainbow"] as mode (mode)}
+            {@const isSelected = values[setting.id] === mode}
+            <button
+                class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                    {isSelected
+                    ? 'bg-dev-selected font-bold text-dev-on-selected'
+                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                aria-pressed={isSelected}
+                onclick={() => handleSelect(mode)}
+            >
+                <span
+                    class="block h-12 w-22 shrink-0 border border-dev-line"
+                    style:background={mode === "Rainbow"
+                        ? rainbowSwatch
+                        : undefined}
+                >
+                    {#if mode === "Dynamic"}
+                        <DynamicStripes ids={setting.dynamicIds} />
+                    {/if}
+                </span>
+                {mode}
+            </button>
+        {/each}
         <!-- The colors below are the speedo's static color. A label in TF2. -->
         <h3
             class="menu-heading flex h-16 items-end px-2 text-u-10 font-medium text-dev-muted"
         >
             Static
+        </h3>
+        <div class="border-b w-full border-dev-line"></div>
+    </div>
+{/if}
+
+{#if setting.type === "color" && setting.extras}
+    <!-- Like a speedo's Dynamic row. The swatch shows what each one looks like. -->
+    <div class={inPanel ? "px-4 pt-4" : "px-3 pt-3"}>
+        {#each setting.extras as extra (extra)}
+            {@const isSelected = values[setting.id] === extra}
+            <button
+                class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                    {isSelected
+                    ? 'bg-dev-selected font-bold text-dev-on-selected'
+                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                aria-pressed={isSelected}
+                onclick={() => handleSelect(extra)}
+            >
+                <span
+                    class="block h-12 w-22 shrink-0 border border-dev-line
+                        {extra === 'Disabled' ? 'disabled-swatch bg-dev-bg' : ''}"
+                    style:background={extra === "Rainbow"
+                        ? rainbowSwatch
+                        : extra === "Default"
+                          ? `var(--color-${setting.defaultLook?.replace("bg-", "")})`
+                          : undefined}
+                    aria-hidden="true"
+                ></span>
+                {extra}
+            </button>
+        {/each}
+        <h3
+            class="menu-heading flex h-16 items-end px-2 text-u-10 font-medium text-dev-muted"
+        >
+            Colors
         </h3>
         <div class="border-b w-full border-dev-line"></div>
     </div>
@@ -188,3 +236,15 @@
         {/each}
     </div>
 {/if}
+
+<style>
+    /* Disabled's swatch is crossed out */
+    .disabled-swatch {
+        background-image: linear-gradient(
+            to top right,
+            transparent calc(50% - 1px),
+            var(--color-dev-muted) 50%,
+            transparent calc(50% + 1px)
+        );
+    }
+</style>
