@@ -614,6 +614,9 @@
     --color-dev-on-hover: #e9f7c4;
     --color-dev-hover-edge: #a9d64a;
     --color-dev-hover-row: rgb(143 195 31 / 0.16);
+    /* the HUD hotbar's hover gradient (logos/jh/hotbar/hover), over a
+       selected option's sunk face */
+    --selected-hover: linear-gradient(rgb(139 194 32 / 0), rgb(139 194 32 / 0.2));
 
     /* Panels with thin gaps between them, like Portal's */
     .menu-frame {
@@ -976,6 +979,37 @@
         &[aria-pressed="true"] {
             box-shadow:
                 inset 0 calc(var(--spacing) * -2) var(--color-dev-accent),
+                var(--sunken);
+        }
+    }
+
+    /* A selected option still answers the mouse, like the HUD's hotbar
+       toggles: it stays sunk, but a green gradient rises from its lamp, the
+       lamp brightens to the hover outline's colour and its text lightens. */
+    .menu-option[aria-pressed="true"]:hover,
+    .menu-glyph[aria-pressed="true"]:hover {
+        background: var(--selected-hover), var(--key-down);
+        box-shadow:
+            inset 0 calc(var(--spacing) * -2) var(--color-dev-hover-edge),
+            var(--sunken);
+        color: var(--color-dev-on-hover);
+    }
+
+    .menu-item[aria-pressed="true"]:hover {
+        background: var(--selected-hover), var(--key-down);
+        box-shadow:
+            inset calc(var(--spacing) * 2) 0 var(--color-dev-hover-edge),
+            var(--sunken);
+        color: var(--color-dev-on-hover);
+    }
+
+    .menu-tile[data-selected="true"]:hover {
+        color: var(--color-dev-on-hover);
+
+        .menu-tile-label {
+            background: var(--selected-hover), var(--key-down);
+            box-shadow:
+                inset 0 calc(var(--spacing) * -2) var(--color-dev-hover-edge),
                 var(--sunken);
         }
     }
