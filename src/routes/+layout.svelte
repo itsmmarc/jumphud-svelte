@@ -2,6 +2,7 @@
     import "../app.css";
     import "$lib/mockups/themes.css";
     import type { Snippet } from "svelte";
+    import { page } from "$app/state";
     import favicon from "$lib/assets/favicon.svg";
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
@@ -10,6 +11,11 @@
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
+    // The pause menu (which opens HUD settings) and the HUD's control test bed
+    const mockupPages = [
+        { href: "/", title: "Pause menu" },
+        { href: "/testbed", title: "Test bed" },
+    ];
 
     // Any click outside a picker and its control closes it, and still does
     // what it normally would. In TF2, this needs a Catch button behind the
@@ -59,6 +65,25 @@
     <div
         class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-u-9 font-medium text-dev-text"
     >
+        <nav
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            aria-label="Mockup page"
+        >
+            <span class="px-6 text-dev-muted">Page</span>
+            {#each mockupPages as mockupPage (mockupPage.href)}
+                {@const isCurrent = page.url.pathname === mockupPage.href}
+                <a
+                    class="grid h-16 items-center px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'hover:bg-dev-line'}"
+                    href={mockupPage.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    >{mockupPage.title}</a
+                >
+            {/each}
+        </nav>
+
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
             role="group"

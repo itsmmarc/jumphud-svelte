@@ -13,7 +13,12 @@ export type Tag = "Restart" | "Jump only" | "Casual only";
  * LINUX_CUSTOMIZATION_GUIDE.md). Some players say they do, so they stay
  * clickable. On a group or section, it marks everything in it.
  */
-type Base = { id: string; label: string; tags?: Tag[]; brokenOnLinux?: boolean };
+type Base = {
+    id: string;
+    label: string;
+    tags?: Tag[];
+    brokenOnLinux?: boolean;
+};
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
  * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
@@ -890,6 +895,22 @@ const staticColorModes = Object.fromEntries(
 const getDefaults = () =>
     Object.fromEntries(allSettings.map((s) => [s.id, s.default]));
 export const values: Record<string, Value> = $state(getDefaults());
+
+/**
+ * Settings that aren't on a menu page, like the control test bed's
+ * (routes/testbed). They get values and work like the others. Ones already
+ * added are skipped, so a page can call this each time it loads.
+ */
+export function addSettings(extra: Setting[]) {
+    for (const setting of extra) {
+        if (allSettings.some((s) => s.id === setting.id)) continue;
+        allSettings.push(setting);
+        values[setting.id] = setting.default;
+        if (setting.type === "speedoColor") {
+            staticColorModes[setting.colorId] = setting.id;
+        }
+    }
+}
 
 type Ui = {
     /**

@@ -68,29 +68,32 @@
 
 {#if setting.type === "speedoColor"}
     <div class="px-3 pt-3">
-        {#each ["Dynamic", "Rainbow"] as mode (mode)}
-            {@const isSelected = values[setting.id] === mode}
-            <button
-                class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
-                    {isSelected
-                    ? 'bg-dev-selected font-bold text-dev-on-selected'
-                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
-                aria-pressed={isSelected}
-                onclick={() => handleSelect(mode)}
-            >
-                <span
-                    class="block h-12 w-22 shrink-0 border border-dev-line"
-                    style:background={mode === "Rainbow"
-                        ? rainbowSwatch
-                        : undefined}
+        <!-- Divided like every list: 1 px of the popover between the items -->
+        <div class="grid gap-px">
+            {#each ["Dynamic", "Rainbow"] as mode (mode)}
+                {@const isSelected = values[setting.id] === mode}
+                <button
+                    class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                        {isSelected
+                        ? 'bg-dev-selected font-bold text-dev-on-selected'
+                        : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+                    aria-pressed={isSelected}
+                    onclick={() => handleSelect(mode)}
                 >
-                    {#if mode === "Dynamic"}
-                        <DynamicStripes ids={setting.dynamicIds} />
-                    {/if}
-                </span>
-                {mode}
-            </button>
-        {/each}
+                    <span
+                        class="block h-12 w-22 shrink-0 border border-dev-line"
+                        style:background={mode === "Rainbow"
+                            ? rainbowSwatch
+                            : undefined}
+                    >
+                        {#if mode === "Dynamic"}
+                            <DynamicStripes ids={setting.dynamicIds} />
+                        {/if}
+                    </span>
+                    {mode}
+                </button>
+            {/each}
+        </div>
         <!-- The colors below are the speedo's static color. A label in TF2. -->
         <h3
             class="menu-heading flex h-16 items-end px-2 text-u-10 font-medium text-dev-muted"
@@ -104,31 +107,34 @@
 {#if setting.type === "color" && setting.extras}
     <!-- Like a speedo's Dynamic row. The swatch shows what each one looks like. -->
     <div class="px-3 pt-3">
-        {#each setting.extras as extra (extra)}
-            {@const isSelected = values[setting.id] === extra}
-            <button
-                class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
-                    {isSelected
-                    ? 'bg-dev-selected font-bold text-dev-on-selected'
-                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
-                aria-pressed={isSelected}
-                onclick={() => handleSelect(extra)}
-            >
-                <span
-                    class="block h-12 w-22 shrink-0 border border-dev-line
-                        {extra === 'Disabled'
-                        ? 'disabled-swatch bg-dev-bg'
-                        : ''}"
-                    style:background={extra === "Rainbow"
-                        ? rainbowSwatch
-                        : extra === "Default"
-                          ? `var(--color-${setting.defaultLook?.replace("bg-", "")})`
-                          : undefined}
-                    aria-hidden="true"
-                ></span>
-                {extra}
-            </button>
-        {/each}
+        <!-- Divided like every list: 1 px of the popover between the items -->
+        <div class="grid gap-px">
+            {#each setting.extras as extra (extra)}
+                {@const isSelected = values[setting.id] === extra}
+                <button
+                    class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                        {isSelected
+                        ? 'bg-dev-selected font-bold text-dev-on-selected'
+                        : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+                    aria-pressed={isSelected}
+                    onclick={() => handleSelect(extra)}
+                >
+                    <span
+                        class="block h-12 w-22 shrink-0 border border-dev-line
+                            {extra === 'Disabled'
+                            ? 'disabled-swatch bg-dev-bg'
+                            : ''}"
+                        style:background={extra === "Rainbow"
+                            ? rainbowSwatch
+                            : extra === "Default"
+                              ? `var(--color-${setting.defaultLook?.replace("bg-", "")})`
+                              : undefined}
+                        aria-hidden="true"
+                    ></span>
+                    {extra}
+                </button>
+            {/each}
+        </div>
         <h3
             class="menu-heading flex h-16 items-end px-2 text-u-10 font-medium text-dev-muted"
         >
@@ -181,10 +187,11 @@
     </div>
 {:else}
     <!-- The font list is capped at 10 rows and scrolls. In TF2, it's a
-         CExScrollingEditablePanel inside the scrolling page (user-tested). -->
+         CExScrollingEditablePanel inside the scrolling page (user-tested).
+         Its items are divided by 1 px of the popover, like the save/tele lists. -->
     <div
         bind:this={list}
-        class="grid
+        class="grid gap-px
             {showsFonts ? 'max-h-200 overflow-y-auto scrollbar-thin' : ''}
             {!showsFonts && isLong && hasShortOptions ? 'grid-cols-2' : ''}"
         onscroll={() => list && scrollPositions.set(setting.id, list.scrollTop)}
@@ -195,7 +202,7 @@
                 class="menu-item h-20 px-5 text-left text-u-10 whitespace-nowrap
                     {isSelected
                     ? 'bg-dev-selected font-bold text-dev-on-selected'
-                    : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                    : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
                 aria-pressed={isSelected}
                 onclick={() => handleSelect(option)}
             >

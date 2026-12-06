@@ -17,12 +17,15 @@
 </script>
 
 <!--
+    Its text colours are set here, so it looks the same in a muted settings row
+    (the test bed's) as in the header (Reset All).
+
     In TF2, the dialog has to be directly inside the menu with a high zpos,
     because its header would clip it.
 -->
 <div class="relative" data-keep-picker>
     <button
-        class="menu-button menu-reset h-20 border bg-dev-bg px-6 text-u-10 font-medium whitespace-nowrap
+        class="menu-button menu-reset h-20 border bg-dev-bg px-6 text-u-10 font-medium whitespace-nowrap text-dev-text
             {isOpen
             ? 'border-dev-accent'
             : 'border-dev-control'}"
@@ -31,7 +34,7 @@
     >
     {#if isOpen}
         <div
-            class="menu-popover absolute top-full right-0 z-30 w-200 border border-dev-accent bg-dev-bg p-8 text-left font-normal"
+            class="menu-popover absolute top-full right-0 z-30 w-200 border border-dev-accent bg-dev-bg p-8 text-left font-normal text-dev-text"
             role="dialog"
             aria-label={title}
         >
