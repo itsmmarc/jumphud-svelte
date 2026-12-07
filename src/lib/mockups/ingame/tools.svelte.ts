@@ -13,8 +13,12 @@ export type ToolKind = "cvar" | "log" | "server" | "action";
 
 /**
  * The pause menu's buttons, shared by every layout. Labels are icon glyphs in
- * the HUD's fonts. `tip` is gamemenu.res "tooltip", and `command` is what the
- * HUD runs (from gamemenu.res and cfg/).
+ * the HUD's fonts. `tip` is the tooltip (gamemenu.res "tooltip"), and
+ * `command` is what the HUD runs (from gamemenu.res and cfg/).
+ *
+ * In the new layouts, buttons that show their state ("cvar" and "log") say
+ * "Show ...", since the button's look tells you whether it's on. Server
+ * buttons (sm_*) keep "Toggle ...", because their state doesn't show.
  */
 export type Tool = {
     id: string;
@@ -23,6 +27,8 @@ export type Tool = {
     /** The font the current HUD uses, where the new layout's differs */
     hudFont?: SchemeFont;
     tip: string;
+    /** The tooltip the current HUD uses, where the new layout's differs */
+    hudTip?: string;
     name: string;
     kind: ToolKind;
     command: string;
@@ -75,7 +81,8 @@ export const speedoRows: Tool[][] = [
             id: "soldier",
             label: "N",
             font: "ClassSymbols28",
-            tip: "Toggle Soldier Speedos",
+            tip: "Show Soldier Speedos",
+            hudTip: "Toggle Soldier Speedos",
             name: "Soldier",
             kind: "log",
             command: "jh_speedo_s_toggle",
@@ -84,7 +91,8 @@ export const speedoRows: Tool[][] = [
             id: "demo",
             label: "R",
             font: "ClassSymbols28",
-            tip: "Toggle Demo Speedos",
+            tip: "Show Demo Speedos",
+            hudTip: "Toggle Demo Speedos",
             name: "Demo",
             kind: "log",
             command: "jh_speedo_d_toggle",
@@ -93,7 +101,8 @@ export const speedoRows: Tool[][] = [
             id: "bars",
             label: "F",
             font: "Symbols28",
-            tip: "Toggle Bar Speedos",
+            tip: "Show Bar Speedos",
+            hudTip: "Toggle Bar Speedos",
             name: "Bars",
             kind: "log",
             command: "jh_bspeedos_toggle",
@@ -148,10 +157,57 @@ export const speedoRows: Tool[][] = [
     ],
 ];
 
-// The new Utilities section uses the tile icon fonts (see hud.ts). The
-// Current layout copies the old HUD, so it keeps the old fonts (hudFont).
+// The new Utilities section uses the tile icon fonts (see hud.ts), in the
+// hotbar's order: Map Time leads the first row and Tempus HUD ends it, and
+// Full Bright and Show Triggers have swapped places. The Current layout
+// copies the old HUD, so it keeps the old fonts (hudFont), tooltips
+// (hudTip) and order (hudUtilityRows).
 export const utilityRows: Tool[][] = [
     [
+        {
+            id: "mapTime",
+            label: "-",
+            font: "JH_UtIconM24",
+            hudFont: "Symbols24",
+            tip: "Show Server Map Time",
+            hudTip: "Toggle Server Map Time",
+            name: "Map time",
+            kind: "log",
+            command: "jh_ctime_toggle",
+        },
+        {
+            id: "mapText",
+            label: "E",
+            font: "JH_UtIconM24",
+            hudFont: "Symbols24",
+            tip: "Show Map Text Pop-Ups",
+            hudTip: "Toggle Map Text Pop-Ups",
+            name: "Map text",
+            kind: "log",
+            command: "jh_hudmessage_toggle",
+        },
+        {
+            id: "health",
+            label: "g",
+            font: "JH_UtIconM24",
+            hudFont: "Symbols24",
+            tip: "Show Health Value",
+            hudTip: "Toggle Health Value",
+            name: "Health",
+            kind: "cvar",
+            command: "cl_hud_minmode",
+        },
+        {
+            id: "inputs",
+            label: "0",
+            font: "JH_UtIconJ24",
+            hudFont: "JumpHUDIcons24",
+            tip: "Show Input Display",
+            hudTip: "Toggle Input Display",
+            name: "Inputs",
+            kind: "log",
+            command: "jh_skeys_toggle",
+        },
         {
             id: "tempusHud",
             label: "'",
@@ -162,46 +218,6 @@ export const utilityRows: Tool[][] = [
             kind: "server",
             command: "sm_hud",
         },
-        {
-            id: "mapText",
-            label: "E",
-            font: "JH_UtIconM24",
-            hudFont: "Symbols24",
-            tip: "Toggle Map Text Pop-Ups",
-            name: "Map text",
-            kind: "log",
-            command: "jh_hudmessage_toggle",
-        },
-        {
-            id: "health",
-            label: "g",
-            font: "JH_UtIconM24",
-            hudFont: "Symbols24",
-            tip: "Toggle Health Value",
-            name: "Health",
-            kind: "cvar",
-            command: "cl_hud_minmode",
-        },
-        {
-            id: "inputs",
-            label: "0",
-            font: "JH_UtIconJ24",
-            hudFont: "JumpHUDIcons24",
-            tip: "Toggle Input Display",
-            name: "Inputs",
-            kind: "log",
-            command: "jh_skeys_toggle",
-        },
-        {
-            id: "mapTime",
-            label: "-",
-            font: "JH_UtIconM24",
-            hudFont: "Symbols24",
-            tip: "Toggle Server Map Time",
-            name: "Map time",
-            kind: "log",
-            command: "jh_ctime_toggle",
-        },
     ],
     [
         {
@@ -209,10 +225,35 @@ export const utilityRows: Tool[][] = [
             label: "L",
             font: "JH_UtIconJ24",
             hudFont: "JumpHUDIcons24",
-            tip: "Toggle Luxels",
+            tip: "Enable Luxels",
+            hudTip: "Toggle Luxels",
             name: "Luxels",
             kind: "cvar",
             command: "mat_luxels",
+        },
+        {
+            id: "fullbright",
+            label: "F",
+            font: "JH_UtIconJ24",
+            hudFont: "JumpHUDIcons24",
+            tip: "Enable Full Bright",
+            hudTip: "Toggle Full Bright",
+            name: "Fullbright",
+            kind: "cvar",
+            command: "mat_fullbright",
+        },
+        // The HUD toggles 0 and 2 (solid). A CvarToggleCheckButton sets 1
+        // (outlines), so this one may need its own check, which is untested.
+        {
+            id: "clips",
+            label: "B",
+            font: "JH_UtIconJ24",
+            hudFont: "JumpHUDIcons24",
+            tip: "Draw Clip Brushes",
+            hudTip: "Toggle Clip Brushes",
+            name: "Clips",
+            kind: "cvar",
+            command: "r_drawclipbrushes",
         },
         // sm_showtriggers on the server, and showtriggers_toggle, which has no cvar
         {
@@ -224,28 +265,6 @@ export const utilityRows: Tool[][] = [
             name: "Triggers",
             kind: "server",
             command: "jh_showtriggers",
-        },
-        // The HUD toggles 0 and 2 (solid). A CvarToggleCheckButton sets 1
-        // (outlines), so this one may need its own check, which is untested.
-        {
-            id: "clips",
-            label: "B",
-            font: "JH_UtIconJ24",
-            hudFont: "JumpHUDIcons24",
-            tip: "Toggle Clip Brushes",
-            name: "Clips",
-            kind: "cvar",
-            command: "r_drawclipbrushes",
-        },
-        {
-            id: "fullbright",
-            label: "F",
-            font: "JH_UtIconJ24",
-            hudFont: "JumpHUDIcons24",
-            tip: "Toggle Full Bright",
-            name: "Fullbright",
-            kind: "cvar",
-            command: "mat_fullbright",
         },
         {
             id: "sprays",
@@ -259,6 +278,16 @@ export const utilityRows: Tool[][] = [
         },
     ],
 ];
+
+/** The current HUD's order, for the Current layout */
+const hudUtilityOrder = [
+    ["tempusHud", "mapText", "health", "inputs", "mapTime"],
+    ["luxels", "triggers", "clips", "fullbright", "sprays"],
+];
+const utilityById = new Map(utilityRows.flat().map((tool) => [tool.id, tool]));
+export const hudUtilityRows: Tool[][] = hudUtilityOrder.map((row) =>
+    row.map((id) => utilityById.get(id)!),
+);
 
 export const saveSlots = Array.from({ length: 11 }, (_, i) => i);
 

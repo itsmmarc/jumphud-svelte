@@ -12,7 +12,7 @@
         saveSlots,
         saves,
         speedoRows,
-        utilityRows,
+        hudUtilityRows,
     } from "./tools.svelte";
 
     // The pause menu in the HUD's own style. The Current layout matches
@@ -49,11 +49,11 @@
 ></button>
 
 <!-- 20 x 17 and 2 apart -->
-{#each menuTools as tool, i (tool.tip)}
+{#each menuTools as tool, i (tool.id)}
     <HudButton
         label={tool.label}
         font={tool.font}
-        tip={tool.tip}
+        tip={tool.hudTip ?? tool.tip}
         x={left(menu.x, -2 + i * 22)}
         y={menu.y}
         wide={20}
@@ -158,11 +158,11 @@
         {/each}
         <!-- With TextInsetX 6 and centered, TF2 draws these 4 left of the
              middle of their column (measured) -->
-        {#each locationTools as tool, r (tool.tip)}
+        {#each locationTools as tool, r (tool.id)}
             <HudButton
                 label={tool.label}
                 font={tool.font}
-                tip={tool.tip}
+                tip={tool.hudTip ?? tool.tip}
                 x={u(216)}
                 y={16 + r * 17}
                 wide={20}
@@ -175,13 +175,13 @@
 {#snippet Speedos(x: string, y: number)}
     <JumpPanel title="SPEEDOS" {x} {y} wide={120} expandedHeight={68}>
         {#each speedoRows as row, r (r)}
-            {#each row as tool, i (tool.tip)}
+            {#each row as tool, i (tool.id)}
                 <!-- The Off buttons are 26 square, centered on the row -->
                 {@const isOff = i === row.length - 1}
                 <HudButton
                     label={tool.label}
                     font={tool.font}
-                    tip={tool.tip}
+                    tip={tool.hudTip ?? tool.tip}
                     x={u(3 + i * 28)}
                     y={(isOff ? 16 : 14) + r * 28}
                     wide={isOff ? 26 : 28}
@@ -194,12 +194,12 @@
 
 {#snippet Utilities(x: string, y: number)}
     <JumpPanel title="UTILITIES" {x} {y} wide={120} expandedHeight={64}>
-        {#each utilityRows as row, r (r)}
-            {#each row as tool, i (tool.tip)}
+        {#each hudUtilityRows as row, r (r)}
+            {#each row as tool, i (tool.id)}
                 <HudButton
                     label={tool.label}
                     font={tool.hudFont ?? tool.font}
-                    tip={tool.tip}
+                    tip={tool.hudTip ?? tool.tip}
                     x={u(i * 24)}
                     y={16 + r * 24}
                     wide={24}

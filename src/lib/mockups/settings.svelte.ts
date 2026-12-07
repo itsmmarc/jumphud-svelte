@@ -959,7 +959,7 @@ export const ui: Ui = $state({
     hasChanges: false,
     needsRestart: false,
     screen: "16:9",
-    pauseLayout: "new",
+    pauseLayout: "bell",
     hasNotification: true,
     platform: "Windows",
 });
