@@ -5,6 +5,7 @@
     import JumpPanel from "./JumpPanel.svelte";
     import { accent, u } from "./hud";
     import { left, type HudLayout } from "./layouts";
+    import { ui } from "../settings.svelte";
     import {
         locationTools,
         menuTools,
@@ -84,7 +85,9 @@
     />
 {/each}
 
-<!-- Notifications_ShowButtonPanel, with its count on the right -->
+<!-- Notifications_ShowButtonPanel, with its count on the right. TF2 shows
+     it only when there's a notification. -->
+{#if ui.hasNotification}
 <HudButton
     font="Menu_Small"
     x={left(menu.x)}
@@ -102,6 +105,7 @@
         style:color="rgb(255 200 0)">1</span
     >
 </HudButton>
+{/if}
 
 {@render Saves(left(layout.saves.x), layout.saves.y)}
 {@render Speedos(left(layout.speedos.x), layout.speedos.y)}

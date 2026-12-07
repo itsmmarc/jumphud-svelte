@@ -11,12 +11,20 @@
         hasLogo?: boolean;
         /** Shown on the right */
         children?: Snippet;
+        /** Shown in the middle (xpos cs-0.5) */
+        center?: Snippet;
     };
-    let { title, tall = 24, hasLogo = false, children }: Props = $props();
+    let {
+        title,
+        tall = 24,
+        hasLogo = false,
+        children,
+        center,
+    }: Props = $props();
 </script>
 
 <header
-    class="menu-header menu-texture flex shrink-0 items-center gap-6 border-b border-dev-line bg-dev-surface px-6"
+    class="menu-header menu-texture relative flex shrink-0 items-center gap-6 border-b border-dev-line bg-dev-surface px-6"
     style:height="calc(var(--spacing) * {tall})"
 >
     {#if hasLogo}
@@ -30,6 +38,13 @@
     <h2 class="menu-heading text-u-14 font-bold whitespace-nowrap">
         {title}
     </h2>
+    {#if center}
+        <div
+            class="absolute top-1/2 left-1/2 flex -translate-1/2 items-center"
+        >
+            {@render center()}
+        </div>
+    {/if}
     {#if children}
         <div class="ml-auto flex items-center">{@render children()}</div>
     {/if}

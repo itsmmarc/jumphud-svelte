@@ -123,6 +123,27 @@
             {/each}
         </div>
 
+        <!-- TF2 shows the Notifications button only when there's one -->
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            role="group"
+            aria-label="Notification"
+        >
+            <span class="px-6 text-dev-muted">Notification</span>
+            {#each [true, false] as hasNotification (hasNotification)}
+                {@const isCurrent = ui.hasNotification === hasNotification}
+                <button
+                    class="h-16 px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'hover:bg-dev-line'}"
+                    aria-pressed={isCurrent}
+                    onclick={() => (ui.hasNotification = hasNotification)}
+                    >{hasNotification ? "Shown" : "Hidden"}</button
+                >
+            {/each}
+        </div>
+
         <!-- Keeps any open picker open, so its theme can be compared too -->
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"

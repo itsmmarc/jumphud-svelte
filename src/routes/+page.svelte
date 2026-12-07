@@ -76,7 +76,7 @@
         {#if layout.kind === "hud"}
             <HudPauseMenu {layout} onhudsettings={handleOpenSettings} />
         {:else}
-            <NewLayout onhudsettings={handleOpenSettings} />
+            <NewLayout {layout} onhudsettings={handleOpenSettings} />
         {/if}
 
         <!-- GitHub_Link, 4 from the corner, and Kofi_Link pinned to its left -->

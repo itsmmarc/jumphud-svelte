@@ -25,8 +25,19 @@ export type HudLayout = {
     hasFriends: boolean;
 };
 
-/** Styled like the HUD settings menu, so it follows its theme */
-export type ThemedLayout = { kind: "new"; id: string; title: string };
+/**
+ * Styled like the HUD settings menu, so it follows its theme. `menu` is how
+ * the menu options show:
+ * - "window": a list in a small window on the left
+ * - "bell": the same window, with Notifications as a tag in its title bar
+ * - "card": a centered pause card with big buttons
+ */
+export type ThemedLayout = {
+    kind: "new";
+    id: string;
+    title: string;
+    menu: "window" | "bell" | "card";
+};
 
 export type PauseLayout = HudLayout | ThemedLayout;
 
@@ -43,7 +54,9 @@ export const pauseLayouts: PauseLayout[] = [
         utilities: { x: c(-60), y: 386 },
         hasFriends: true,
     },
-    { kind: "new", id: "new", title: "New" },
+    { kind: "new", id: "new", title: "New", menu: "window" },
+    { kind: "new", id: "bell", title: "Header Bell", menu: "bell" },
+    { kind: "new", id: "card", title: "Pause Card", menu: "card" },
 ];
 
 /** A CSS left position, plus an offset in units */
