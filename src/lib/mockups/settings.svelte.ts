@@ -305,6 +305,15 @@ const hudSections: Section[] = [
                         "Restart",
                         fontList("monoFont", "Mono Font", monoFonts, "NK57"),
                     ),
+                    tagged(
+                        "Restart",
+                        buttons(
+                            "shadowStyle",
+                            "Shadow",
+                            ["Disabled", "Offset", "Blur"],
+                            "Offset",
+                        ),
+                    ),
                 ],
             },
         ],
