@@ -1,4 +1,5 @@
 <script lang="ts">
+    import RestartIcon from "./RestartIcon.svelte";
     import type { Tag } from "./settings.svelte";
 
     type Props = { tags?: Tag[] };
@@ -6,14 +7,23 @@
 </script>
 
 <!--
-    The current menu uses symbols, and explains them on its Home page. Words don't
-    need explaining. Restart is solid because the player has to do something.
+    Words don't need explaining. Restart is the exception: a solid 12x12 square
+    with a restart arrow, solid because the player has to do something, and
+    explained by the "Restart game to apply all changes" notice above Apply Changes.
 -->
 {#each tags as tag (tag)}
-    <span
-        class="shrink-0 border px-3 text-u-8 font-medium whitespace-nowrap
-            {tag === 'Restart'
-            ? 'border-dev-text bg-dev-text text-dev-bg'
-            : 'border-dev-control text-dev-muted'}">{tag}</span
-    >
+    {#if tag === "Restart"}
+        <span
+            class="relative size-12 shrink-0 border border-dev-text bg-dev-text text-dev-bg"
+            title="Restart"
+        >
+            <span class="sr-only">Restart</span>
+            <RestartIcon class="absolute -inset-px" />
+        </span>
+    {:else}
+        <span
+            class="shrink-0 border border-dev-control px-3 text-u-8 font-medium whitespace-nowrap text-dev-muted"
+            >{tag}</span
+        >
+    {/if}
 {/each}

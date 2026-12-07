@@ -931,6 +931,11 @@ type Ui = {
     theme: Theme;
     /** Whether any changes haven't been applied yet. */
     hasChanges: boolean;
+    /**
+     * Whether a Restart setting has changed. Applying doesn't clear it, only
+     * restarting the game does.
+     */
+    needsRestart: boolean;
     /** The in-game mockup's screen shape. Only for comparing. */
     screen: ScreenShape;
     /** An id from ingame/layouts.ts. Only for comparing. */
@@ -942,6 +947,7 @@ export const ui: Ui = $state({
     picker: null,
     theme: "dev-keys",
     hasChanges: false,
+    needsRestart: false,
     screen: "16:9",
     pauseLayout: "new",
     platform: "Windows",
@@ -958,6 +964,21 @@ export const screenShapes = [
 ] as const;
 export type ScreenShape = (typeof screenShapes)[number]["id"];
 
+/** Settings tagged Restart, or in a group or section tagged Restart. */
+const restartIds = new Set(
+    allSections.flatMap((section) =>
+        section.groups.flatMap((group) =>
+            group.settings
+                .filter((s) =>
+                    [section.tags, group.tags, s.tags].some((tags) =>
+                        tags?.includes("Restart"),
+                    ),
+                )
+                .map((s) => s.id),
+        ),
+    ),
+);
+
 /**
  * In TF2, every setting's alias would also log a shared "pending" file. An alias
  * can't compare values, so changing a setting back still counts as a change.
@@ -965,6 +986,7 @@ export type ScreenShape = (typeof screenShapes)[number]["id"];
 export function setValue(id: string, value: Value) {
     values[id] = value;
     if (id in staticColorModes) values[staticColorModes[id]] = "Static";
+    if (restartIds.has(id)) ui.needsRestart = true;
     ui.hasChanges = true;
 }
 
@@ -976,6 +998,7 @@ export function resetAll() {
     Object.assign(values, getDefaults());
     ui.picker = null;
     ui.hasChanges = true;
+    ui.needsRestart = true;
 }
 
 /**
@@ -989,6 +1012,7 @@ export function resetSection(id: string) {
         if (setting.type === "speedoColor") {
             values[setting.colorId] = getSetting(setting.colorId)!.default;
         }
+        if (restartIds.has(setting.id)) ui.needsRestart = true;
     }
     ui.picker = null;
     ui.hasChanges = true;

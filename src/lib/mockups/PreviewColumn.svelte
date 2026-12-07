@@ -1,5 +1,6 @@
 <script lang="ts">
     import Preview from "./Preview.svelte";
+    import RestartIcon from "./RestartIcon.svelte";
     import { applyChanges, ui } from "./settings.svelte";
 
     type Props = { pageId: string; sectionId?: string };
@@ -26,6 +27,17 @@
             </p>
         {/if}
     </div>
+
+    <!-- Explains the Restart tag. Stays until the game restarts, since
+         applying can't load what needs a restart. -->
+    {#if ui.needsRestart}
+        <p
+            class="flex shrink-0 items-center gap-6 border-t border-dev-line px-6 py-6 text-u-10 text-dev-muted"
+        >
+            <RestartIcon />
+            Restart game to apply all changes
+        </p>
+    {/if}
 
     <!-- Always clickable, so it can also be used to reload everything again. -->
     <div
