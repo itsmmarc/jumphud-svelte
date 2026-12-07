@@ -43,25 +43,25 @@ export const fonts: Record<string, string> = {
 const alphabetical = (list: string[]) =>
     [...list].sort((a, b) => a.localeCompare(b));
 
-/**
- * The default first, then the rest in alphabetical order. The current menu's
- * first choice, "Default", is Coolvetica Italic with Steelfish in a few places,
- * like the console's title. The mockup shows it as Coolvetica Italic, and
- * leaves out the separate Coolvetica Italic choice, which looks the same in
- * the preview.
- */
+/** The HUD's default main font. Coolvetica Italic was the default before. */
+export const defaultMainFont = "IBM Plex Sans Condensed";
+
+/** The default first, then the rest in alphabetical order. */
 export const mainFonts = [
-    "Coolvetica Italic",
+    defaultMainFont,
     ...alphabetical(Object.keys(fonts)).filter(
-        (font) => font !== "Coolvetica Italic",
+        (font) => font !== defaultMainFont,
     ),
 ];
 
+/** The HUD's default mono font. NK57 was the default before. */
+export const defaultMonoFont = "IBM Plex Mono";
+
 /**
  * The fonts whose characters are all the same width, going by the HUD's font
- * files. Minecraft looks like one, but isn't. NK57, the default, comes first.
+ * files. Minecraft looks like one, but isn't. The default comes first.
  */
-const monospaced = ["NK57", "Chivo Mono", "IBM Plex Mono"];
+const monospaced = [defaultMonoFont, "Chivo Mono", "NK57"];
 
 /** The same fonts without Steelfish, with the monospaced ones first. */
 export const monoFontGroups = [

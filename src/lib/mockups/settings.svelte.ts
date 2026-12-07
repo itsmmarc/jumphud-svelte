@@ -1,5 +1,11 @@
 import type { M0reColor } from "$lib/m0reColors";
-import { mainFonts, monoFontGroups, monoFonts } from "./fonts";
+import {
+    defaultMainFont,
+    defaultMonoFont,
+    mainFonts,
+    monoFontGroups,
+    monoFonts,
+} from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
 import type { Theme } from "./themes";
 
@@ -300,13 +306,18 @@ const hudSections: Section[] = [
                             "mainFont",
                             "Main Font",
                             mainFonts,
-                            "Coolvetica Italic",
+                            defaultMainFont,
                         ),
                     ),
                     tagged(
                         "Restart",
                         {
-                            ...fontList("monoFont", "Mono Font", monoFonts, "NK57"),
+                            ...fontList(
+                                "monoFont",
+                                "Mono Font",
+                                monoFonts,
+                                defaultMonoFont,
+                            ),
                             optionGroups: monoFontGroups,
                         },
                     ),
