@@ -100,9 +100,14 @@
     </div>
 {:else if setting.type === "choice" && setting.control === "buttons"}
     <!-- Three buttons take 3 tiles, which leaves about 60 units for the label.
-         These are rough widths: about 6 per letter, and 46 per tag. -->
+         These are rough widths: about 6 per letter, 46 per word tag, and 18
+         for Restart's square (its 12 and the 6 gap). -->
     {@const labelWidth =
-        setting.label.length * 6 + (setting.tags?.length ?? 0) * 46}
+        setting.label.length * 6 +
+        (setting.tags ?? []).reduce(
+            (w, tag) => w + (tag === "Restart" ? 18 : 46),
+            0,
+        )}
     {@const stacked = setting.options.length > 2 && labelWidth > 60}
     <div
         class="menu-row pr-6 pl-14 text-u-11 text-dev-muted
