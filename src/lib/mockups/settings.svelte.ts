@@ -1,5 +1,5 @@
 import type { M0reColor } from "$lib/m0reColors";
-import { mainFonts, monoFonts } from "./fonts";
+import { mainFonts, monoFontGroups, monoFonts } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
 import type { Theme } from "./themes";
 
@@ -32,6 +32,8 @@ export type Choice = Base & {
     default: string;
     /** For grids. */
     columns?: number;
+    /** Splits a font list under small headings. options has them all. */
+    optionGroups?: { title: string; options: string[] }[];
 };
 /** Choices some colors have before the standard colors. */
 export type ColorExtra = "Default" | "Rainbow" | "Disabled";
@@ -303,7 +305,10 @@ const hudSections: Section[] = [
                     ),
                     tagged(
                         "Restart",
-                        fontList("monoFont", "Mono Font", monoFonts, "NK57"),
+                        {
+                            ...fontList("monoFont", "Mono Font", monoFonts, "NK57"),
+                            optionGroups: monoFontGroups,
+                        },
                     ),
                     tagged(
                         "Restart",

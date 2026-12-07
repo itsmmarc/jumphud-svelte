@@ -40,52 +40,42 @@ export const fonts: Record<string, string> = {
         '700 1em "Sofia Sans Semi Condensed", sans-serif',
 };
 
-/** Fonts the HUD doesn't have yet, after its own in each list. */
-const newFonts = [
-    "IBM Plex Mono",
-    "Bebas Neue",
-    "IBM Plex Sans Condensed",
-    "Inter Tight",
-    "Roboto Condensed",
-    "Sofia Sans Semi Condensed",
-];
+const alphabetical = (list: string[]) =>
+    [...list].sort((a, b) => a.localeCompare(b));
 
 /**
- * In the current menu's order. Its first choice, "Default", is Coolvetica
- * Italic with Steelfish in a few places, like the console's title. The mockup
- * shows it as Coolvetica Italic, and leaves out the separate Coolvetica Italic
- * choice, which looks the same in the preview.
+ * The default first, then the rest in alphabetical order. The current menu's
+ * first choice, "Default", is Coolvetica Italic with Steelfish in a few places,
+ * like the console's title. The mockup shows it as Coolvetica Italic, and
+ * leaves out the separate Coolvetica Italic choice, which looks the same in
+ * the preview.
  */
 export const mainFonts = [
     "Coolvetica Italic",
-    "Coolvetica Regular Bold",
-    "Roboto",
-    "Renogare",
-    "Bahnschrift",
-    "Montserrat",
-    "HandelGothic",
-    "NK57",
-    "Poppins",
-    "Surface",
-    "Steelfish",
-    "Square",
-    "Eternal",
-    "Minecraft",
-    "TF2",
-    "Freeman",
-    "Comfortaa",
-    "Space Grotesk",
-    "Chivo Mono",
-    "Kodchasan",
-    "Comic Sans",
-    ...newFonts,
+    ...alphabetical(Object.keys(fonts)).filter(
+        (font) => font !== "Coolvetica Italic",
+    ),
 ];
 
-/** The same, but NK57 first and without Steelfish. */
-export const monoFonts = [
-    "NK57",
-    ...mainFonts.filter((font) => font !== "NK57" && font !== "Steelfish"),
+/**
+ * The fonts whose characters are all the same width, going by the HUD's font
+ * files. Minecraft looks like one, but isn't. NK57, the default, comes first.
+ */
+const monospaced = ["NK57", "Chivo Mono", "IBM Plex Mono"];
+
+/** The same fonts without Steelfish, with the monospaced ones first. */
+export const monoFontGroups = [
+    { title: "Monospaced", options: monospaced },
+    {
+        title: "Other",
+        options: alphabetical(
+            mainFonts.filter(
+                (font) => !monospaced.includes(font) && font !== "Steelfish",
+            ),
+        ),
+    },
 ];
+export const monoFonts = monoFontGroups.flatMap((group) => group.options);
 
 /** The HUD's crosshair font, tf2crosshairs.ttf. +layout.svelte loads it. */
 export const crosshairFont = '"TF2 Crosshairs"';

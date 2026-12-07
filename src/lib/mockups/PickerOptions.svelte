@@ -196,35 +196,52 @@
             {!showsFonts && isLong && hasShortOptions ? 'grid-cols-2' : ''}"
         onscroll={() => list && scrollPositions.set(setting.id, list.scrollTop)}
     >
-        {#each setting.options as option (option)}
-            {@const isSelected = values[setting.id] === option}
-            <button
-                class="menu-item h-20 px-5 text-left text-u-10 whitespace-nowrap
-                    {isSelected
-                    ? 'bg-dev-selected font-bold text-dev-on-selected'
-                    : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
-                aria-pressed={isSelected}
-                onclick={() => handleSelect(option)}
-            >
-                {#if showsFonts}
-                    <div
-                        class="flex justify-between gap-4"
-                        style:font={fonts[option]}
-                    >
-                        <!-- app.css sets a font on every element, so these
-                             need to inherit the row's font -->
-                        <div style:font-family="inherit">{option}</div>
-                        <div class="text-right" style:font-family="inherit">
-                            0123456789
-                        </div>
-                    </div>
-                {:else}
-                    {option}
-                {/if}
-            </button>
-        {/each}
+        {#if setting.optionGroups}
+            <!-- A small heading over each group: the hotbar's text, with a
+                 line under it like the color pickers' Static label. In TF2,
+                 a label in the scrolling list, so it scrolls away. -->
+            {#each setting.optionGroups as group (group.title)}
+                <h3
+                    class="menu-heading flex h-11 items-end border-b border-dev-line px-5 text-u-9 font-medium text-dev-muted"
+                >
+                    {group.title}
+                </h3>
+                {#each group.options as option (option)}
+                    {@render Option(option)}
+                {/each}
+            {/each}
+        {:else}
+            {#each setting.options as option (option)}
+                {@render Option(option)}
+            {/each}
+        {/if}
     </div>
 {/if}
+
+{#snippet Option(option: string)}
+    {@const isSelected = values[setting.id] === option}
+    <button
+        class="menu-item h-20 px-5 text-left text-u-10 whitespace-nowrap
+            {isSelected
+            ? 'bg-dev-selected font-bold text-dev-on-selected'
+            : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+        aria-pressed={isSelected}
+        onclick={() => handleSelect(option)}
+    >
+        {#if showsFonts}
+            <div class="flex justify-between gap-4" style:font={fonts[option]}>
+                <!-- app.css sets a font on every element, so these need to
+                     inherit the row's font -->
+                <div style:font-family="inherit">{option}</div>
+                <div class="text-right" style:font-family="inherit">
+                    0123456789
+                </div>
+            </div>
+        {:else}
+            {option}
+        {/if}
+    </button>
+{/snippet}
 
 <style>
     /* Disabled's swatch is crossed out */
