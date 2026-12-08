@@ -25,6 +25,7 @@
 {:else}
     <div
         class="menu-frame absolute top-110 left-[calc(50%-var(--spacing)*300)] flex w-136 flex-col border border-dev-line bg-dev-bg text-dev-text"
+        data-panels={ui.panels}
     >
         {#if layout.menu === "bell"}
             <!-- Notifications in the title bar, last, so hiding it leaves
@@ -44,10 +45,11 @@
 
 <!--
     332 wide, centered, 12 from the bottom. Each group has a small heading.
-    Tiles are 26 square.
+    Tiles are 26 square. data-panels picks the background (themes.css).
 -->
 <div
-    class="menu-frame absolute bottom-12 left-[calc(50%-var(--spacing)*166)] flex gap-10 border border-dev-line bg-dev-bg p-6 text-dev-text"
+    class="hotbar menu-frame absolute bottom-12 left-[calc(50%-var(--spacing)*166)] flex gap-10 border border-dev-line bg-dev-bg p-6 text-dev-text"
+    data-panels={ui.panels}
 >
     {@render Group("Speedos", 4, speedoRows.flat())}
     <div class="border-l border-dev-line"></div>

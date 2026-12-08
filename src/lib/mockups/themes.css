@@ -624,12 +624,67 @@
         --gap:
             rgb(14 15 10 / 0.45) 1px, rgb(255 255 255 / 0.05) 1px 2px,
             transparent 2px;
+        /* Darker toward the bottom, because light comes from above */
+        --fade: linear-gradient(transparent 70%, rgb(14 15 10 / 0.35));
         border-color: var(--edge);
         background:
-            linear-gradient(transparent 70%, rgb(14 15 10 / 0.35)),
+            var(--fade),
             linear-gradient(var(--gap)) 0 0 / var(--tile) var(--tile),
             linear-gradient(90deg, var(--gap)) 0 0 / var(--tile) var(--tile),
             var(--color-dev-bg);
+    }
+
+    /*
+     * The pause menu's panel styles (data-panels, picked in the comparison
+     * bar). The HUD Settings window keeps the grid, which lines up with its
+     * sections. Both keep the fade. In TF2, each shape is one gray
+     * scalable_image tinted with "color".
+     */
+    .menu-frame[data-panels="tile"] {
+        background: var(--fade), var(--color-dev-bg);
+    }
+
+    /* Inset Well: a 3-unit rim a shade lighter than the menu, around a
+       shallow well in the usual menu color, so the contents look the same.
+       The rim casts a 1-unit shadow along the well's top edge. */
+    .menu-frame[data-panels="well"] {
+        --rim: calc(var(--spacing) * 3);
+        --well-edge:
+            inset 0 calc(var(--spacing) * 1) rgb(0 0 0 / 0.35),
+            inset 0 -1px rgb(255 255 255 / 0.05);
+        isolation: isolate;
+        background: var(--fade), var(--color-dev-surface);
+        box-shadow:
+            inset 0 1px rgb(255 255 255 / 0.12),
+            inset 0 -1px rgb(0 0 0 / 0.3);
+    }
+
+    /* Windows: the title bar sits on the rim, like a plate, and the list is
+       in the well. The window keeps its size, so the list is 6 narrower. */
+    .menu-frame[data-panels="well"]:has(> .menu-header) {
+        gap: var(--rim);
+        padding: var(--rim);
+
+        > .menu-header {
+            border-width: 1px;
+        }
+
+        > :not(.menu-header) {
+            background: var(--color-dev-bg);
+            box-shadow: var(--well-edge);
+        }
+    }
+
+    /* The hotbar already has 6 of padding, so its well sits 3 inside the
+       edge, behind the groups. */
+    .hotbar[data-panels="well"]::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: var(--rim);
+        background: var(--color-dev-bg);
+        box-shadow: var(--well-edge);
+        pointer-events: none;
     }
 
     /* Open sections and the area around Apply Changes have lighter, larger

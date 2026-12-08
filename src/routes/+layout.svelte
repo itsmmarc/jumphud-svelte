@@ -6,7 +6,7 @@
     import favicon from "$lib/assets/favicon.svg";
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
-    import { shownThemes } from "$lib/mockups/themes";
+    import { hasPanels, panelStyles, shownThemes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
@@ -161,6 +161,29 @@
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
                     onclick={() => (ui.theme = theme.id)}>{theme.title}</button
+                >
+            {/each}
+        </div>
+
+        <!-- The pause menu's panel backgrounds. Only the tactile themes draw
+             panels, so it's dimmed for the others. -->
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            role="group"
+            aria-label="Panels"
+            title={hasPanels(ui.theme) ? undefined : "Only Dev Keys has panels"}
+        >
+            <span class="px-6 text-dev-muted">Panels</span>
+            {#each panelStyles as style (style.id)}
+                {@const isCurrent = ui.panels === style.id}
+                <button
+                    class="h-16 px-8 disabled:opacity-40
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'enabled:hover:bg-dev-line'}"
+                    aria-pressed={isCurrent}
+                    disabled={!hasPanels(ui.theme)}
+                    onclick={() => (ui.panels = style.id)}>{style.title}</button
                 >
             {/each}
         </div>

@@ -27,6 +27,7 @@
 <div class="absolute top-130 left-[calc(50%-var(--spacing)*115)] w-230">
     <div
         class="menu-frame flex flex-col border border-dev-line bg-dev-bg text-dev-text"
+        data-panels={ui.panels}
     >
         <ThemedHeader title="JumpHUD" hasLogo>
             {#snippet center()}
