@@ -24,6 +24,11 @@ type Base = {
     label: string;
     tags?: Tag[];
     brokenOnLinux?: boolean;
+    /**
+     * A line under the label, for what a short tag can't say, like when the
+     * setting can be changed. The row is 48 tall instead of 24.
+     */
+    note?: string;
 };
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
@@ -309,18 +314,15 @@ const hudSections: Section[] = [
                             defaultMainFont,
                         ),
                     ),
-                    tagged(
-                        "Restart",
-                        {
-                            ...fontList(
-                                "monoFont",
-                                "Mono Font",
-                                monoFonts,
-                                defaultMonoFont,
-                            ),
-                            optionGroups: monoFontGroups,
-                        },
-                    ),
+                    tagged("Restart", {
+                        ...fontList(
+                            "monoFont",
+                            "Mono Font",
+                            monoFonts,
+                            defaultMonoFont,
+                        ),
+                        optionGroups: monoFontGroups,
+                    }),
                     tagged(
                         "Restart",
                         buttons(
@@ -662,7 +664,10 @@ const worldSections: Section[] = [
                     // cvars, with TF2's defaults
                     toggle("showViewmodels", "Show Viewmodels"),
                     toggle("minViewmodels", "Minimal Viewmodels", false),
-                    toggle("flipViewmodels", "Flip Viewmodels", false),
+                    {
+                        ...toggle("flipViewmodels", "Flip Viewmodels", false),
+                        note: "Only changes while spectating or not on a server",
+                    },
                     slider("viewmodelFov", "FOV", 0, 150, 54),
                 ],
             },
@@ -687,6 +692,7 @@ const speedoSections: Section[] = [
         groups: [
             {
                 id: "soldierSlots",
+                title: "Speedos",
                 settings: [
                     dropdown("soldier1", "Slot 1", soldierSpeedos),
                     dropdown(
@@ -723,6 +729,7 @@ const speedoSections: Section[] = [
         groups: [
             {
                 id: "demomanSlots",
+                title: "Speedos",
                 settings: [
                     dropdown(
                         "demoman1",

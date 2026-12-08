@@ -26,6 +26,10 @@
         `${getSettingContext(setting.id)}: ${setting.label}`,
     );
 
+    // A note takes a second row. Toggles, sliders and pickers show it.
+    let rowHeight = $derived(setting.note ? "h-48" : "h-24");
+    let noteId = $derived(setting.note ? `${setting.id}-note` : undefined);
+
     // Default, Rainbow or Disabled
     let isExtra = $derived(
         setting.type === "color" &&
@@ -63,10 +67,11 @@
 -->
 {#if setting.type === "toggle"}
     <button
-        class="menu-row flex h-24 w-full items-center justify-between gap-6 pr-6 pl-14 text-left text-u-11 text-dev-muted hover:bg-dev-hover-row hover:text-dev-text"
+        class="menu-row flex {rowHeight} w-full items-center justify-between gap-6 pr-6 pl-14 text-left text-u-11 text-dev-muted hover:bg-dev-hover-row hover:text-dev-text"
         role="switch"
         aria-checked={value === true}
         aria-label={fullName}
+        aria-describedby={noteId}
         onclick={() => setValue(setting.id, !value)}
     >
         {@render Label()}
@@ -124,7 +129,7 @@
     </div>
 {:else if setting.type === "slider"}
     <label
-        class="menu-row flex h-24 items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+        class="menu-row flex {rowHeight} items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         {@render Label()}
         <input
@@ -134,23 +139,34 @@
             max={setting.max}
             value={Number(value)}
             aria-label={fullName}
+            aria-describedby={noteId}
             oninput={(e) => setValue(setting.id, e.currentTarget.valueAsNumber)}
         />
         <span class="w-22 text-right font-medium text-dev-text">{value}</span>
     </label>
 {:else}
     <div
-        class="menu-row flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+        class="menu-row flex {rowHeight} items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         {@render Label()}
         {@render PickerControl(setting)}
     </div>
 {/if}
 
+<!--
+    A note is a second, smaller line. It keeps the label's soft color, but not
+    its hover color, so the label still reads first. In TF2, it's another Label
+    with a smaller font.
+-->
 {#snippet Label()}
-    <span class="flex items-center gap-6">
-        {setting.label}
-        <Tags tags={setting.tags} />
+    <span class="flex flex-col gap-2">
+        <span class="flex items-center gap-6">
+            {setting.label}
+            <Tags tags={setting.tags} />
+        </span>
+        {#if setting.note}
+            <span id={noteId} class="text-u-9 text-dev-muted">{setting.note}</span>
+        {/if}
     </span>
 {/snippet}
 
@@ -170,6 +186,7 @@
             style:background={value === "Rainbow" ? rainbowSwatch : undefined}
             aria-expanded={isOpen}
             aria-label="{fullName}, {colorName(value)}"
+            aria-describedby={noteId}
             onclick={handlePicker}
         >
             <!-- Rainbow shows itself, but the others need their names -->
