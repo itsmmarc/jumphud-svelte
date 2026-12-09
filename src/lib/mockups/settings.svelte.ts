@@ -696,12 +696,13 @@ export const tempusSprayNames = [
 ];
 
 /**
- * The Tempus plugin's three default decals (DECAL_1 to 3 in its source). The
- * HUD replaces these VMTs, and each one #bases a logged file that changes its
- * $basetexture, so Default is the game's own texture.
+ * The Tempus plugin's three default decals, one per weapon slot. The HUD
+ * replaces these VMTs with patch materials whose include comes from a logged
+ * file, so a spray keeps its own shader (the FB ones are fullbright). Empty
+ * includes the game's original, so Default is the game's own decal.
  */
 export const tempusSprayDefaults: Record<string, string> = {
-    tempusSpray1: "Painted Circle", // decals/painted_circle.vmt
+    tempusSpray1: "Blue Circle", // hud/obj_circle_blue.vmt
     tempusSpray2: "Tools Hint", // tools/toolshint.vmt
     // vgui/achievements/tf_soldier_crouch_rocket_jump.vmt
     tempusSpray3: "Crouch Rocket Jump",
@@ -1011,6 +1012,32 @@ const staticColorModes = Object.fromEntries(
 
 const getDefaults = () =>
     Object.fromEntries(allSettings.map((s) => [s.id, s.default]));
+
+/**
+ * Settings Reset All and section Resets leave alone: TF2's own cvars and
+ * crosshair are the player's config, not the HUD's (the viewmodels' Style is
+ * the HUD's, so it's still reset).
+ */
+export const noReset = new Set([
+    "showViewmodels",
+    "minViewmodels",
+    "flipViewmodels",
+    "viewmodelFov",
+    "scoreboardPing",
+    "scoreboardMouse",
+    "playerModel",
+    "closedCaptions",
+    "tfXhairStyle",
+    "tfXhairSize",
+    "tfXhairRed",
+    "tfXhairGreen",
+    "tfXhairBlue",
+    "drawWater",
+    "drawWaterFog",
+    "drawStaticProps",
+    "drawDetailProps",
+    "drawOverlays",
+]);
 export const values: Record<string, Value> = $state(getDefaults());
 
 /**
@@ -1112,7 +1139,8 @@ export function setValue(id: string, value: Value) {
  * doesn't include every setting, so it would need the missing ones.
  */
 export function resetAll() {
-    Object.assign(values, getDefaults());
+    for (const [id, value] of Object.entries(getDefaults()))
+        if (!noReset.has(id)) values[id] = value;
     ui.picker = null;
     ui.hasChanges = true;
     ui.needsRestart = true;
@@ -1125,6 +1153,7 @@ export function resetAll() {
 export function resetSection(id: string) {
     const section = allSections.find((s) => s.id === id)!;
     for (const setting of section.groups.flatMap((g) => g.settings)) {
+        if (noReset.has(setting.id)) continue;
         values[setting.id] = setting.default;
         if (setting.type === "speedoColor") {
             values[setting.colorId] = getSetting(setting.colorId)!.default;

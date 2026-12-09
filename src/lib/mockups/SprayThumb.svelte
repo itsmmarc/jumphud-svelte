@@ -2,11 +2,11 @@
     import { getPreviewImage } from "./previewImages";
     import { tempusSprayDefaults, type Value } from "./settings.svelte";
 
-    // A Tempus spray's image. Default is the slot's own decal. In TF2, an
-    // ImagePanel with a copy of the spray in the HUD's vgui/logos/jh folder.
-    //
-    // There aren't any images yet (spray-<name>.webp in assets/previews), so
-    // each shows a quiet checkerboard until it has one.
+    // A Tempus spray's image (spray-<name>.webp in assets/previews): its
+    // texture once, not tiled like the decal. Default is the slot's own decal.
+    // In TF2, an ImagePanel with an UnlitGeneric copy of the spray's VMT in
+    // vgui/logos/jh/settings/sprays (the decals are LightmappedGeneric, which
+    // draws black in vgui). One without an image shows a quiet checkerboard.
     type Props = { id: string; option: Value; class?: string };
     let { id, option, class: className = "" }: Props = $props();
 

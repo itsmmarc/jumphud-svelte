@@ -11,6 +11,6 @@
     id="resetAll"
     label="Reset All"
     title="Reset all settings?"
-    message="Every setting on every page will go back to its default. You can't undo this. Restart TF2 afterwards to finish."
+    message="Every setting will be reset to default. This cannot be undone!"
     onconfirm={resetAll}
 />
