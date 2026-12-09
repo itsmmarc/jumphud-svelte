@@ -10,11 +10,13 @@
 <script lang="ts">
     import { m0reColors } from "$lib/m0reColors";
     import DynamicStripes from "./DynamicStripes.svelte";
+    import SprayThumb from "./SprayThumb.svelte";
     import { crosshairFont, fonts } from "./fonts";
     import { rainbowSwatch } from "./rainbow.svelte";
     import {
         colorName,
         setValue,
+        tempusSprayDefaults,
         ui,
         values,
         type Choice,
@@ -144,7 +146,57 @@
     </div>
 {/if}
 
-{#if setting.type === "color" || setting.type === "speedoColor"}
+{#if setting.type === "choice" && setting.control === "sprays"}
+    <!-- Like a color's Default row, with the slot's own decal as its swatch,
+         then the sprays as tiles like the colors, with square images (64,
+         inside the 2 border). 4 columns of 68 fit the list column, even with
+         a scrollbar. Long names wrap, like a TF2 label with "wrap" "1". -->
+    {@const isDefault = values[setting.id] === "Default"}
+    <div class="px-3 pt-3">
+        <button
+            class="menu-item flex h-20 w-full items-center gap-5 px-5 text-left text-u-10
+                {isDefault
+                ? 'bg-dev-selected font-bold text-dev-on-selected'
+                : 'bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+            aria-pressed={isDefault}
+            onclick={() => handleSelect("Default")}
+        >
+            <SprayThumb
+                id={setting.id}
+                option="Default"
+                class="size-12 shrink-0 border border-dev-line"
+            />
+            Default ({tempusSprayDefaults[setting.id]})
+        </button>
+        <h3
+            class="menu-heading flex h-16 items-end px-2 text-u-10 font-medium text-dev-muted"
+        >
+            Sprays
+        </h3>
+        <div class="border-b w-full border-dev-line"></div>
+    </div>
+    <div class="grid w-max grid-cols-[repeat(4,--spacing(68))] gap-2 p-3">
+        {#each setting.options.slice(1) as option (option)}
+            {@const isSelected = values[setting.id] === option}
+            <button
+                class="menu-tile flex flex-col border-2 text-center text-u-9
+                    {isSelected
+                    ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
+                    : 'border-dev-control bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+                data-selected={isSelected}
+                aria-pressed={isSelected}
+                onclick={() => handleSelect(option)}
+            >
+                <SprayThumb id={setting.id} {option} class="aspect-square w-full" />
+                <span
+                    class="menu-tile-label flex grow items-center justify-center px-2 py-2 leading-tight wrap-anywhere"
+                >
+                    {option}
+                </span>
+            </button>
+        {/each}
+    </div>
+{:else if setting.type === "color" || setting.type === "speedoColor"}
     <!-- Small radio tiles, like SettingRow's, with the color in place of the
          image. Each is named, so they're easy to tell apart. 5 columns, so the
          20 colors make 4 rows, and wide enough for the themes' tile labels. -->

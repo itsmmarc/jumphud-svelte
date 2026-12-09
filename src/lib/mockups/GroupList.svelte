@@ -1,6 +1,8 @@
 <script lang="ts">
     import SettingRow from "./SettingRow.svelte";
     import SpeedoColorRow from "./SpeedoColorRow.svelte";
+    import SprayBinds from "./SprayBinds.svelte";
+    import TempusSprayBinds from "./TempusSprayBinds.svelte";
     import Tags from "./Tags.svelte";
     import { ui, type Group, type Setting } from "./settings.svelte";
 
@@ -33,6 +35,14 @@
                 <Tags tags={group.tags} />
             </div>
         {/if}
+        {#if group.intro}
+            <!-- Like the spraypaint binds' instructions (SprayBinds) -->
+            <p
+                class="pt-2 pr-6 pb-4 pl-14 text-u-10 leading-[1.25] text-dev-muted"
+            >
+                {group.intro}
+            </p>
+        {/if}
         {#each group.settings as setting (setting.id)}
             <div class="relative">
                 {#if setting.type === "speedoColor"}
@@ -48,5 +58,10 @@
                 {/if}
             </div>
         {/each}
+        {#if group.info === "sprayBinds"}
+            <SprayBinds />
+        {:else if group.info === "tempusSprayBinds"}
+            <TempusSprayBinds />
+        {/if}
     {/each}
 </div>

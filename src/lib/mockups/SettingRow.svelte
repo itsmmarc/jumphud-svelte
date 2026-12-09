@@ -1,5 +1,6 @@
 <script lang="ts">
     import Popover from "./Popover.svelte";
+    import SprayThumb from "./SprayThumb.svelte";
     import Tags from "./Tags.svelte";
     import { crosshairFont, fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
@@ -26,8 +27,12 @@
         `${getSettingContext(setting.id)}: ${setting.label}`,
     );
 
-    // A note takes a second row. Toggles, sliders and pickers show it.
-    let rowHeight = $derived(setting.note ? "h-48" : "h-24");
+    // A note takes a second row. Toggles, sliders and pickers show it. So does
+    // a spray's square swatch, which is two rows tall.
+    let isSpray = $derived(
+        setting.type === "choice" && setting.control === "sprays",
+    );
+    let rowHeight = $derived(setting.note || isSpray ? "h-48" : "h-24");
     let noteId = $derived(setting.note ? `${setting.id}-note` : undefined);
 
     // Default, Rainbow or Disabled
@@ -174,13 +179,18 @@
 {#snippet PickerControl(item: Choice | Color)}
     <div class="relative shrink-0" data-popover-anchor>
         <button
-            class="flex h-20 items-center border font-medium text-dev-text
+            class="flex items-center border font-medium text-dev-text
+                {item.type === 'choice' && item.control === 'sprays'
+                ? 'size-44'
+                : 'h-20'}
                 {isOpen
                 ? 'border-dev-accent'
                 : 'border-dev-control'}
                 {item.type === 'color'
                 ? `menu-swatch w-68 ${isExtra ? 'justify-center bg-dev-bg text-u-10' : value}`
-                : item.control === 'glyphs'
+                : item.control === 'sprays'
+                  ? 'menu-swatch overflow-hidden bg-dev-bg'
+                  : item.control === 'glyphs'
                   ? 'menu-button w-68 justify-between bg-dev-bg px-5'
                   : 'menu-button w-140 justify-between bg-dev-bg px-5 text-u-10 whitespace-nowrap'}"
             style:background={value === "Rainbow" ? rainbowSwatch : undefined}
@@ -190,8 +200,10 @@
             onclick={handlePicker}
         >
             <!-- Rainbow shows itself, but the others need their names -->
-            {#if value === "Default" || value === "Disabled"}{value}{/if}
-            {#if item.type === "choice"}
+            {#if item.type === "choice" && item.control === "sprays"}
+                <SprayThumb id={item.id} option={value} class="size-full" />
+            {:else if value === "Default" || value === "Disabled"}{value}{/if}
+            {#if item.type === "choice" && item.control !== "sprays"}
                 {#if item.control === "glyphs"}
                     <span class="text-u-18" style:font-family={crosshairFont}
                         >{value}</span

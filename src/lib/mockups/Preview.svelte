@@ -1,10 +1,11 @@
 <script lang="ts">
     import type { ComponentProps } from "svelte";
     import HudScene from "./HudScene.svelte";
+    import SprayThumb from "./SprayThumb.svelte";
     import { previewBackground } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
     import { animateColors } from "./rainbow.svelte";
-    import { cssColor, values } from "./settings.svelte";
+    import { cssColor, tempusSprayNames, values } from "./settings.svelte";
 
     // In TF2, these would be prepared images or materials. They're 4:3, so they
     // show the HUD on the narrower screens.
@@ -32,6 +33,17 @@
     };
 
     const textures = ["luxels", "triggers", "tools"];
+
+    // Pages shown on the world background instead of the HUD
+    const worldPages = ["world", "sprays"];
+    const tempusSprayIds = ["tempusSpray1", "tempusSpray2", "tempusSpray3"];
+    // Rough stroke widths for Spraypaint's sizes
+    const strokeColors = ["bg-m0re-red", "bg-m0re-green", "bg-m0re-blue"];
+    const strokeSizes: Record<string, string> = {
+        Small: "h-4",
+        Medium: "h-8",
+        Large: "h-12",
+    };
 
     // Like the speedos' Rainbow, but each projectile changes separately
     $effect(() =>
@@ -88,7 +100,7 @@
     });
 </script>
 
-{#if pageId !== "world"}
+{#if !worldPages.includes(pageId)}
     <div class="relative">
         <HudScene {...views[sectionId ?? ""] ?? overview} {sectionId} />
         {#if emptyNote}
@@ -145,6 +157,8 @@
                 {@render Projectiles()}
             {:else if sectionId === "visibility"}
                 {@render Note("Needs in-game screenshots")}
+            {:else if pageId === "sprays"}
+                {@render Sprays()}
             {/if}
         </div>
     </div>
@@ -152,6 +166,39 @@
 
 {#snippet Note(text: string)}
     <span class="bg-dev-bg px-6 py-4 text-u-10 text-dev-text">{text}</span>
+{/snippet}
+
+<!-- The overview shows the first two sections. Spraypaint is a few strokes at its size,
+     in some of the binds' colors, and the Tempus sprays are side by side, like
+     on a wall. -->
+{#snippet Sprays()}
+    <div class="flex w-full flex-col items-center gap-16">
+        {#if !sectionId || sectionId === "spraypaint"}
+            <div class="flex w-4/5 flex-col gap-6">
+                {#each strokeColors as color (color)}
+                    <span
+                        class="rounded-full {color} {strokeSizes[
+                            String(values.spraySize)
+                        ]}"
+                    ></span>
+                {/each}
+            </div>
+        {/if}
+        {#if !sectionId || sectionId === "tempusSprays"}
+            <div class="flex gap-8">
+                {#each tempusSprayIds as id (id)}
+                    <SprayThumb {id} option={values[id]} class="size-60" />
+                {/each}
+            </div>
+        {:else if sectionId === "sprayBinds"}
+            <!-- Every spray the binds can place -->
+            <div class="grid grid-cols-4 gap-4">
+                {#each tempusSprayNames as name (name)}
+                    <SprayThumb id="" option={name} class="size-36" />
+                {/each}
+            </div>
+        {/if}
+    </div>
 {/snippet}
 
 {#snippet Projectiles()}

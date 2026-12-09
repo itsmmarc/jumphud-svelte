@@ -1,0 +1,38 @@
+<script lang="ts">
+    import { m0reColors } from "$lib/m0reColors";
+    import CommandField from "./CommandField.svelte";
+    import { rainbowSwatch } from "./rainbow.svelte";
+    import { colorName } from "./settings.svelte";
+
+    // Every +jh_spraypaint_<color> bind, under the Spraypaint section's
+    // settings, with jh_spraylist.cfg's instructions. Each one is a command to
+    // copy. Rainbow comes first, like jh_spraylist.cfg.
+    const colors = ["rainbow", ...m0reColors];
+</script>
+
+<!-- Indented like the settings. 2 columns, since the longest bind is 22
+     letters: each field has about 126 units. -->
+<div class="flex flex-col gap-4 pt-2 pr-6 pl-14">
+    <p class="text-u-10 leading-[1.25] text-dev-muted">
+        Bind a key to one of the following.
+    </p>
+    <div class="flex gap-2 text-u-10 leading-[1.25] text-dev-muted">
+        <span class="w-70">For example: </span>
+        <CommandField command="bind t +jh_spraypaint_blue" />
+    </div>
+
+    <div class="grid grid-cols-2 gap-2">
+        {#each colors as color (color)}
+            <div class="flex items-center gap-3">
+                <span
+                    class="block size-12 shrink-0 border border-dev-line {color}"
+                    style:background={color === "rainbow"
+                        ? rainbowSwatch
+                        : undefined}
+                    aria-hidden="true"
+                ></span>
+                <CommandField command="+jh_spraypaint_{colorName(color)}" />
+            </div>
+        {/each}
+    </div>
+</div>

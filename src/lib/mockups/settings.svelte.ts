@@ -33,9 +33,17 @@ type Base = {
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
  * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
- * that shows a grid of characters from the crosshair font.
+ * that shows a grid of characters from the crosshair font. "sprays" is a
+ * thumbnail swatch whose popover has image tiles, like the color pickers.
  */
-type Control = "buttons" | "grid" | "tiles" | "dropdown" | "fonts" | "glyphs";
+type Control =
+    | "buttons"
+    | "grid"
+    | "tiles"
+    | "dropdown"
+    | "fonts"
+    | "glyphs"
+    | "sprays";
 export type Choice = Base & {
     type: "choice";
     control: Control;
@@ -83,6 +91,10 @@ export type Group = {
     tags?: Tag[];
     brokenOnLinux?: boolean;
     settings: Setting[];
+    /** A line of text above the settings */
+    intro?: string;
+    /** Text shown after the settings, like the spraypaint binds */
+    info?: "sprayBinds" | "tempusSprayBinds";
 };
 export type Section = {
     id: string;
@@ -122,6 +134,7 @@ const tiles = choice("tiles");
 const dropdown = choice("dropdown");
 const fontList = choice("fonts");
 const glyphs = choice("glyphs");
+const sprayPicker = choice("sprays");
 const slider = (
     id: string,
     label: string,
@@ -329,7 +342,7 @@ const hudSections: Section[] = [
                             "shadowStyle",
                             "Shadow",
                             ["Disabled", "Offset", "Blur"],
-                            "Offset",
+                            "Blur",
                         ),
                     ),
                 ],
@@ -408,19 +421,6 @@ const hudSections: Section[] = [
                         ["Default", "Rainbow", "Disabled"],
                         "bg-m0re-red",
                     ),
-                ],
-            },
-            {
-                // Only for the "change color in hud settings" bind. The other
-                // spraypaint binds have their own colors.
-                id: "spraypaint",
-                title: "Spraypaint",
-                tags: ["Jump only"],
-                settings: [
-                    brokenOnLinux(
-                        buttons("spraySize", "Size", sizes, "Medium"),
-                    ),
-                    color("sprayColor", "Color", "bg-m0re-blue"),
                 ],
             },
             {
@@ -675,6 +675,90 @@ const worldSections: Section[] = [
     },
 ];
 
+/** The names in the HUD's jh_spraylist.cfg, for sm_spray on Tempus servers */
+export const tempusSprayNames = [
+    "Wood",
+    "WoodFB",
+    "WoodL",
+    "massiveWood",
+    "massiveWoodL",
+    "concrete",
+    "massiveConcrete",
+    "massiveConcreteFB",
+    "noise",
+    "noiseGrey",
+    "massiveNoise",
+    "massiveNoiseGrey",
+    "massiveDev",
+    "massiveDevRed",
+    "wallhacklarge",
+    "golly",
+];
+
+/**
+ * The Tempus plugin's three default decals (DECAL_1 to 3 in its source). The
+ * HUD replaces these VMTs, and each one #bases a logged file that changes its
+ * $basetexture, so Default is the game's own texture.
+ */
+export const tempusSprayDefaults: Record<string, string> = {
+    tempusSpray1: "Painted Circle", // decals/painted_circle.vmt
+    tempusSpray2: "Tools Hint", // tools/toolshint.vmt
+    // vgui/achievements/tf_soldier_crouch_rocket_jump.vmt
+    tempusSpray3: "Crouch Rocket Jump",
+};
+/** The plugin picks one by the weapon slot the player is holding */
+const tempusSpray = (n: number, label: string) =>
+    sprayPicker(
+        `tempusSpray${n}`,
+        label,
+        ["Default", ...tempusSprayNames],
+        "Default",
+    );
+
+const spraySections: Section[] = [
+    {
+        // Each spraypaint bind has its own color, so there's no Color setting
+        // (the HUD's +jh_spraypaint, which used one, is being removed)
+        id: "spraypaint",
+        title: "Spraypaint",
+        tags: ["Jump only"],
+        groups: [
+            {
+                id: "spraypaint",
+                settings: [
+                    brokenOnLinux(
+                        buttons("spraySize", "Size", sizes, "Medium"),
+                    ),
+                ],
+                info: "sprayBinds",
+            },
+        ],
+    },
+    {
+        id: "tempusSprays",
+        title: "Weapon Sprays",
+        tags: ["Jump only"],
+        groups: [
+            {
+                id: "tempusSprays",
+                intro: "/spray (sm_spray) uses one of these depending on which weapon you're holding",
+                settings: [
+                    tempusSpray(1, "Primary Spray"),
+                    tempusSpray(2, "Secondary Spray"),
+                    tempusSpray(3, "Melee Spray"),
+                ],
+            },
+        ],
+    },
+    {
+        // jh_spraylist.cfg's names, as binds to copy. No settings.
+        id: "sprayBinds",
+        title: "Spray Binds",
+        tags: ["Jump only"],
+        groups: [{ id: "sprayBinds", settings: [], info: "tempusSprayBinds" }],
+    },
+];
+
 // Each class has its own size, rounding and shadows, like the current HUD's
 // Soldier and Demo pages. Rainbow is in each speedo's color.
 const speedoStyle = (cls: "soldier" | "demoman"): Setting[] => [
@@ -890,9 +974,10 @@ const crosshairSections: Section[] = [
 
 export const pages: Page[] = [
     { id: "hud", title: "HUD", sections: hudSections },
-    { id: "world", title: "World", sections: worldSections },
     { id: "speedos", title: "Speedos", sections: speedoSections },
     { id: "crosshair", title: "Crosshair", sections: crosshairSections },
+    { id: "world", title: "World", sections: worldSections },
+    { id: "sprays", title: "Sprays", sections: spraySections },
 ];
 
 const allSections = pages.flatMap((p) => p.sections);
