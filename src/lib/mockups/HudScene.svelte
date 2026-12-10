@@ -16,6 +16,7 @@
         resetRainbow,
         updateRainbow,
     } from "./rainbow.svelte";
+    import { toggles } from "./ingame/tools.svelte";
     import { cssColor, speedoModeId, values } from "./settings.svelte";
     import { getSpeeds, type PlayerClass } from "./speeds";
 
@@ -238,7 +239,8 @@
         {/if}
 
         <div class="absolute top-346 left-1/2 flex -translate-1/2 items-center">
-            {#if values.ammoStyle !== "Disabled"}
+            <!-- the hotbar's Ammo key hides it, whatever the style -->
+            {#if toggles.ammo}
                 <div class="shadow-text text-u-28">
                     <div style:font={mainFont}>
                         {ammoCount}
@@ -246,7 +248,7 @@
                 </div>
             {/if}
             <div class="ml-5">
-                {#if values.ammoStyle === "Clip & Reserve"}
+                {#if toggles.ammo && values.ammoStyle === "Clip & Reserve"}
                     <div class="shadow-text text-u-14">
                         <div style:font={mainFont}>
                             {reserveAmmoCount}

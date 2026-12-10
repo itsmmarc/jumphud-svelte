@@ -158,23 +158,12 @@ export const speedoRows: Tool[][] = [
 ];
 
 // The new Utilities section uses the tile icon fonts (see hud.ts), in the
-// hotbar's order: Map Time leads the first row and Tempus HUD ends it, and
+// hotbar's order: Map Text leads the first row and Tempus HUD ends it, and
 // Full Bright and Show Triggers have swapped places. The Old layout
 // copies the old HUD, so it keeps the old fonts (hudFont), tooltips
 // (hudTip) and order (hudUtilityRows).
 export const utilityRows: Tool[][] = [
     [
-        {
-            id: "mapTime",
-            label: "-",
-            font: "JH_UtIconM24",
-            hudFont: "Symbols24",
-            tip: "Show Server Map Time",
-            hudTip: "Toggle Server Map Time",
-            name: "Map time",
-            kind: "log",
-            command: "jh_ctime_toggle",
-        },
         {
             id: "mapText",
             label: "E",
@@ -196,6 +185,19 @@ export const utilityRows: Tool[][] = [
             name: "Health",
             kind: "cvar",
             command: "cl_hud_minmode",
+        },
+        // Shows or hides ammo, whatever the HUD Settings' Ammo Style is. In
+        // TF2, jh_ammo_toggle logs its own file (jh_ammo_visible.txt).
+        {
+            id: "ammo",
+            label: "#",
+            font: "JH_UtIconM24",
+            hudFont: "Symbols24",
+            tip: "Show Ammo",
+            hudTip: "Toggle Ammo",
+            name: "Ammo",
+            kind: "log",
+            command: "jh_ammo_toggle",
         },
         {
             id: "inputs",
@@ -281,7 +283,7 @@ export const utilityRows: Tool[][] = [
 
 /** The current HUD's order, for the Old layout */
 const hudUtilityOrder = [
-    ["tempusHud", "mapText", "health", "inputs", "mapTime"],
+    ["tempusHud", "mapText", "health", "inputs", "ammo"],
     ["luxels", "triggers", "clips", "fullbright", "sprays"],
 ];
 const utilityById = new Map(utilityRows.flat().map((tool) => [tool.id, tool]));
@@ -327,7 +329,7 @@ export const toggles: Record<string, boolean> = $state({
     mapText: true,
     health: false,
     inputs: false,
-    mapTime: true,
+    ammo: true,
     luxels: false,
     clips: false,
     fullbright: false,

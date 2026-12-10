@@ -364,7 +364,7 @@ const hudSections: Section[] = [
                         buttons(
                             "ammoStyle",
                             "Ammo Style",
-                            ["Disabled", "Clip Only", "Clip & Reserve"],
+                            ["Clip Only", "Clip & Reserve"],
                             "Clip Only",
                         ),
                     ),
