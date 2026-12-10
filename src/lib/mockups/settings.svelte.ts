@@ -7,7 +7,7 @@ import {
     monoFonts,
 } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
-import type { PanelStyle, Theme } from "./themes";
+import type { Theme } from "./themes";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
 
@@ -1075,8 +1075,6 @@ type Ui = {
     screen: ScreenShape;
     /** An id from ingame/layouts.ts. Only for comparing. */
     pauseLayout: string;
-    /** The pause menu's panel background. Only for comparing. */
-    panels: PanelStyle;
     /**
      * Whether the player has a notification. TF2 shows the Notifications
      * button only then. Only for comparing.
@@ -1092,7 +1090,6 @@ export const ui: Ui = $state({
     needsRestart: false,
     screen: "16:9",
     pauseLayout: "bell",
-    panels: "well",
     hasNotification: true,
     platform: "Windows",
 });

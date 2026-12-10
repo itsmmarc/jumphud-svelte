@@ -6,7 +6,7 @@
     import favicon from "$lib/assets/favicon.svg";
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
-    import { hasPanels, panelStyles, shownThemes } from "$lib/mockups/themes";
+    import { shownThemes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
@@ -79,29 +79,11 @@
                         : 'hover:bg-dev-line'}"
                     href={mockupPage.href}
                     aria-current={isCurrent ? "page" : undefined}
-                    >{mockupPage.title}</a
                 >
+                    {mockupPage.title}
+                </a>
             {/each}
         </nav>
-
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label="Screen shape"
-        >
-            <span class="px-6 text-dev-muted">Screen</span>
-            {#each screenShapes as shape (shape.id)}
-                {@const isCurrent = ui.screen === shape.id}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => (ui.screen = shape.id)}>{shape.id}</button
-                >
-            {/each}
-        </div>
 
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -118,29 +100,9 @@
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
                     onclick={() => (ui.pauseLayout = pauseLayout.id)}
-                    >{pauseLayout.title}</button
                 >
-            {/each}
-        </div>
-
-        <!-- TF2 shows the Notifications button only when there's one -->
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label="Notification"
-        >
-            <span class="px-6 text-dev-muted">Notification</span>
-            {#each [true, false] as hasNotification (hasNotification)}
-                {@const isCurrent = ui.hasNotification === hasNotification}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => (ui.hasNotification = hasNotification)}
-                    >{hasNotification ? "Shown" : "Hidden"}</button
-                >
+                    {pauseLayout.title}
+                </button>
             {/each}
         </div>
 
@@ -160,31 +122,32 @@
                         ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
-                    onclick={() => (ui.theme = theme.id)}>{theme.title}</button
+                    onclick={() => (ui.theme = theme.id)}
                 >
+                    {theme.title}
+                </button>
             {/each}
         </div>
 
-        <!-- The pause menu's panel backgrounds. Only the tactile themes draw
-             panels, so it's dimmed for the others. -->
+        <!-- TF2 shows the Notifications button only when there's one -->
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
             role="group"
-            aria-label="Panels"
-            title={hasPanels(ui.theme) ? undefined : "Only Dev Keys has panels"}
+            aria-label="Notification"
         >
-            <span class="px-6 text-dev-muted">Panels</span>
-            {#each panelStyles as style (style.id)}
-                {@const isCurrent = ui.panels === style.id}
+            <span class="px-6 text-dev-muted">Notification</span>
+            {#each [true, false] as hasNotification (hasNotification)}
+                {@const isCurrent = ui.hasNotification === hasNotification}
                 <button
-                    class="h-16 px-8 disabled:opacity-40
+                    class="h-16 px-8
                         {isCurrent
                         ? 'bg-dev-text text-dev-bg'
-                        : 'enabled:hover:bg-dev-line'}"
+                        : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
-                    disabled={!hasPanels(ui.theme)}
-                    onclick={() => (ui.panels = style.id)}>{style.title}</button
+                    onclick={() => (ui.hasNotification = hasNotification)}
                 >
+                    {hasNotification ? "Shown" : "Hidden"}
+                </button>
             {/each}
         </div>
 
@@ -204,8 +167,31 @@
                         ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
-                    onclick={() => (ui.platform = platform)}>{platform}</button
+                    onclick={() => (ui.platform = platform)}
                 >
+                    {platform}
+                </button>
+            {/each}
+        </div>
+
+        <div
+            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+            role="group"
+            aria-label="Screen shape"
+        >
+            <span class="px-6 text-dev-muted">Screen</span>
+            {#each screenShapes as shape (shape.id)}
+                {@const isCurrent = ui.screen === shape.id}
+                <button
+                    class="h-16 px-8
+                        {isCurrent
+                        ? 'bg-dev-text text-dev-bg'
+                        : 'hover:bg-dev-line'}"
+                    aria-pressed={isCurrent}
+                    onclick={() => (ui.screen = shape.id)}
+                >
+                    {shape.id}
+                </button>
             {/each}
         </div>
     </div>

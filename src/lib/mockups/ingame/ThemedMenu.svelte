@@ -1,19 +1,14 @@
 <script lang="ts">
     import { font } from "./hud";
     import { menuTools } from "./tools.svelte";
-    import { ui } from "../settings.svelte";
 
     // The usual menu options as a themed list, grouped by importance: menus,
     // then status, then the exits last. Disconnect and Quit get the danger
-    // hover (menu-exit), except in Old JumpHUD. The tool icons (Mute,
-    // Achievements...) are the first row.
-    //
-    // TF2 shows Notifications only when there's one, and nothing moves up to
-    // fill its place. Its top divider can be its child and hide with it, but
-    // its row stays an empty gap. With hasNotificationRow off, the
-    // notification lives somewhere else (the Header Bell layout).
-    type Props = { onhudsettings: () => void; hasNotificationRow?: boolean };
-    let { onhudsettings, hasNotificationRow = true }: Props = $props();
+    // hover (menu-exit), except in the Old theme. The tool icons (Mute,
+    // Achievements...) are the first row. Notifications is a tag in the
+    // window's title bar (NewLayout), not a row here.
+    type Props = { onhudsettings: () => void };
+    let { onhudsettings }: Props = $props();
 
     const row =
         "menu-item flex h-18 w-full items-center px-8 text-left text-u-11 font-medium whitespace-nowrap";
@@ -58,20 +53,6 @@
     <button class="{row} {hover}" onclick={onhudsettings}
         ><span class="menu-heading">HUD Settings</span></button
     >
-
-    {#if hasNotificationRow}
-        <!-- Kept as an empty gap when hidden, as in TF2 -->
-        <div class={ui.hasNotification ? "" : "invisible"}>
-            <div class="mx-8 my-4 border-t border-dev-line"></div>
-            <button class="{row} {hover}">
-                <span class="menu-heading">Notifications</span>
-                <span
-                    class="ml-auto grid h-12 min-w-12 place-items-center bg-dev-accent px-3 text-u-9 font-bold text-dev-bg"
-                    >1</span
-                >
-            </button>
-        </div>
-    {/if}
 
     <div class="mx-8 my-4 border-t border-dev-line"></div>
 

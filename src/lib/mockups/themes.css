@@ -4,7 +4,7 @@
  * They don't change any sizes, so every theme has the same layout.
  *
  * In TF2, gradients, soft edges and rounded corners would be images. The rest
- * would be colors, borders and fonts. app.css has Dev Green's colors.
+ * would be colors, borders and fonts. app.css has the base colors.
  *
  * --color-dev-bg has to be solid, because it's also used as a text color. To
  * make a see-through menu, change the background of its parts instead.
@@ -19,12 +19,12 @@
 }
 
 /*
- * Hover is always weaker than selected. Dev Green's is gray, and the other
+ * Hover is always weaker than selected. The base hover is gray, and the
  * themes' match their styles. The hover colors are for flat parts. These are
  * for outlines, because themes set their own border colors. Reset All is red,
  * at the end of this file.
  *
- * Old JumpHUD copies the current HUD, so it doesn't use any of these. :where()
+ * Old (jumphud) copies the current HUD, so it doesn't use any of these. :where()
  * leaves it out without changing which styles override each other.
  */
 [data-theme]:where(:not([data-theme="jumphud"])) .menu-button:hover,
@@ -63,23 +63,6 @@
     .menu-section:hover
     > [aria-hidden] {
     color: var(--color-dev-hover-edge);
-}
-
-[data-theme="dev"] .menu-apply[data-changed="true"]:hover {
-    border-color: #cdf27a;
-    background: #a6da3d;
-}
-
-/* Its font is wide, so this gives "Clip & Reserve" more space */
-[data-theme="dev"] .menu-option {
-    letter-spacing: -0.03em;
-}
-
-[data-theme="dev"] .menu-texture {
-    background-image:
-        linear-gradient(rgb(236 235 221 / 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(236 235 221 / 0.06) 1px, transparent 1px);
-    background-size: calc(var(--spacing) * 18) calc(var(--spacing) * 18);
 }
 
 /*
@@ -598,7 +581,7 @@
 }
 
 /*
- * Dev Keys and Dev Pads use colors like Dev Green's, and depth to show what
+ * New (dev-keys) and Dev Pads use colors like app.css's base, and depth to show what
  * each part does. Light always comes from above. Raised parts can be clicked,
  * and pressed-in parts are selected, open or being clicked. Nothing else is
  * raised, so the menu stays simple. Changes are instant, because TF2 swaps
@@ -635,19 +618,15 @@
     }
 
     /*
-     * The pause menu's panel styles (data-panels, picked in the comparison
-     * bar). The HUD Settings window keeps the grid, which lines up with its
-     * sections. Both keep the fade. In TF2, each shape is one gray
-     * scalable_image tinted with "color".
+     * The pause menu's panels. The HUD Settings window keeps the grid, which
+     * lines up with its sections. Both keep the fade. In TF2, each shape is
+     * one gray scalable_image tinted with "color".
+     *
+     * Inset Well: a 3-unit rim a shade lighter than the menu, around a
+     * shallow well in the usual menu color, so the contents look the same.
+     * The rim casts a 1-unit shadow along the well's top edge.
      */
-    .menu-frame[data-panels="tile"] {
-        background: var(--fade), var(--color-dev-bg);
-    }
-
-    /* Inset Well: a 3-unit rim a shade lighter than the menu, around a
-       shallow well in the usual menu color, so the contents look the same.
-       The rim casts a 1-unit shadow along the well's top edge. */
-    .menu-frame[data-panels="well"] {
+    .menu-frame {
         --rim: calc(var(--spacing) * 3);
         --well-edge:
             inset 0 calc(var(--spacing) * 1) rgb(0 0 0 / 0.35),
@@ -661,7 +640,7 @@
 
     /* Windows: the title bar sits on the rim, like a plate, and the list is
        in the well. The window keeps its size, so the list is 6 narrower. */
-    .menu-frame[data-panels="well"]:has(> .menu-header) {
+    .menu-frame:has(> .menu-header) {
         gap: var(--rim);
         padding: var(--rim);
 
@@ -677,7 +656,7 @@
 
     /* The hotbar already has 6 of padding, so its well sits 3 inside the
        edge, behind the groups. */
-    .hotbar[data-panels="well"]::after {
+    .hotbar::after {
         content: "";
         position: absolute;
         z-index: -1;
@@ -1217,12 +1196,6 @@
  * the HUD's own colors.
  * This is last so it overrides each theme's normal hover.
  */
-[data-theme="dev"] {
-    --danger: #a83a30;
-    --danger-down: #7d281f;
-    --danger-edge: #e58a7d;
-}
-
 /* A red light under the key */
 [data-theme="dev-keys"] {
     --danger: linear-gradient(#5a4339, #67332a);

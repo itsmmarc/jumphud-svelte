@@ -159,7 +159,7 @@ export const speedoRows: Tool[][] = [
 
 // The new Utilities section uses the tile icon fonts (see hud.ts), in the
 // hotbar's order: Map Time leads the first row and Tempus HUD ends it, and
-// Full Bright and Show Triggers have swapped places. The Current layout
+// Full Bright and Show Triggers have swapped places. The Old layout
 // copies the old HUD, so it keeps the old fonts (hudFont), tooltips
 // (hudTip) and order (hudUtilityRows).
 export const utilityRows: Tool[][] = [
@@ -279,7 +279,7 @@ export const utilityRows: Tool[][] = [
     ],
 ];
 
-/** The current HUD's order, for the Current layout */
+/** The current HUD's order, for the Old layout */
 const hudUtilityOrder = [
     ["tempusHud", "mapText", "health", "inputs", "mapTime"],
     ["luxels", "triggers", "clips", "fullbright", "sprays"],

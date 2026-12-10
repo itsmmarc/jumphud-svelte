@@ -1,5 +1,5 @@
 /**
- * Pause menu layouts to compare. "Current" copies the HUD. New leaves out
+ * Pause menu layouts to compare. Old copies the HUD. New leaves out
  * the friends list, which costs performance in-game.
  *
  * Positions are in TF2 units from the left edge ("l"), the middle ("c") or
@@ -26,17 +26,13 @@ export type HudLayout = {
 };
 
 /**
- * Styled like the HUD settings menu, so it follows its theme. `menu` is how
- * the menu options show:
- * - "window": a list in a small window on the left
- * - "bell": the same window, with Notifications as a tag in its title bar
- * - "card": a centered pause card with big buttons
+ * Styled like the HUD settings menu, so it follows its theme: a list in a
+ * small window on the left, with Notifications as a tag in its title bar.
  */
 export type ThemedLayout = {
     kind: "new";
     id: string;
     title: string;
-    menu: "window" | "bell" | "card";
 };
 
 export type PauseLayout = HudLayout | ThemedLayout;
@@ -47,16 +43,14 @@ export const pauseLayouts: PauseLayout[] = [
     {
         kind: "hud",
         id: "current",
-        title: "Current",
+        title: "Old",
         menu: { x: c(-240), y: 180 },
         saves: { x: c(-120), y: 20 },
         speedos: { x: c(-60), y: 260 },
         utilities: { x: c(-60), y: 386 },
         hasFriends: true,
     },
-    { kind: "new", id: "new", title: "New", menu: "window" },
-    { kind: "new", id: "bell", title: "Header Bell", menu: "bell" },
-    { kind: "new", id: "card", title: "Pause Card", menu: "card" },
+    { kind: "new", id: "bell", title: "New" },
 ];
 
 /** A CSS left position, plus an offset in units */

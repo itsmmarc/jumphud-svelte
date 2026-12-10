@@ -8,7 +8,7 @@
     //
     // Each theme styles the tiles (menu-option): raised, sunk in while held,
     // and sunk in with its selected look while a toggle is on (aria-pressed).
-    // Dev Green and Old JumpHUD are flat, so they only fill.
+    // The Old theme is flat, so they only fill.
     //
     // Only toggles the HUD can know the state of ("cvar" and "log") show it,
     // and they look the same either way: a dimmed icon while off, and the

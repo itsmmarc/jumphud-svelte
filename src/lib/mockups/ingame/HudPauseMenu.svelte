@@ -15,7 +15,7 @@
         hudUtilityRows,
     } from "./tools.svelte";
 
-    // The pause menu in the HUD's own style. The Current layout matches
+    // The pause menu in the HUD's own style. The Old layout matches
     // mainmenuoverride_base.res. Positions are from the file where they work
     // out, and measured from a 1440p screenshot where pinned offsets don't.
     type Props = { layout: HudLayout; onhudsettings: () => void };
