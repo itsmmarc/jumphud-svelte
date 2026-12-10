@@ -19,8 +19,8 @@
     Text sizes: 24 menu title, 18 section, 14 subheading, 11 setting. Settings
     are also lighter, softer in color and indented, so size isn't the only cue.
 
-    Headings and settings line up with the 72 x 72 background tiles in Dev Keys
-    and Dev Pads. Each row is 24 tall, so a tile is 3 rows. See SettingRow.
+    Headings and settings line up with the 72 x 72 background tiles in New.
+    Each row is 24 tall, so a tile is 3 rows. See SettingRow.
 
     Settings that may not work on Linux get a 1-unit stripe in the row's left
     padding, so nothing moves. They stay clickable, because some players say
