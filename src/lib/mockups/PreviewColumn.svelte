@@ -2,7 +2,7 @@
     import Preview from "./Preview.svelte";
     import RestartIcon from "./RestartIcon.svelte";
     import SprayBadge from "./SprayBadge.svelte";
-    import { applyChanges, ui } from "./settings.svelte";
+    import { applyChanges, ui, values } from "./settings.svelte";
 
     type Props = { pageId: string; sectionId?: string };
     let { pageId, sectionId }: Props = $props();
@@ -25,6 +25,42 @@
                 <span class="linux-stripe shrink-0" aria-hidden="true"></span>
                 Marked settings may be broken on Linux.
             </p>
+        {/if}
+        <!-- Mirror World's limits, while it's selected and its section is
+             open. In TF2, the label shows from the same log state as the
+             selected tile. jh_mirrorworld.cfg swaps +jh_moveleft
+             and +jh_moveright and flips m_yaw, so other movement binds stay
+             unswapped. -->
+        {#if sectionId === "shaders" && values.shader === "Mirror World"}
+            {@render Info([
+                {
+                    title: "Mirror World",
+                    lines: [
+                        "A & D must be bound to +jh_moveleft & +jh_moveright so your inputs are mirrored to match the screen.",
+                        "Audio and damage numbers aren't flipped.",
+                    ],
+                },
+            ])}
+        {/if}
+        <!-- What the Jump section's displays need, from jh_aliases.cfg: the
+             input display lights up from the +jh_* binds, and the pipe timer
+             starts from +jh_attack and hides on other slots from jh_slot2 and
+             jh_slot3. -->
+        {#if sectionId === "jump"}
+            {@render Info([
+                {
+                    title: "Input Display",
+                    lines: [
+                        "JumpHUD's movement and attack binds (+jh_forward, +jh_jump, +jh_attack, etc) must be used for your inputs to be displayed.",
+                    ],
+                },
+                {
+                    title: "Pipe Timer",
+                    lines: [
+                        "Attack must be bound to +jh_attack, and weapon slots to jh_slot1-3 so the bar activates when holding your grenade launcher.",
+                    ],
+                },
+            ])}
         {/if}
         <!-- Explains the badges on the spray images (SprayThumb) -->
         {#if pageId === "sprays"}
@@ -68,3 +104,19 @@
         </button>
     </div>
 </aside>
+
+<!-- A note about a section, under the preview -->
+{#snippet Info(notes: { title: string; lines: string[] }[])}
+    <div class="flex flex-col gap-10 p-6 text-u-10 text-dev-muted">
+        {#each notes as note (note.title)}
+            <div class="flex flex-col gap-4">
+                <h3 class="menu-heading text-u-11 font-bold text-dev-text">
+                    {note.title}
+                </h3>
+                {#each note.lines as line (line)}
+                    <p>{line}</p>
+                {/each}
+            </div>
+        {/each}
+    </div>
+{/snippet}

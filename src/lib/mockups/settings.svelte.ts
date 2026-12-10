@@ -29,6 +29,11 @@ type Base = {
      * setting can be changed. The row is 48 tall instead of 24.
      */
     note?: string;
+    /**
+     * Leaves out the label row of image tiles, when the section's title
+     * already names them. Screen readers still get the label.
+     */
+    isLabelHidden?: boolean;
 };
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
@@ -164,6 +169,10 @@ const tagged = (tag: Tag, setting: Setting): Setting => ({
 const brokenOnLinux = (setting: Setting): Setting => ({
     ...setting,
     brokenOnLinux: true,
+});
+const unlabeled = (setting: Setting): Setting => ({
+    ...setting,
+    isLabelHidden: true,
 });
 
 const sizes = ["Small", "Medium", "Large"];
@@ -517,19 +526,21 @@ const worldSections: Section[] = [
             {
                 id: "shaders",
                 settings: [
-                    toggle("mirrorWorld", "Mirror World", false),
-                    tiles("shader", "Shader", [
-                        "None",
-                        "Celshade",
-                        "Oilpaint",
-                        "PSX",
-                        "Fullbright",
-                        "Nightmode",
-                        "Rain",
-                        "Kitsune",
-                        "Red Tint",
-                        "Notebook",
-                    ]),
+                    unlabeled(
+                        tiles("shader", "Shader", [
+                            "None",
+                            "Mirror World",
+                            "Celshade",
+                            "Oilpaint",
+                            "PSX",
+                            "Fullbright",
+                            "Nightmode",
+                            "Rain",
+                            "Kitsune",
+                            "Red Tint",
+                            "Notebook",
+                        ]),
+                    ),
                 ],
             },
         ],

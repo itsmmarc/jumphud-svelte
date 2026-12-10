@@ -93,9 +93,11 @@
     </button>
 {:else if setting.type === "choice" && setting.control === "tiles"}
     <div class="menu-row">
-        <div class="flex h-24 items-center pl-14 text-u-11 text-dev-muted">
-            {@render Label()}
-        </div>
+        {#if !setting.isLabelHidden}
+            <div class="flex h-24 items-center pl-14 text-u-11 text-dev-muted">
+                {@render Label()}
+            </div>
+        {/if}
         <!-- Starts its own background tiles, so each image is on one -->
         <div class="menu-panels flex justify-end pr-4">
             {@render Tiles(setting)}
@@ -283,7 +285,7 @@
         class="grid auto-rows-[--spacing(72)]"
         style:grid-template-columns="repeat({Math.min(
             choice.options.length,
-            3,
+            4,
         )}, {units(TILE)})"
         role="radiogroup"
         aria-label={fullName}

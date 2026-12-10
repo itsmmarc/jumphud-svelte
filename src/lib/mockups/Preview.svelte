@@ -53,19 +53,16 @@
         ),
     );
 
-    // Mirror World flips the whole screen, viewmodels included, so with Flip
-    // Viewmodels too they end up on the right again
-    let isViewmodelLeft = $derived(
-        values.flipViewmodels !== values.mirrorWorld,
-    );
+    // Mirror World is a shader that flips the whole screen, viewmodels
+    // included, so with Flip Viewmodels too they end up on the right again
+    let isMirrored = $derived(values.shader === "Mirror World");
+    let isViewmodelLeft = $derived(values.flipViewmodels !== isMirrored);
 
-    // In-game, Mirror World replaces the other shaders
+    // Mirror World's own tile image is already flipped, so this flips the
+    // unshaded one instead, like every other world preview
     let worldImage = $derived(
         sectionId === "shaders"
-            ? getPreviewImage(
-                  "shader",
-                  values.mirrorWorld ? "None" : values.shader,
-              )
+            ? getPreviewImage("shader", isMirrored ? "None" : values.shader)
             : previewBackground,
     );
 
@@ -127,7 +124,7 @@
             src={worldImage}
             alt=""
             class="absolute inset-0 size-full object-cover
-                {values.mirrorWorld ? '-scale-x-100' : ''}"
+                {isMirrored ? '-scale-x-100' : ''}"
         />
 
         {#if sectionId === "textures"}
