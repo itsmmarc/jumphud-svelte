@@ -37,13 +37,7 @@ export type Toggle = Base & { type: "toggle"; default: boolean };
  * thumbnail swatch whose popover has image tiles, like the color pickers.
  */
 type Control =
-    | "buttons"
-    | "grid"
-    | "tiles"
-    | "dropdown"
-    | "fonts"
-    | "glyphs"
-    | "sprays";
+    "buttons" | "grid" | "tiles" | "dropdown" | "fonts" | "glyphs" | "sprays";
 export type Choice = Base & {
     type: "choice";
     control: Control;
@@ -694,6 +688,15 @@ export const tempusSprayNames = [
     "wallhacklarge",
     "golly",
 ];
+
+/** Sprays drawn without lighting (the FB ones) or through walls
+ * (wallhacklarge and the WH ones) */
+export const sprayKind = (name: string): "fullbright" | "wallhack" | null =>
+    name === "wallhacklarge" || name.endsWith("WH")
+        ? "wallhack"
+        : name.endsWith("FB")
+          ? "fullbright"
+          : null;
 
 /**
  * The Tempus plugin's three default decals, one per weapon slot. The HUD

@@ -1,6 +1,11 @@
 <script lang="ts">
+    import { font } from "./ingame/hud";
     import { getPreviewImage } from "./previewImages";
-    import { tempusSprayDefaults, type Value } from "./settings.svelte";
+    import {
+        sprayKind,
+        tempusSprayDefaults,
+        type Value,
+    } from "./settings.svelte";
 
     // A Tempus spray's image (spray-<name>.webp in assets/previews): its
     // texture once, not tiled like the decal. Default is the slot's own decal.
@@ -14,13 +19,44 @@
         option === "Default" ? tempusSprayDefaults[id] : String(option),
     );
     let src = $derived(getPreviewImage("spray", name));
+
+    // A small badge in the image's top right corner for sprays that draw unlike
+    // the rest: the Utilities Fullbright icon, or the eye for wallhack. In
+    // TF2, a label over the ImagePanel.
+    let kind = $derived(sprayKind(name));
+    const badges = {
+        fullbright: {
+            label: "F",
+            font: font("JumpHUDIcons20", 10),
+            tip: "Fullbright",
+        },
+        wallhack: {
+            label: "@",
+            font: font("Symbols20", 10),
+            tip: "Visible through walls",
+        },
+    } as const;
 </script>
 
-{#if src}
-    <img {src} alt="" class="object-cover {className}" />
-{:else}
-    <span class="spray-placeholder block {className}" aria-hidden="true"></span>
-{/if}
+<span class="relative block {className}">
+    {#if src}
+        <img {src} alt="" class="size-full object-cover" />
+    {:else}
+        <span class="spray-placeholder block size-full" aria-hidden="true"></span>
+    {/if}
+    {#if kind}
+        {@const badge = badges[kind]}
+        <span
+            class="absolute top-1 right-1 flex size-14 items-center justify-center bg-dev-bg/85 text-dev-text"
+            title={badge.tip}
+        >
+            <!-- On the glyph itself: app.css sets the menu font on every
+                 element, so it wouldn't inherit -->
+            <span aria-hidden="true" style:font={badge.font}>{badge.label}</span>
+            <span class="sr-only">{badge.tip}</span>
+        </span>
+    {/if}
+</span>
 
 <style>
     .spray-placeholder {
