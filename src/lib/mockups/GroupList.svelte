@@ -27,7 +27,7 @@
     they work. In TF2, it's a panel with "visible" "1" [$LINUX] and no mouse
     input. PreviewColumn explains it.
 -->
-<div class="pb-4">
+<div class="menu-groups pb-4">
     {#each groups as group (group.id)}
         {#if group.title}
             <div class="flex h-24 items-center gap-6 px-6 pt-3">

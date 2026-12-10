@@ -629,6 +629,12 @@
      */
     .menu-frame {
         --rim: calc(var(--spacing) * 3);
+        /* A soft shadow along the top of something that sits a little lower
+           than what's above it, and the same shadow cast down from above */
+        --sink: inset 0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+            calc(var(--spacing) * -1) rgb(0 0 0 / 0.5);
+        --drop: 0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+            calc(var(--spacing) * -1) rgb(0 0 0 / 0.5);
         --well-edge:
             inset 0 calc(var(--spacing) * 1) rgb(0 0 0 / 0.35),
             inset 0 -1px rgb(255 255 255 / 0.05);
@@ -654,10 +660,50 @@
             box-shadow: var(--well-edge);
         }
 
-        /* With tiles, the grid moves into the well */
-        &.menu-tiled > :not(.menu-header) {
-            background: var(--grid), var(--color-dev-bg);
+        /* With tiles, each column has its own grid in the well, so the two
+           read as different panels. The lines start from the right, like the
+           sections' panels. The preview column's grid starts under the
+           preview, in the empty space. */
+        &.menu-tiled > :not(.menu-header) > * {
+            background:
+                linear-gradient(var(--gap)) 0 0 / var(--tile) var(--tile),
+                linear-gradient(90deg, var(--gap))
+                    calc(100% - var(--spacing) * 4) 0 / var(--tile) var(--tile);
         }
+
+        &.menu-tiled .menu-preview {
+            background: none;
+
+            > .menu-texture {
+                background: var(--grid);
+                box-shadow: var(--sink);
+            }
+        }
+
+        /* The tiles sit lower than the sections, so the last section casts
+           a soft shadow onto them. Each section has it, but the next one
+           covers it. */
+        &.menu-tiled section {
+            box-shadow: var(--drop);
+        }
+    }
+
+    /* Section headings are recessed, like the title bar: a dark edge, with a
+       light line inside its top. Each theme sets --recess. The edge replaces
+       the line between sections. It leaves out the right side, which is
+       already against the preview's edge. */
+    section {
+        border-bottom-width: 0;
+    }
+
+    .menu-section {
+        box-shadow: var(--recess);
+    }
+
+    /* An open section's settings sit a little lower than its heading, so the
+       heading casts a soft shadow onto them */
+    .menu-groups {
+        box-shadow: var(--sink);
     }
 
     /* The hotbar already has 6 of padding, so its well sits 3 inside the
@@ -821,9 +867,13 @@
         box-shadow: inset 0 calc(var(--spacing) * -2) var(--color-dev-accent);
     }
 
+    /* The title bar's edge and light line */
+    --recess:
+        inset 1px 0 var(--edge), inset 0 1px var(--edge),
+        inset 0 -1px var(--edge), inset 0 2px rgb(255 255 255 / 0.1);
+
     .menu-section {
         background: linear-gradient(#35372d, #2c2d26);
-        box-shadow: inset 0 1px rgb(255 255 255 / 0.08);
 
         &:hover {
             background: linear-gradient(#3c4033, #3a4726);
@@ -1084,6 +1134,11 @@
         background: linear-gradient(#42453a, #34372d);
         box-shadow: inset 0 1px rgb(255 255 255 / 0.08);
     }
+
+    /* The title bar's edge and light line */
+    --recess:
+        inset 1px 0 var(--edge), inset 0 1px var(--edge),
+        inset 0 -1px var(--edge), inset 0 2px rgb(255 255 255 / 0.08);
 
     .menu-section {
         background: linear-gradient(#3d4035, #35382e);
