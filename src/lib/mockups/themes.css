@@ -609,18 +609,19 @@
             transparent 2px;
         /* Darker toward the bottom, because light comes from above */
         --fade: linear-gradient(transparent 70%, rgb(14 15 10 / 0.35));
-        border-color: var(--edge);
-        background:
-            var(--fade),
+        --grid:
             linear-gradient(var(--gap)) 0 0 / var(--tile) var(--tile),
-            linear-gradient(90deg, var(--gap)) 0 0 / var(--tile) var(--tile),
-            var(--color-dev-bg);
+            linear-gradient(90deg, var(--gap)) 0 0 / var(--tile) var(--tile);
+        border-color: var(--edge);
+        background: var(--fade), var(--grid), var(--color-dev-bg);
     }
 
     /*
-     * The pause menu's panels. The HUD Settings window keeps the grid, which
-     * lines up with its sections. Both keep the fade. In TF2, each shape is
-     * one gray scalable_image tinted with "color".
+     * The pause menu's panels. Everything keeps the fade. In TF2, each shape
+     * is one gray scalable_image tinted with "color".
+     *
+     * The HUD Settings window (menu-tiled) has the well too, with the grid in
+     * it, which lines up with its sections.
      *
      * Inset Well: a 3-unit rim a shade lighter than the menu, around a
      * shallow well in the usual menu color, so the contents look the same.
@@ -651,6 +652,11 @@
         > :not(.menu-header) {
             background: var(--color-dev-bg);
             box-shadow: var(--well-edge);
+        }
+
+        /* With tiles, the grid moves into the well */
+        &.menu-tiled > :not(.menu-header) {
+            background: var(--grid), var(--color-dev-bg);
         }
     }
 
@@ -700,13 +706,11 @@
         box-shadow: 0 1px rgb(14 15 10 / 0.3);
     }
 
-    /* One panel, 2 bigger than Apply Changes on each side */
+    /* One panel, the size of the whole footer */
     .menu-footer {
         background:
-            linear-gradient(var(--gap)) 0 calc(var(--spacing) * 2) / 100%
-                calc(var(--spacing) * 40),
-            linear-gradient(90deg, var(--gap)) calc(var(--spacing) * 2) 0 /
-                calc(100% - var(--spacing) * 4) 100%,
+            linear-gradient(var(--gap)) 0 0 / 100% 100%,
+            linear-gradient(90deg, var(--gap)) 0 0 / 100% 100%,
             var(--panel);
     }
 

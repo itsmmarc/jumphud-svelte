@@ -173,7 +173,7 @@
     style:background-image="url({backgrounds[page.data.background]})"
 >
     <main
-        class="menu-frame flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
+        class="menu-frame menu-tiled flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
     >
         <!-- Header: 24 tall, the title in Menu_Group (14) -->
         <header

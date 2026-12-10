@@ -30,7 +30,7 @@
     wide) and 5:4 (600), and is centered on wider screens.
 -->
 <main
-    class="menu-frame flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
+    class="menu-frame menu-tiled flex h-432 w-584 flex-col border border-dev-line bg-dev-bg text-dev-text"
 >
     <MenuHeader {onclose}>
         <PageNav current={pageId} onselect={handlePage} />
