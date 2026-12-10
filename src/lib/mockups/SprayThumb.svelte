@@ -20,21 +20,13 @@
     );
     let src = $derived(getPreviewImage("spray", name));
 
-    // A small badge in the image's top right corner for sprays that draw unlike
-    // the rest: the Utilities Fullbright icon, or the eye for wallhack. In
-    // TF2, a label over the ImagePanel.
+    // Sprays that draw unlike the rest get a badge in the top right corner,
+    // outlined like a word tag: the Utilities Fullbright icon, or the eye for
+    // wallhack. In TF2, a label over the ImagePanel.
     let kind = $derived(sprayKind(name));
     const badges = {
-        fullbright: {
-            label: "F",
-            font: font("JumpHUDIcons20", 10),
-            tip: "Fullbright",
-        },
-        wallhack: {
-            label: "@",
-            font: font("Symbols20", 10),
-            tip: "Visible through walls",
-        },
+        fullbright: { label: "F", font: "JumpHUDIcons20", tip: "Fullbright" },
+        wallhack: { label: "@", font: "Symbols20", tip: "Visible through walls" },
     } as const;
 </script>
 
@@ -46,13 +38,18 @@
     {/if}
     {#if kind}
         {@const badge = badges[kind]}
+        <!-- The font goes on the glyph itself: app.css sets the menu font on
+             every element, so it wouldn't inherit -->
         <span
-            class="absolute top-1 right-1 flex size-14 items-center justify-center bg-dev-bg/85 text-dev-text"
+            class="absolute top-2 right-2 flex size-15 items-center justify-center
+                border border-dev-control bg-dev-bg text-dev-muted"
             title={badge.tip}
         >
-            <!-- On the glyph itself: app.css sets the menu font on every
-                 element, so it wouldn't inherit -->
-            <span aria-hidden="true" style:font={badge.font}>{badge.label}</span>
+            <span
+                aria-hidden="true"
+                style:font={font(badge.font, 10)}
+                >{badge.label}</span
+            >
             <span class="sr-only">{badge.tip}</span>
         </span>
     {/if}
