@@ -691,7 +691,9 @@ export const tempusSprayNames = [
 
 /** Sprays drawn without lighting (the FB ones) or through walls
  * (wallhacklarge and the WH ones) */
-export const sprayKind = (name: string): "fullbright" | "wallhack" | null =>
+export type SprayKind = "fullbright" | "wallhack";
+
+export const sprayKind = (name: string): SprayKind | null =>
     name === "wallhacklarge" || name.endsWith("WH")
         ? "wallhack"
         : name.endsWith("FB")

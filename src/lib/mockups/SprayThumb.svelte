@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { font } from "./ingame/hud";
+    import SprayBadge from "./SprayBadge.svelte";
     import { getPreviewImage } from "./previewImages";
     import {
         sprayKind,
@@ -20,14 +20,9 @@
     );
     let src = $derived(getPreviewImage("spray", name));
 
-    // Sprays that draw unlike the rest get a badge in the top right corner,
-    // outlined like a word tag: the Utilities Fullbright icon, or the eye for
-    // wallhack. In TF2, a label over the ImagePanel.
+    // Fullbright and wallhack sprays get a badge in the top right corner.
+    // In TF2, a label over the ImagePanel.
     let kind = $derived(sprayKind(name));
-    const badges = {
-        fullbright: { label: "F", font: "JumpHUDIcons20", tip: "Fullbright" },
-        wallhack: { label: "@", font: "Symbols20", tip: "Visible through walls" },
-    } as const;
 </script>
 
 <span class="relative block {className}">
@@ -37,21 +32,7 @@
         <span class="spray-placeholder block size-full" aria-hidden="true"></span>
     {/if}
     {#if kind}
-        {@const badge = badges[kind]}
-        <!-- The font goes on the glyph itself: app.css sets the menu font on
-             every element, so it wouldn't inherit -->
-        <span
-            class="absolute top-2 right-2 flex size-15 items-center justify-center
-                border border-dev-control bg-dev-bg text-dev-muted"
-            title={badge.tip}
-        >
-            <span
-                aria-hidden="true"
-                style:font={font(badge.font, 10)}
-                >{badge.label}</span
-            >
-            <span class="sr-only">{badge.tip}</span>
-        </span>
+        <SprayBadge {kind} class="absolute top-2 right-2" />
     {/if}
 </span>
 

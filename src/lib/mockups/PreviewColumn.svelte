@@ -1,6 +1,7 @@
 <script lang="ts">
     import Preview from "./Preview.svelte";
     import RestartIcon from "./RestartIcon.svelte";
+    import SprayBadge from "./SprayBadge.svelte";
     import { applyChanges, ui } from "./settings.svelte";
 
     type Props = { pageId: string; sectionId?: string };
@@ -21,10 +22,22 @@
     >
         {#if ui.platform === "Linux"}
             <p class="flex gap-6 p-6 text-u-10 text-dev-muted">
-                <span class="linux-stripe shrink-0" aria-hidden="true"
-                ></span>
+                <span class="linux-stripe shrink-0" aria-hidden="true"></span>
                 Marked settings may be broken on Linux.
             </p>
+        {/if}
+        <!-- Explains the badges on the spray images (SprayThumb) -->
+        {#if pageId === "sprays"}
+            <dl class="flex flex-col gap-4 p-6 text-u-10 text-dev-muted">
+                <div class="flex items-center gap-6">
+                    <dt><SprayBadge kind="fullbright" /></dt>
+                    <dd>Fullbright</dd>
+                </div>
+                <div class="flex items-center gap-6">
+                    <dt><SprayBadge kind="wallhack" /></dt>
+                    <dd>Wallhack</dd>
+                </div>
+            </dl>
         {/if}
     </div>
 
