@@ -42,7 +42,7 @@
                     title: "Mirror World",
                     lines: [
                         "A & D must be bound to +jh_moveleft & +jh_moveright so your inputs are mirrored to match the screen.",
-                        "Audio and damage numbers aren't flipped.",
+                        "Audio, damage indicators, and damage numbers aren't flipped.",
                     ],
                 },
             ])}
