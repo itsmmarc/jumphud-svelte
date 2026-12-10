@@ -2,6 +2,7 @@
     import Preview from "./Preview.svelte";
     import RestartIcon from "./RestartIcon.svelte";
     import SprayBadge from "./SprayBadge.svelte";
+    import SpeedoInfo from "./SpeedoInfo.svelte";
     import { applyChanges, ui, values } from "./settings.svelte";
 
     type Props = { pageId: string; sectionId?: string };
@@ -15,11 +16,15 @@
     <!-- shows changes before they're applied -->
     <Preview {pageId} {sectionId} />
 
-    <!-- Explains the Linux stripe (see GroupList), in space that's otherwise
-         empty. In TF2, a label with "visible" "1" [$LINUX]. -->
+    <!-- Notes about the open section, in space that's otherwise empty. It
+         scrolls when they don't fit, like with the Linux note or the restart
+         warning below. In TF2, a ScrollableEditablePanel, like the settings
+         list. -->
     <div
-        class="menu-texture min-h-0 grow overflow-hidden border-t border-dev-line"
+        class="menu-texture min-h-0 grow overflow-y-auto border-t border-dev-line"
     >
+        <!-- Explains the Linux stripe (see GroupList). In TF2, a label with
+             "visible" "1" [$LINUX]. -->
         {#if ui.platform === "Linux"}
             <p class="flex gap-6 p-6 text-u-10 text-dev-muted">
                 <span class="linux-stripe shrink-0" aria-hidden="true"></span>
@@ -61,6 +66,9 @@
                     ],
                 },
             ])}
+        {/if}
+        {#if pageId === "speedos" && sectionId}
+            <SpeedoInfo {sectionId} />
         {/if}
         <!-- Explains the badges on the spray images (SprayThumb) -->
         {#if pageId === "sprays"}
