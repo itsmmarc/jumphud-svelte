@@ -353,100 +353,6 @@ const hudSections: Section[] = [
         ],
     },
     {
-        id: "ammo",
-        title: "Ammo",
-        groups: [
-            {
-                id: "ammo",
-                settings: [
-                    tagged(
-                        "Jump only",
-                        buttons(
-                            "ammoStyle",
-                            "Ammo Style",
-                            ["Clip Only", "Clip & Reserve"],
-                            "Clip Only",
-                        ),
-                    ),
-                    tagged("Jump only", toggle("stickyCount", "Sticky Count")),
-                    toggle("chargeMarkers", "Sticky Charge Bar Markers", false),
-                ],
-            },
-        ],
-    },
-    {
-        id: "jump",
-        title: "Jump",
-        groups: [
-            {
-                id: "input",
-                title: "Input Display",
-                tags: ["Jump only"],
-                settings: [
-                    buttons("inputSize", "Size", sizes, "Medium"),
-                    grid(
-                        "inputPosition",
-                        "Position",
-                        [
-                            "Top Left",
-                            "Top Right",
-                            "Bottom Left",
-                            "Bottom Right",
-                        ],
-                        "Bottom Right",
-                    ),
-                    color("inputColor", "Color"),
-                ],
-            },
-            {
-                id: "pipe",
-                title: "Pipe Timer",
-                tags: ["Jump only"],
-                settings: [
-                    buttons(
-                        "pipeStyle",
-                        "Type",
-                        ["Disabled", "Charge Bar", "Separate Bar"],
-                        "Charge Bar",
-                    ),
-                    color("pipeColor", "Main Color", "bg-m0re-blue"),
-                    color("pipeFlash", "Flash Color", "bg-m0re-green"),
-                ],
-            },
-            {
-                id: "damage",
-                title: "Damage Indicator",
-                brokenOnLinux: true,
-                settings: [
-                    gameColor(
-                        "damageColor",
-                        "Color",
-                        ["Default", "Rainbow", "Disabled"],
-                        "bg-m0re-red",
-                    ),
-                ],
-            },
-            {
-                id: "tempus",
-                title: "Tempus Panels",
-                tags: ["Jump only"],
-                settings: [
-                    grid(
-                        "tempusPosition",
-                        "Position",
-                        tempusPositions,
-                        "Middle Right",
-                    ),
-                    tagged(
-                        "Restart",
-                        toggle("tempusBackground", "Background", false),
-                    ),
-                    toggle("tempusSpeedoBg", "Speedo Background", false),
-                ],
-            },
-        ],
-    },
-    {
         id: "general",
         title: "General",
         groups: [
@@ -463,33 +369,9 @@ const hudSections: Section[] = [
                 settings: [buttons("teamStyle", "Style", ["Large", "Small"])],
             },
             {
-                id: "scoreboard",
-                title: "Scoreboard",
-                settings: [
-                    tagged(
-                        "Casual only",
-                        tiles("scoreboardStyle", "Style", [
-                            "Simple",
-                            "Detailed",
-                        ]),
-                    ),
-                    // cvars, with TF2's defaults
-                    toggle("scoreboardMouse", "Allow Mouse Input", false),
-                    toggle("scoreboardPing", "Show Ping As Text", false),
-                ],
-            },
-            {
-                id: "disguise",
-                title: "Disguise Status",
-                tags: ["Casual only"],
-                settings: [
-                    buttons(
-                        "disguisePosition",
-                        "Position",
-                        ["Corner", "Center"],
-                        "Center",
-                    ),
-                ],
+                id: "chargeBar",
+                title: "Sticky Charge Bar",
+                settings: [toggle("chargeMarkers", "Markers", false)],
             },
             {
                 id: "misc",
@@ -511,6 +393,122 @@ const hudSections: Section[] = [
                             resolutions,
                             "1080p",
                         ),
+                    ),
+                ],
+            },
+        ],
+    },
+    {
+        id: "jump",
+        title: "Jump",
+        tags: ["Jump only"],
+        groups: [
+            {
+                id: "ammo",
+                title: "Ammo",
+                settings: [
+                    buttons(
+                        "ammoStyle",
+                        "Ammo Style",
+                        ["Clip Only", "Clip & Reserve"],
+                        "Clip Only",
+                    ),
+                    toggle("stickyCount", "Sticky Count"),
+                ],
+            },
+            {
+                id: "tempus",
+                title: "Tempus Panels",
+                settings: [
+                    grid(
+                        "tempusPosition",
+                        "Position",
+                        tempusPositions,
+                        "Middle Right",
+                    ),
+                    tagged(
+                        "Restart",
+                        toggle("tempusBackground", "Background", false),
+                    ),
+                    toggle(
+                        "tempusSpeedoBg",
+                        "Tempus Speedo Background",
+                        false,
+                    ),
+                ],
+            },
+            {
+                id: "damage",
+                title: "Damage Indicator",
+                brokenOnLinux: true,
+                settings: [
+                    gameColor(
+                        "damageColor",
+                        "Color",
+                        ["Default", "Rainbow", "Disabled"],
+                        "bg-m0re-red",
+                    ),
+                ],
+            },
+            {
+                id: "input",
+                title: "Input Display",
+                settings: [
+                    buttons("inputSize", "Size", sizes, "Medium"),
+                    grid(
+                        "inputPosition",
+                        "Position",
+                        [
+                            "Top Left",
+                            "Top Right",
+                            "Bottom Left",
+                            "Bottom Right",
+                        ],
+                        "Bottom Right",
+                    ),
+                    color("inputColor", "Color"),
+                ],
+            },
+            {
+                id: "pipe",
+                title: "Pipe Timer",
+                settings: [
+                    buttons(
+                        "pipeStyle",
+                        "Type",
+                        ["Disabled", "Charge Bar", "Separate Bar"],
+                        "Charge Bar",
+                    ),
+                    color("pipeColor", "Main Color", "bg-m0re-blue"),
+                    color("pipeFlash", "Flash Color", "bg-m0re-green"),
+                ],
+            },
+        ],
+    },
+    {
+        id: "casual",
+        title: "Casual",
+        tags: ["Casual only"],
+        groups: [
+            {
+                id: "scoreboard",
+                title: "Scoreboard",
+                settings: [
+                    tiles("scoreboardStyle", "Style", ["Simple", "Detailed"]),
+                    // cvars, with TF2's defaults
+                    toggle("scoreboardMouse", "Allow Mouse Input", false),
+                    toggle("scoreboardPing", "Show Ping As Text", false),
+                ],
+            },
+            {
+                id: "disguise",
+                title: "Disguise Status",
+                settings: [
+                    buttons(
+                        "disguisePosition",
+                        "Position",
+                        ["Corner", "Center"],
+                        "Center",
                     ),
                 ],
             },

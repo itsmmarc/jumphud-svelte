@@ -22,7 +22,7 @@
     const overview: View = { cls: "soldier" };
     const views: Record<string, View> = {
         fonts: { cls: "soldier", zoom: 1.6, centerY: 330 },
-        ammo: { cls: "demoman", zoom: 2, centerY: 320 },
+        general: { cls: "demoman" },
         jump: { cls: "demoman" },
         soldier: { cls: "soldier", zoom: 2, centerY: 300 },
         demoman: { cls: "demoman", zoom: 2, centerY: 300 },

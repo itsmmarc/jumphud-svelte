@@ -258,7 +258,7 @@
             </div>
         </div>
         <div class="absolute top-372 left-1/2 flex -translate-1/2 items-center">
-            {#if sectionId === "ammo" && values.stickyCount}
+            {#if sectionId === "jump" && values.stickyCount}
                 <div class="shadow-text mr-5 text-u-14">
                     <div style:font={mainFont}>3</div>
                 </div>
@@ -267,7 +267,7 @@
 
         {#if cls === "demoman"}
             <div class="absolute top-359 left-250 h-4 w-140 bg-black/25">
-                {#if sectionId === "ammo"}
+                {#if sectionId === "general" || sectionId === "jump"}
                     <div class="h-full w-1/3 bg-white"></div>
                 {/if}
                 {#if values.chargeMarkers}
