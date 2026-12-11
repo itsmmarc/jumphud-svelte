@@ -17,10 +17,11 @@
 {#if values.xhairVisible}
     {@render Glyph("xhairStyle", "xhairSize", "xhairColor", false)}
 {/if}
-{#if isHitting && values.hitEffect === "Flash"}
+{#if isHitting && values.flashVisible}
     <!-- A second crosshair, which shows even when the first one is off. -->
     {@render Glyph("xhairStyle", "xhairSize", "flashColor", true)}
-{:else if isHitting && values.hitEffect === "Hitmarker"}
+{/if}
+{#if isHitting && values.hitVisible}
     {@render Glyph("hitStyle", "hitSize", "hitColor", true)}
 {/if}
 

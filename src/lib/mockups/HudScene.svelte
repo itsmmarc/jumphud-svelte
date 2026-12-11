@@ -49,7 +49,7 @@
     let showBars = $derived(sectionId === "bars");
     // The crosshair sections only show the HUD's crosshair
     let isCrosshair = $derived(
-        ["xhair", "hit", "tfXhair"].includes(sectionId ?? ""),
+        ["xhair", "tfXhair"].includes(sectionId ?? ""),
     );
     let ammoCount = $derived(cls === "soldier" ? 4 : 8);
     let reserveAmmoCount = $derived(cls === "soldier" ? 20 : 24);
@@ -214,7 +214,7 @@
             />
         {/if}
         {#if sectionId !== "tfXhair"}
-            <Crosshair isHitting={sectionId === "hit"} />
+            <Crosshair isHitting={sectionId === "xhair"} />
         {/if}
 
         {#if sectionId === "jump" && values.damageColor !== "Disabled"}

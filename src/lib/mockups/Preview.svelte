@@ -28,7 +28,6 @@
         demoman: { cls: "demoman", zoom: 2, centerY: 300 },
         bars: { cls: "demoman", zoom: 2, centerY: 270 },
         xhair: { cls: "soldier", zoom: 5 },
-        hit: { cls: "soldier", zoom: 5 },
         tfXhair: { cls: "soldier", zoom: 5 },
     };
 
@@ -84,15 +83,11 @@
                     ? "Both speedo bars are off"
                     : undefined;
             case "xhair":
-                return values.xhairVisible
+                return values.xhairVisible ||
+                    values.flashVisible ||
+                    values.hitVisible
                     ? undefined
-                    : "The HUD crosshair is off";
-            case "hit":
-                return values.hitEffect === "None"
-                    ? "Hit effects are off"
-                    : undefined;
-            case "tfXhair": // the menu can't read cvars
-                return "TF2's crosshair can't be previewed here";
+                    : "The HUD crosshair is disabled";
         }
     });
 </script>
@@ -110,9 +105,9 @@
             <div
                 class="absolute inset-x-0 top-13 flex justify-center text-u-8 text-dev-text"
             >
-                <span class="bg-dev-bg px-4 py-2"
-                    >Team Status only shows in casual by default</span
-                >
+                <span class="bg-dev-bg px-4 py-2">
+                    Team Status only shows in casual by default
+                </span>
             </div>
         {/if}
     </div>

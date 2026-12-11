@@ -189,7 +189,6 @@ const crosshairSize = (id: string): Setting => ({
 const crosshairStyles = [
     ..."!#$%'()*+,-./0123456789:<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~",
 ];
-const hitmarkerStyles = [..."0468>?FJNQUX[]aklnorux"];
 const demomanSpeedos = [
     "None",
     "Horizontal Speedo",
@@ -918,34 +917,23 @@ const crosshairSections: Section[] = [
                     color("xhairColor", "Color"),
                 ],
             },
-        ],
-    },
-    {
-        id: "hit",
-        title: "Hit Effects",
-        groups: [
-            {
-                id: "hitEffect",
-                settings: [
-                    // the HUD can't use both at once
-                    buttons("hitEffect", "Effect", [
-                        "None",
-                        "Flash",
-                        "Hitmarker",
-                    ]),
-                ],
-            },
             {
                 id: "flash",
                 title: "Crosshair Flash",
-                // white wouldn't show on the default white crosshair
-                settings: [color("flashColor", "Color", "bg-m0re-red")],
+                settings: [
+                    toggle("flashVisible", "Show Flash", false),
+                    // white wouldn't show on the default white crosshair
+                    color("flashColor", "Color", "bg-m0re-red"),
+                ],
             },
             {
+                // Both can be on: the HUD's hit event would run both
+                // animations
                 id: "hitmarker",
                 title: "Hitmarker",
                 settings: [
-                    glyphs("hitStyle", "Style", hitmarkerStyles, "8"),
+                    toggle("hitVisible", "Show Hitmarker", false),
+                    glyphs("hitStyle", "Style", crosshairStyles, "8"),
                     crosshairSize("hitSize"),
                     color("hitColor", "Color"),
                 ],
