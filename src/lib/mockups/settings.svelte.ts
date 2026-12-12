@@ -474,18 +474,6 @@ const hudSections: Section[] = [
                     toggle("scoreboardPing", "Show Ping As Text", false),
                 ],
             },
-            {
-                id: "disguise",
-                title: "Disguise Status",
-                settings: [
-                    buttons(
-                        "disguisePosition",
-                        "Position",
-                        ["Corner", "Center"],
-                        "Center",
-                    ),
-                ],
-            },
         ],
     },
 ];
