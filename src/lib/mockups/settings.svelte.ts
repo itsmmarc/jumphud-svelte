@@ -388,7 +388,7 @@ const hudSections: Section[] = [
             },
             {
                 id: "windowBorders",
-                title: "Window Borders",
+                title: "Display",
                 settings: [
                     tagged(
                         "Restart",
