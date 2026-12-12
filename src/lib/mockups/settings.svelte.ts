@@ -210,6 +210,18 @@ const tempusPositions = [
     "Bottom Left",
     "Bottom Right",
 ];
+const resolutions = [
+    "2160p",
+    "1440p",
+    "1200p",
+    "1080p",
+    "1024p",
+    "900p",
+    "768p",
+    "720p",
+    "664p",
+    "600p",
+];
 const barSpeedos = ["Horizontal Speedo", "Vertical Speedo"];
 /**
  * Soldier, Demoman and the bars each have their own dynamic colors, and each
@@ -372,6 +384,21 @@ const hudSections: Section[] = [
                 settings: [
                     toggle("closedCaptions", "Closed Captions", false),
                     toggle("playerModel", "Show Player Model"),
+                ],
+            },
+            {
+                id: "windowBorders",
+                title: "Window Borders",
+                settings: [
+                    tagged(
+                        "Restart",
+                        dropdown(
+                            "windowResolution",
+                            "Resolution",
+                            resolutions,
+                            "1080p",
+                        ),
+                    ),
                 ],
             },
         ],
