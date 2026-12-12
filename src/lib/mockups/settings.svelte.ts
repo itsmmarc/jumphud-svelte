@@ -576,11 +576,11 @@ const worldSections: Section[] = [
                 settings: [
                     gameColor(
                         "rocketColor",
-                        "Color",
+                        "Rocket Fire Color",
                         ["Default", "Rainbow"],
                         "bg-m0re-grey",
                     ),
-                    toggle("rocketTrails", "Trails"),
+                    toggle("rocketTrails", "Smoke Trail"),
                 ],
             },
             {

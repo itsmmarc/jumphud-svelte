@@ -4,8 +4,7 @@
     import SprayThumb from "./SprayThumb.svelte";
     import { previewBackground } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
-    import { animateColors } from "./rainbow.svelte";
-    import { cssColor, sprayFamilies, tempusSprayNames, values } from "./settings.svelte";
+    import { sprayFamilies, tempusSprayNames, values } from "./settings.svelte";
 
     // In TF2, these would be prepared images or materials. They're 4:3, so they
     // show the HUD on the narrower screens.
@@ -43,14 +42,6 @@
         Medium: "h-8",
         Large: "h-12",
     };
-
-    // Like the speedos' Rainbow, but each projectile changes separately
-    $effect(() =>
-        animateColors(
-            ["rocketColor", "stickyColor", "stickyTrailColor"],
-            (id) => sectionId === "projectiles" && values[id] === "Rainbow",
-        ),
-    );
 
     // Mirror World is a shader that flips the whole screen, viewmodels
     // included, so with Flip Viewmodels too they end up on the right again
@@ -145,11 +136,7 @@
         {/if}
 
         <div class="relative flex w-full flex-col items-center p-8 text-white">
-            {#if sectionId === "projectiles"}
-                {@render Projectiles()}
-            {:else if sectionId === "visibility"}
-                {@render Note("Needs in-game screenshots")}
-            {:else if pageId === "sprays"}
+            {#if pageId === "sprays"}
                 {@render Sprays()}
             {/if}
         </div>
@@ -191,28 +178,5 @@
                 {/each}
             </div>
         {/if}
-    </div>
-{/snippet}
-
-{#snippet Projectiles()}
-    <div class="flex w-full flex-col gap-12 bg-black/60 p-8 text-u-9">
-        <div class="flex items-center">
-            <span class="w-44">Rocket</span>
-            <span class="h-3 grow {values.rocketTrails ? 'bg-white/60' : ''}"
-            ></span>
-            <span class="h-10 w-28" style:background={cssColor("rocketColor")}
-            ></span>
-        </div>
-        <div class="flex items-center">
-            <span class="w-44">Sticky</span>
-            <span
-                class="h-3 grow"
-                style:background={cssColor("stickyTrailColor")}
-            ></span>
-            <span
-                class="size-16 rounded-full"
-                style:background={cssColor("stickyColor")}
-            ></span>
-        </div>
     </div>
 {/snippet}
