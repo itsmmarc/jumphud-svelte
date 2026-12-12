@@ -2,6 +2,7 @@
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
     import CloseX from "$lib/mockups/CloseX.svelte";
+    import PopoverDim from "$lib/mockups/PopoverDim.svelte";
     import ResetButton from "$lib/mockups/ResetButton.svelte";
     import SettingRow from "$lib/mockups/SettingRow.svelte";
     import SpeedoColorRow from "$lib/mockups/SpeedoColorRow.svelte";
@@ -262,6 +263,8 @@
             </div>
         </div>
     </main>
+
+    <PopoverDim />
 </div>
 
 <!-- A section's header, like SectionAccordion's. A closed section is only its

@@ -1,6 +1,7 @@
 <script lang="ts">
     import { page } from "$app/state";
     import HudSettings from "$lib/mockups/HudSettings.svelte";
+    import PopoverDim from "$lib/mockups/PopoverDim.svelte";
     import { backgrounds } from "$lib/mockups/backgrounds";
     import NewLayout from "$lib/mockups/ingame/NewLayout.svelte";
     import HudButton from "$lib/mockups/ingame/HudButton.svelte";
@@ -112,6 +113,10 @@
             </div>
         {/if}
     {/if}
+
+    <!-- Under the tooltip. The New layout's slot lists dim it too, like the
+         HUD's hotbar SaveMenu Catch. -->
+    <PopoverDim />
 </div>
 
 <style>
