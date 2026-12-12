@@ -500,10 +500,11 @@ const worldSections: Section[] = [
                         tiles("shader", "Shader", [
                             "None",
                             "Mirror World",
+                            "Exposure",
+                            "Fullbright",
                             "Celshade",
                             "Oilpaint",
                             "PSX",
-                            "Fullbright",
                             "Nightmode",
                             "Rain",
                             "Kitsune",
