@@ -42,7 +42,13 @@ export type Toggle = Base & { type: "toggle"; default: boolean };
  * thumbnail swatch whose popover has image tiles, like the color pickers.
  */
 type Control =
-    "buttons" | "grid" | "tiles" | "dropdown" | "fonts" | "glyphs" | "sprays";
+    | "buttons"
+    | "grid"
+    | "tiles"
+    | "dropdown"
+    | "fonts"
+    | "glyphs"
+    | "sprays";
 export type Choice = Base & {
     type: "choice";
     control: Control;
@@ -402,11 +408,7 @@ const hudSections: Section[] = [
                         "Restart",
                         toggle("tempusBackground", "Background", false),
                     ),
-                    toggle(
-                        "tempusSpeedoBg",
-                        "Tempus Speedo Background",
-                        false,
-                    ),
+                    toggle("tempusSpeedoBg", "Tempus Speedo Background", false),
                 ],
             },
             {
@@ -655,28 +657,39 @@ const worldSections: Section[] = [
 export const tempusSprayNames = [
     "Wood",
     "WoodFB",
+    "WoodWH",
     "WoodL",
-    "massiveWood",
-    "massiveWoodL",
-    "concrete",
-    "massiveConcrete",
-    "massiveConcreteFB",
-    "noise",
-    "noiseGrey",
-    "massiveNoise",
-    "massiveNoiseGrey",
-    "massiveDev",
-    "massiveDevRed",
-    "wallhacklarge",
-    "golly",
+    "WoodLFB",
+    "WoodLWH",
+    "Concrete",
+    "ConcreteFB",
+    "ConcreteWH",
+    "DevBlu",
+    "DevBluFB",
+    "DevBluWH",
+    "DevRed",
+    "DevRedFB",
+    "DevRedWH",
+    "WallhackLarge",
+    "Golly",
 ];
 
+/** The sprays with their own image, each with its FB and WH versions (which
+ * share it) */
+export const sprayFamilies = (names: readonly string[]) =>
+    names
+        .filter((n) => !/(FB|WH)$/.test(n))
+        .map((name) => ({
+            name,
+            versions: [name + "FB", name + "WH"].filter((v) => names.includes(v)),
+        }));
+
 /** Sprays drawn without lighting (the FB ones) or through walls
- * (wallhacklarge and the WH ones) */
+ * (WallhackLarge and the WH ones) */
 export type SprayKind = "fullbright" | "wallhack";
 
 export const sprayKind = (name: string): SprayKind | null =>
-    name === "wallhacklarge" || name.endsWith("WH")
+    name === "WallhackLarge" || name.endsWith("WH")
         ? "wallhack"
         : name.endsWith("FB")
           ? "fullbright"

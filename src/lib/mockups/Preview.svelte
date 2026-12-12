@@ -5,7 +5,7 @@
     import { previewBackground } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
     import { animateColors } from "./rainbow.svelte";
-    import { cssColor, tempusSprayNames, values } from "./settings.svelte";
+    import { cssColor, sprayFamilies, tempusSprayNames, values } from "./settings.svelte";
 
     // In TF2, these would be prepared images or materials. They're 4:3, so they
     // show the HUD on the narrower screens.
@@ -183,9 +183,10 @@
                 {/each}
             </div>
         {:else if sectionId === "sprayBinds"}
-            <!-- Every spray the binds can place -->
+            <!-- Every spray image the binds can place (the FB and WH sprays
+                 share their texture's) -->
             <div class="grid grid-cols-4 gap-4">
-                {#each tempusSprayNames as name (name)}
+                {#each sprayFamilies(tempusSprayNames) as { name } (name)}
                     <SprayThumb id="" option={name} class="size-36" />
                 {/each}
             </div>

@@ -16,6 +16,7 @@
     import {
         colorName,
         setValue,
+        sprayFamilies,
         tempusSprayDefaults,
         ui,
         values,
@@ -150,7 +151,8 @@
     <!-- Like a color's Default row, with the slot's own decal as its swatch,
          then the sprays as tiles like the colors, with square images (64,
          inside the 2 border). 4 columns of 68 fit the list column, even with
-         a scrollbar. Long names wrap, like a TF2 label with "wrap" "1". -->
+         a scrollbar. Long names wrap, like a TF2 label with "wrap" "1".
+         Each texture's versions go down its column. -->
     {@const isDefault = values[setting.id] === "Default"}
     <div class="px-3 pt-3">
         <button
@@ -175,25 +177,41 @@
         </h3>
         <div class="border-b w-full border-dev-line"></div>
     </div>
-    <div class="grid w-max grid-cols-[repeat(4,--spacing(68))] gap-2 p-3">
-        {#each setting.options.slice(1) as option (option)}
-            {@const isSelected = values[setting.id] === option}
-            <button
-                class="menu-tile flex flex-col border-2 text-center text-u-9
-                    {isSelected
-                    ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
-                    : 'border-dev-control bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
-                data-selected={isSelected}
-                aria-pressed={isSelected}
-                onclick={() => handleSelect(option)}
+    <!-- A column per texture: its tile, then its FB and WH versions, which
+         share its image, as tiles with a strip of it, cropped (in TF2, the
+         full image in a box the strip's height, which clips it). 18 tall, so
+         the popover fits the list in TF2. -->
+    {#snippet sprayTile(option: string, isVersion: boolean)}
+        {@const isSelected = values[setting.id] === option}
+        <button
+            class="menu-tile flex flex-col border-2 text-center text-u-9
+                {isSelected
+                ? 'border-dev-selected bg-dev-selected font-bold text-dev-on-selected'
+                : 'border-dev-control bg-dev-bg hover:bg-dev-hover hover:text-dev-on-hover'}"
+            data-selected={isSelected}
+            aria-pressed={isSelected}
+            onclick={() => handleSelect(option)}
+        >
+            <SprayThumb
+                id={setting.id}
+                {option}
+                class="w-full {isVersion ? 'h-18' : 'aspect-square'}"
+            />
+            <span
+                class="menu-tile-label flex grow items-center justify-center px-2 py-2 leading-tight wrap-anywhere"
             >
-                <SprayThumb id={setting.id} {option} class="aspect-square w-full" />
-                <span
-                    class="menu-tile-label flex grow items-center justify-center px-2 py-2 leading-tight wrap-anywhere"
-                >
-                    {option}
-                </span>
-            </button>
+                {option}
+            </span>
+        </button>
+    {/snippet}
+    <div class="grid w-max grid-cols-[repeat(4,--spacing(68))] items-start gap-2 p-3">
+        {#each sprayFamilies(setting.options.slice(1).map(String)) as { name, versions } (name)}
+            <div class="flex flex-col gap-2">
+                {@render sprayTile(name, false)}
+                {#each versions as version (version)}
+                    {@render sprayTile(version, true)}
+                {/each}
+            </div>
         {/each}
     </div>
 {:else if setting.type === "color" || setting.type === "speedoColor"}
