@@ -5,9 +5,10 @@
 
     // An sm_spray bind for each spray in jh_spraylist.cfg, like SprayBinds.
     // A texture's thumbnail (the Weapon Sprays swatch's 44) and name, then
-    // its bind, with its FB and WH binds under it: they share its image. A 44
-    // thumbnail and the longest bind (sm_spray WallhackLarge) don't fit side
-    // by side in 2 columns, so the binds are under the thumbnail and name.
+    // its bind, with its FB, WH and Lg binds under it: they share its image.
+    // A 44 thumbnail and the longest bind (sm_spray WallhackLarge) don't fit
+    // side by side in 2 columns, so the binds are under the thumbnail and
+    // name.
     const families = sprayFamilies(tempusSprayNames);
 </script>
 

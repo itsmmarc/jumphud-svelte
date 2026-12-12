@@ -672,16 +672,20 @@ export const tempusSprayNames = [
     "DevRedWH",
     "WallhackLarge",
     "Golly",
+    "GooseGang",
+    "GooseGangLg",
 ];
 
-/** The sprays with their own image, each with its FB and WH versions (which
- * share it) */
+/** The sprays with their own image, each with its FB, WH and Lg (large)
+ * versions (which share it) */
 export const sprayFamilies = (names: readonly string[]) =>
     names
-        .filter((n) => !/(FB|WH)$/.test(n))
+        .filter((n) => !/(FB|WH|Lg)$/.test(n))
         .map((name) => ({
             name,
-            versions: [name + "FB", name + "WH"].filter((v) => names.includes(v)),
+            versions: ["FB", "WH", "Lg"]
+                .map((v) => name + v)
+                .filter((v) => names.includes(v)),
         }));
 
 /** Sprays drawn without lighting (the FB ones) or through walls

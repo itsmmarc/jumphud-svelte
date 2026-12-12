@@ -12,13 +12,19 @@
     // In TF2, an ImagePanel with an UnlitGeneric copy of the spray's VMT in
     // vgui/logos/jh/settings/sprays (the decals are LightmappedGeneric, which
     // draws black in vgui). One without an image shows a quiet checkerboard.
-    type Props = { id: string; option: Value; class?: string };
-    let { id, option, class: className = "" }: Props = $props();
+    // strip: a picker's slim version tile, which shows the spray's own
+    // spray-strip-<name>.webp when it has one (the part worth seeing, where the
+    // middle of its image isn't). In TF2, <name>_strip.vmt.
+    type Props = { id: string; option: Value; strip?: boolean; class?: string };
+    let { id, option, strip = false, class: className = "" }: Props = $props();
 
     let name = $derived(
         option === "Default" ? tempusSprayDefaults[id] : String(option),
     );
-    let src = $derived(getPreviewImage("spray", name));
+    let src = $derived(
+        (strip && getPreviewImage("spray-strip", name)) ||
+            getPreviewImage("spray", name),
+    );
 
     // Fullbright and wallhack sprays get a badge in the top right corner.
     // In TF2, a label over the ImagePanel.

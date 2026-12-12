@@ -195,6 +195,7 @@
             <SprayThumb
                 id={setting.id}
                 {option}
+                strip={isVersion}
                 class="w-full {isVersion ? 'h-18' : 'aspect-square'}"
             />
             <span
