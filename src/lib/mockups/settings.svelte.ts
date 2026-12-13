@@ -34,6 +34,12 @@ type Base = {
      * already names them. Screen readers still get the label.
      */
     isLabelHidden?: boolean;
+    /**
+     * Only shows the row while another setting has this value. In TF2, that
+     * setting's alias would log a file that hides the row's panel, and Apply
+     * Changes would reload the menu.
+     */
+    shownWhen?: { id: string; value: Value };
 };
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
@@ -282,8 +288,12 @@ const heightoColors = (): Setting[] => [
  */
 const preciseSettings: Partial<Record<SpeedoOwner, Setting>> = {
     demoman: toggle("demomanPrecise", "Precise Horizontal Speedo"),
-    // TODO: not in the current HUD, which only has Precise for Demoman
-    bar: toggle("barPrecise", "Precise Horizontal Speedo"),
+    // TODO: not in the current HUD, which only has Precise for Demoman.
+    // Precise only changes Demoman's range, so it's hidden for Soldier.
+    bar: {
+        ...toggle("barPrecise", "Precise Horizontal Speedo"),
+        shownWhen: { id: "barClass", value: "Demoman" },
+    },
 };
 
 function colorGroups(owner: SpeedoOwner, speedos: string[]): Group[] {
@@ -868,6 +878,15 @@ const speedoSections: Section[] = [
                 id: "barSpeedos",
                 title: "Speedos",
                 settings: [
+                    // TODO: not in the current HUD, where the bars always use
+                    // Demoman's ranges. In TF2, it would log the #base of the
+                    // bars' color ranges and markers (see SpeedoBars).
+                    buttons(
+                        "barClass",
+                        "Class",
+                        ["Demoman", "Soldier"],
+                        "Demoman",
+                    ),
                     toggle("barHorizontal", "Horizontal Speedo", true),
                     toggle("barVertical", "Vertical Speedo", true),
                 ],

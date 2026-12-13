@@ -54,9 +54,11 @@ export function getSpeeds(
     if (sectionId === "soldier" || sectionId === "demoman") {
         speeds["Horizontal Speedo"] = sine(time, 20, 800, 1200);
     }
-    // Fills the bars smoothly
+    // Fills the bars smoothly. Soldier's horizontal bar has 1100 in the
+    // middle, so it's full at 2200.
     if (sectionId === "bars") {
-        speeds["Horizontal Speedo"] = sine(time, 6, 0, 1750);
+        const isSoldier = values.barClass === "Soldier";
+        speeds["Horizontal Speedo"] = sine(time, 6, 0, isSoldier ? 2200 : 1750);
         speeds["Vertical Speedo"] = sine(time, 6, 0, 2200);
     }
     return speeds;
@@ -81,7 +83,8 @@ function getRange(
         return speedo === "Vertical Speedo" ? undefined : horizontalSoldier;
     }
     if (speedo === "Horizontal Speedo") {
-        // Demoman and the bars each have their own Precise setting
+        // Demoman and the bars each have their own Precise setting. The bars
+        // only get here when their Class is Demoman.
         const isPrecise = values[`${owner}Precise`];
         return isPrecise ? horizontalPrecise : horizontalDemoman;
     }

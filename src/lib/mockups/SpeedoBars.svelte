@@ -1,7 +1,7 @@
 <script lang="ts">
     import { barKey, rainbowColor } from "./rainbow.svelte";
     import { cssColor, speedoModeId, values } from "./settings.svelte";
-    import { getSpeedColor, type Speeds } from "./speeds";
+    import { getSpeedColor, type PlayerClass, type Speeds } from "./speeds";
 
     // Fills its parent, which is 91 x 113 HUD units. Normally, the vertical bar
     // is on the left and the horizontal one along the bottom, making an L.
@@ -9,13 +9,15 @@
     type Props = { speeds: Speeds };
     let { speeds }: Props = $props();
 
-    // unitsPerSpeed is how much longer the fill gets as the speed goes up by 1
+    // unitsPerSpeed is how much longer the fill gets as the speed goes up by 1.
+    // Markers are where the targets are, in units along the bar.
     type BarInfo = {
         speedo: string;
         length: number;
         unitsPerSpeed: number;
         markers: number[];
     };
+    // The markers are the edges of Demoman's Good, 850 and 900
     const horizontal: BarInfo = {
         speedo: "Horizontal Speedo",
         length: 91,
@@ -28,14 +30,40 @@
         unitsPerSpeed: 180 / 3500,
         markers: [23.1, 56.6],
     };
-    // Fits the same length as the horizontal bar, with 1100 in the middle. The
-    // second marker is 0.67 wide, so it starts just before the middle.
+    // Fits the same length as the horizontal bar, with 1100 in the middle,
+    // under the crosshair. The second marker is 0.67 wide, so it starts just
+    // before the middle.
     const compactVertical: BarInfo = {
         speedo: "Vertical Speedo",
         length: 91,
         unitsPerSpeed: 45.5 / 1100,
         markers: [18.6, 45.17],
     };
+    // Soldier's 1100 target is in the middle too, under the crosshair, so it
+    // uses the compact vertical bar's scale (vspeedo_bar_h in TF2). Soldier's
+    // vertical speed has no range, so it's always Main, without markers, like
+    // Soldier's Vertical Speedo numbers.
+    const soldierHorizontal: BarInfo = {
+        ...compactVertical,
+        speedo: "Horizontal Speedo",
+        markers: [45.17],
+    };
+    const bars: Record<PlayerClass, BarInfo[]> = {
+        demoman: [horizontal, vertical, compactVertical],
+        soldier: [
+            soldierHorizontal,
+            { ...vertical, markers: [] },
+            { ...compactVertical, markers: [] },
+        ],
+    };
+
+    // In TF2, Class would choose the #base of the bars' color ranges
+    // (materials/speedo/colors/ranges), their sweetspot images and Soldier's
+    // horizontal bar material
+    let cls: PlayerClass = $derived(
+        values.barClass === "Soldier" ? "soldier" : "demoman",
+    );
+    let [horizontalBar, verticalBar, compactVerticalBar] = $derived(bars[cls]);
 
     let isCompact = $derived(values.barCompact === true);
     // The bars share a corner, so it's only drawn once
@@ -51,7 +79,7 @@
 <div class="relative size-full">
     {#if values.barHorizontal}
         <div class="absolute bottom-0 left-0 h-5 w-91">
-            {@render Bar(horizontal, false)}
+            {@render Bar(horizontalBar, false)}
         </div>
     {/if}
 
@@ -61,11 +89,11 @@
             class="absolute left-0 h-5 w-91
                 {values.barHorizontal ? 'bottom-7' : 'bottom-0'}"
         >
-            {@render Bar(compactVertical, false)}
+            {@render Bar(compactVerticalBar, false)}
         </div>
     {:else if values.barVertical}
         <div class="absolute bottom-0 left-0 h-113 w-5">
-            {@render Bar(vertical, true)}
+            {@render Bar(verticalBar, true)}
         </div>
     {/if}
 </div>
@@ -76,7 +104,7 @@
     {@const color =
         values[speedoModeId("bar", bar.speedo)] === "Rainbow"
         ? rainbowColor(barKey(bar.speedo))
-        : cssColor(getSpeedColor("bar", "demoman", bar.speedo, speed))}
+        : cssColor(getSpeedColor("bar", cls, bar.speedo, speed))}
     <!-- In an L, the horizontal bar's parts start after the corner. -->
     {@const start = isJoined && !isUpright ? 5 : 0}
 

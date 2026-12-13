@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { values } from "./settings.svelte";
+
     // Short versions of the current HUD's speedo info pages
     // (resource/ui/custom/#customization_menu/hud_customization_*_info.res),
     // under the preview while a speedo section is open. Like those pages, the
@@ -10,6 +12,13 @@
 
     type Props = { sectionId: string };
     let { sectionId }: Props = $props();
+
+    // The bars follow their Class setting
+    let key = $derived(
+        sectionId === "bars" && values.barClass === "Soldier"
+            ? "soldierBars"
+            : sectionId,
+    );
 
     const good = "text-m0re-green";
     const close = "text-m0re-blue";
@@ -105,12 +114,25 @@
                 ],
             },
         ],
+        soldierBars: [
+            {
+                title: "Sweetspots",
+                subtitle: "u/s",
+                rows: [
+                    {
+                        label: "Horizontal",
+                        values: [{ text: "1100", color: good }],
+                        note: "Rocket projectile speed",
+                    },
+                ],
+            },
+        ],
     };
 </script>
 
-{#if blocks[sectionId]}
+{#if blocks[key]}
     <div class="flex flex-col gap-10 p-6 text-u-10 text-dev-muted">
-        {#each blocks[sectionId] as block (block.title)}
+        {#each blocks[key] as block (block.title)}
             <div class="flex flex-col gap-2">
                 <h3 class="flex items-baseline gap-6">
                     <span

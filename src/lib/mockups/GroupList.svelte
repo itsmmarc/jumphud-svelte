@@ -4,7 +4,7 @@
     import SprayBinds from "./SprayBinds.svelte";
     import TempusSprayBinds from "./TempusSprayBinds.svelte";
     import Tags from "./Tags.svelte";
-    import { ui, type Group, type Setting } from "./settings.svelte";
+    import { ui, values, type Group, type Setting } from "./settings.svelte";
 
     /** sectionBroken: the whole section may not work on Linux. */
     type Props = { groups: Group[]; sectionBroken?: boolean };
@@ -13,6 +13,10 @@
     const isMarked = (group: Group, setting: Setting) =>
         ui.platform === "Linux" &&
         (sectionBroken || !!group.brokenOnLinux || !!setting.brokenOnLinux);
+
+    const isShown = (setting: Setting) =>
+        !setting.shownWhen ||
+        values[setting.shownWhen.id] === setting.shownWhen.value;
 </script>
 
 <!--
@@ -43,7 +47,7 @@
                 {group.intro}
             </p>
         {/if}
-        {#each group.settings as setting (setting.id)}
+        {#each group.settings.filter(isShown) as setting (setting.id)}
             <div class="relative">
                 {#if setting.type === "speedoColor"}
                     <SpeedoColorRow {setting} />
