@@ -394,6 +394,11 @@ const hudSections: Section[] = [
                 settings: [
                     toggle("closedCaptions", "Closed Captions", false),
                     toggle("playerModel", "Show Player Model"),
+                    toggle(
+                        "consoleLog",
+                        "Write console logs to tf/console.log",
+                        false,
+                    ),
                 ],
             },
             {
