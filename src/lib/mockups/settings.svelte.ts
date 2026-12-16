@@ -217,6 +217,7 @@ const tempusPositions = [
     "Bottom Right",
 ];
 const resolutions = [
+    "None", // no header lines: the plain top, what the HUD has until the first-run prompt picks one
     "2160p",
     "1440p",
     "1200p",
@@ -411,7 +412,7 @@ const hudSections: Section[] = [
                             "windowResolution",
                             "Resolution",
                             resolutions,
-                            "1080p",
+                            "None",
                         ),
                     ),
                 ],
