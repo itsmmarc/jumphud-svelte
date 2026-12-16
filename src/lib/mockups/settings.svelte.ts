@@ -178,10 +178,6 @@ const tagged = (tag: Tag, setting: Setting): Setting => ({
     ...setting,
     tags: [tag],
 });
-const brokenOnLinux = (setting: Setting): Setting => ({
-    ...setting,
-    brokenOnLinux: true,
-});
 const unlabeled = (setting: Setting): Setting => ({
     ...setting,
     isLabelHidden: true,
@@ -251,7 +247,6 @@ const speedoColor = (owner: SpeedoOwner, speedo: string): SpeedoColor => ({
     type: "speedoColor",
     id: speedoModeId(owner, speedo),
     label: speedo,
-    brokenOnLinux: true,
     default: "Dynamic",
     colorId: speedoStaticId(owner, speedo),
     dynamicIds:
@@ -304,7 +299,6 @@ function colorGroups(owner: SpeedoOwner, speedos: string[]): Group[] {
               {
                   id: "heightoColors",
                   title: "Heighto Dynamic Colors",
-                  brokenOnLinux: true,
                   settings: heightoColors(),
               },
           ]
@@ -322,7 +316,6 @@ function colorGroups(owner: SpeedoOwner, speedos: string[]): Group[] {
         {
             id: `${owner}Dynamic`,
             title: "Dynamic Colors",
-            brokenOnLinux: true,
             settings: dynamicColors(owner),
         },
         ...heighto,
@@ -461,7 +454,6 @@ const hudSections: Section[] = [
             {
                 id: "damage",
                 title: "Damage Indicator",
-                brokenOnLinux: true,
                 settings: [
                     gameColor(
                         "damageColor",
@@ -562,38 +554,27 @@ const worldSections: Section[] = [
                 settings: [
                     // tagged separately, because the section's title is too
                     // long to fit a tag
-                    brokenOnLinux(
-                        tagged(
-                            "Jump only",
-                            tiles(
-                                "luxels",
-                                "Luxels",
-                                ["Default", "Glass", "Clear"],
-                                "Default",
-                            ),
+                    tagged(
+                        "Jump only",
+                        tiles(
+                            "luxels",
+                            "Luxels",
+                            ["Default", "Glass", "Clear"],
+                            "Default",
                         ),
                     ),
-                    brokenOnLinux(
-                        tagged(
-                            "Jump only",
-                            tiles(
-                                "triggers",
-                                "Triggers",
-                                ["Default", "Hex"],
-                                "Hex",
-                            ),
+                    tagged(
+                        "Jump only",
+                        tiles(
+                            "triggers",
+                            "Triggers",
+                            ["Default", "Hex"],
+                            "Hex",
                         ),
                     ),
-                    brokenOnLinux(
-                        tagged(
-                            "Jump only",
-                            tiles(
-                                "tools",
-                                "Tools",
-                                ["Default", "Tile"],
-                                "Default",
-                            ),
-                        ),
+                    tagged(
+                        "Jump only",
+                        tiles("tools", "Tools", ["Default", "Tile"], "Default"),
                     ),
                 ],
             },
@@ -602,8 +583,6 @@ const worldSections: Section[] = [
     {
         id: "projectiles",
         title: "Projectiles",
-        // Includes Trails, which is the Draw Rocket Trails cvar
-        brokenOnLinux: true,
         groups: [
             {
                 id: "rockets",
@@ -650,9 +629,7 @@ const worldSections: Section[] = [
                 settings: [
                     toggle("drawWater", "Draw Water"),
                     toggle("drawWaterFog", "Draw Water Fog"),
-                    brokenOnLinux(
-                        toggle("drawWaterParticles", "Draw Water Particles"),
-                    ),
+                    toggle("drawWaterParticles", "Draw Water Particles"),
                 ],
             },
             {
@@ -765,11 +742,7 @@ const spraySections: Section[] = [
         groups: [
             {
                 id: "spraypaint",
-                settings: [
-                    brokenOnLinux(
-                        buttons("spraySize", "Size", sizes, "Medium"),
-                    ),
-                ],
+                settings: [buttons("spraySize", "Size", sizes, "Medium")],
                 info: "sprayBinds",
             },
         ],
@@ -907,9 +880,7 @@ const speedoSections: Section[] = [
                 settings: [
                     // TODO: not in the current HUD
                     toggle("barCompact", "Compact", false),
-                    brokenOnLinux(
-                        toggle("barTransparent", "Transparent", false),
-                    ),
+                    toggle("barTransparent", "Transparent", false),
                     toggle("barMarkers", "Markers"),
                     buttons(
                         "barBorders",
