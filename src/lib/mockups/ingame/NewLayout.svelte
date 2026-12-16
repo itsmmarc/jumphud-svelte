@@ -1,11 +1,12 @@
 <script lang="ts">
     import SlotPicker from "./SlotPicker.svelte";
+    import ThemedFriends from "./ThemedFriends.svelte";
     import ThemedHeader from "./ThemedHeader.svelte";
     import ThemedMenu from "./ThemedMenu.svelte";
     import ToolTile from "./ToolTile.svelte";
     import NotificationTag from "./NotificationTag.svelte";
     import type { ThemedLayout } from "./layouts";
-    import { ui } from "../settings.svelte";
+    import { ui, values } from "../settings.svelte";
     import { speedoRows, utilityRows } from "./tools.svelte";
 
     // The menu in a small window on the left, and every jump tool always
@@ -30,6 +31,11 @@
     </ThemedHeader>
     <ThemedMenu {onhudsettings} />
 </div>
+
+<!-- HUD Settings > General > Miscellaneous > Friends List -->
+{#if values.friendsList}
+    <ThemedFriends />
+{/if}
 
 <!--
     332 wide, centered, 12 from the bottom. Each group has a small heading.
