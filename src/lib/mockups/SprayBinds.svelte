@@ -3,6 +3,7 @@
     import CommandField from "./CommandField.svelte";
     import { rainbowSwatch } from "./rainbow.svelte";
     import { colorName } from "./settings.svelte";
+    import SprayBadge from "./SprayBadge.svelte";
 
     // Every +jh_spraypaint_<color> bind, under the Spraypaint section's
     // settings, with jh_spraylist.cfg's instructions. Each one is a command to
@@ -34,5 +35,14 @@
                 <CommandField command="+jh_spraypaint_{colorName(color)}" />
             </div>
         {/each}
+    </div>
+    <p class="text-u-10 leading-[1.25] text-dev-muted">
+        You can also bind fullbright and wallhack sprays as follows.
+    </p>
+    <div class="flex gap-2 text-u-10 leading-[1.25] text-dev-muted">
+        <SprayBadge kind="fullbright" compact />
+        <CommandField command="+jh_spraypaint_blueFB" />
+        <SprayBadge kind="wallhack" compact />
+        <CommandField command="+jh_spraypaint_blueWH" />
     </div>
 </div>

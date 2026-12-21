@@ -761,7 +761,7 @@ const spraySections: Section[] = [
         groups: [
             {
                 id: "tempusSprays",
-                intro: "/spray (sm_spray) uses one of these depending on which weapon you're holding",
+                intro: "/spray (sm_spray) uses one of these depending on which weapon you're holding.",
                 settings: [
                     tempusSpray(1, "Primary Spray"),
                     tempusSpray(2, "Secondary Spray"),
