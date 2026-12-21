@@ -6,7 +6,7 @@
     import NewLayout from "$lib/mockups/ingame/NewLayout.svelte";
     import HudButton from "$lib/mockups/ingame/HudButton.svelte";
     import HudPauseMenu from "$lib/mockups/ingame/HudPauseMenu.svelte";
-    import { font, u } from "$lib/mockups/ingame/hud";
+    import { u } from "$lib/mockups/ingame/hud";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { screenShapes, ui } from "$lib/mockups/settings.svelte";
 
@@ -32,8 +32,10 @@
         ui.picker = null;
     }
 
-    // TooltipPanel: 140 x 20, TransparentBlack, with its top-left corner at
-    // the cursor (from a screenshot). Every layout uses it.
+    // TooltipPanel, with its top-left corner at the cursor (from a
+    // screenshot). Every layout uses it. TF2 sizes it to TipLabel, and its
+    // border (Menu_Tooltip) draws the box 4 in from the sides and 6 from the
+    // top, so the shadow fits inside the panel.
     let screen: HTMLDivElement | undefined = $state();
     let tooltip: { text: string; x: number; y: number } | null = $state(null);
 
@@ -100,14 +102,15 @@
         />
 
         {#if tooltip}
+            <!-- Always Dev Keys: the HUD has one tooltip for every theme -->
             <div
                 class="tooltip pointer-events-none absolute z-40 flex items-center
-                    justify-center whitespace-nowrap"
-                style:left={u(tooltip.x)}
-                style:top={u(tooltip.y)}
-                style:width={u(140)}
+                    whitespace-nowrap"
+                data-theme="dev-keys"
+                style:left={u(tooltip.x + 4)}
+                style:top={u(tooltip.y + 6)}
                 style:height={u(20)}
-                style:font={font("HudFontSmallestBold")}
+                style:padding-inline={u(6)}
             >
                 {tooltip.text}
             </div>
@@ -161,8 +164,21 @@
         box-shadow: 0 0 0 1px var(--color-dev-line);
     }
 
+    /*
+     * Menu_Tooltip, an image border (make_menu_textures.py's tooltip): a 1-unit
+     * edge, a highlight inside its top, a gradient face and a soft shadow.
+     * Menu_Option_Small in Button_Icon.
+     */
     .tooltip {
-        background: rgb(0 0 0 / 0.78);
-        text-transform: uppercase;
+        border: var(--spacing) solid var(--edge);
+        background: linear-gradient(#2a2b24, var(--color-dev-bg));
+        box-shadow:
+            inset 0 1px rgb(255 255 255 / 0.08),
+            0 calc(var(--spacing) * 2) calc(var(--spacing) * 4)
+                rgb(0 0 0 / 0.55);
+        font-family: var(--font-menu);
+        font-size: calc(var(--spacing) * 9);
+        font-weight: 500;
+        color: var(--color-dev-text);
     }
 </style>
