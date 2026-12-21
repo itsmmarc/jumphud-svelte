@@ -388,15 +388,15 @@ const hudSections: Section[] = [
                 settings: [
                     toggle("closedCaptions", "Closed Captions", false),
                     toggle("playerModel", "Show Player Model"),
-                    {
-                        ...toggle("friendsList", "Friends List", false),
-                        note: "May cause performance issues",
-                    },
                     toggle(
                         "consoleLog",
                         "Write console logs to tf/console.log",
                         false,
                     ),
+                    {
+                        ...toggle("friendsList", "Friends List", false),
+                        note: "May cause performance issues",
+                    },
                 ],
             },
             {
@@ -494,6 +494,13 @@ const hudSections: Section[] = [
                     ),
                     color("pipeColor", "Main Color", "bg-m0re-blue"),
                     color("pipeFlash", "Flash Color", "bg-m0re-green"),
+                ],
+            },
+            {
+                id: "hotbar",
+                title: "Hotbar",
+                settings: [
+                    toggle("largeSaveloc", "Use Large Saveloc Hotbar", false),
                 ],
             },
         ],
