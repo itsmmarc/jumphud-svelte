@@ -18,8 +18,8 @@ export type InGameLayout = {
     targetId: { main: number; secondary: number };
     /**
      * Where a target ID's text is inside it: the top of the 18-tall name row,
-     * which the background ends with, and of the 20-tall data line below it,
-     * like the Übercharge.
+     * with the team colored line at the bottom of it, and of the 20-tall data
+     * text below it, like the Übercharge.
      */
     targetText: { nameTop: number; dataTop: number; dataSize: number };
     /** The middle of the column of four 18-tall slots */
@@ -36,10 +36,13 @@ export type InGameLayout = {
     };
     /**
      * Whether stickies, heads and killstreaks have a gray icon to the left of
-     * the number. Without it, they look like they do in the HUD now.
+     * the number. Their numbers are then left-aligned, so the gap is the same
+     * for any number of digits, and each `x` below is the number's left edge.
+     * Without this, they look like they do in the HUD now, and `x` is the
+     * number's middle.
      */
     countIcons: boolean;
-    /** The middle of the number */
+    /** `y` is the middle of the number. */
     stickies: { x: number; y: number };
     /**
      * The 4-tall main charge bar, in the middle: the sticky launcher's, the
@@ -50,10 +53,11 @@ export type InGameLayout = {
     charge: { wide: number; tops: number[] };
     /** The middle, and the tops of the four positions item meters can use */
     meters: { x: number; wide: number; tops: number[] };
-    /** The middle and top of the 25-tall number */
+    /** `y` is the top of the 25-tall number. */
     heads: { x: number; y: number };
     /**
-     * The middle of the number. Without this, it's in the bottom-left corner.
+     * `y` is the middle of the number. Without this, it's in the bottom-left
+     * corner.
      */
     killstreak?: { x: number; y: number };
 };
@@ -111,11 +115,13 @@ export const inGameLayouts: InGameLayout[] = [
             reserveSize: 32,
         },
         countIcons: true,
-        stickies: { x: 140, y: 315.5 },
+        // The icon starts level with a 1-digit clip
+        stickies: { x: 132, y: 315.5 },
         charge: { wide: 120, tops: [343] },
         meters: { x: 157, wide: 80, tops: [367, 374, 382, 389] },
-        heads: { x: -152, y: 363 },
+        // The icon starts level with a 3-digit health
+        heads: { x: -160, y: 363 },
         // As far above health as heads are below it
-        killstreak: { x: -152, y: 315.5 },
+        killstreak: { x: -160, y: 315.5 },
     },
 ];

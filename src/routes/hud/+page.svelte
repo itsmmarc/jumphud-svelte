@@ -68,6 +68,8 @@
         /** textinsetx */
         inset?: number;
         color?: string;
+        /** The font has "dropshadow" "1", instead of a shadow label */
+        dropshadow?: boolean;
     };
 </script>
 
@@ -82,10 +84,11 @@
     align = "center",
     inset = 0,
     color,
+    dropshadow = false,
 }: Label)}
     <div
         class="absolute flex items-center whitespace-nowrap
-            {color ? '' : 'shadowed'}"
+            {dropshadow ? 'font-dropshadow' : color ? '' : 'shadowed'}"
         style:left={x}
         style:top={u(y)}
         style:width={wide === undefined ? undefined : u(wide)}
@@ -109,29 +112,51 @@
     wide: number,
     tall: number,
     size: number,
+    align: "center" | "end" = "center",
 )}
     <div
-        class="icon shadowed absolute grid place-items-center
+        class="icon shadowed absolute grid items-center
             {layout.countIcons ? 'text-dev-muted' : ''}"
         data-part={name}
         style:left={x}
         style:top={u(y)}
         style:width={u(wide)}
         style:height={u(tall)}
+        style:justify-content={align}
         style:font-size={u(size * 0.941)}
     >
         {glyph}
     </div>
 {/snippet}
 
-<!-- An icon to the left of a centered count. It's far enough away for two
-     digits. x and y are the middle of the count. -->
-{#snippet countIcon(name: string, glyph: string, x: number, y: number)}
-    {@render icon(name, glyph, cx(x - 23), y - 7.5, 15, 15, 14)}
+<!-- A count with an icon to its left. The icon's box ends 3.5 before the number,
+     and every icon has the same empty space on its right. x is the number's left
+     edge, and y is its middle. -->
+{#snippet iconCount(
+    name: string,
+    glyph: string,
+    count: number,
+    x: number,
+    y: number,
+)}
+    {@render icon(`${name}Icon`, glyph, cx(x - 18.5), y - 7.5, 15, 15, 14, "end")}
+    {@render label({
+        name,
+        text: String(count),
+        x: cx(x),
+        y: y - 12.5,
+        wide: 30,
+        tall: 25,
+        size: 20,
+        align: "start",
+    })}
 {/snippet}
 
 <!-- targetid.res, 60 tall. TF2 centers it and fits it to the name. The
-     background starts 8 in, and ends at the bottom of the name row. -->
+     background starts 8 in. It's stretched to the panel's height, but only the
+     bottom 3 of its texture's 64 rows aren't empty, so it's a 2.8-tall line at
+     the bottom of the name row. JumpHUD sets tf_hud_target_id_alpha to 175,
+     but the line is about 48% opaque in a screenshot. -->
 {#snippet targetId(
     part: string,
     y: number,
@@ -147,8 +172,12 @@
         style:padding-left={u(xres(8) + 40)}
         style:padding-right={u(xres(7))}
     >
-        <div class="absolute top-0 right-0 left-8 {team} opacity-70"
-            style:height={u(layout.targetText.nameTop + 18)}
+        <div
+            class="absolute right-0 left-8 {team}"
+            data-part="{part}Line"
+            style:top={u(layout.targetText.nameTop + 18 - 2.8)}
+            style:height={u(2.8)}
+            style:opacity={0.48}
         ></div>
         {@render label({
             text: String(health),
@@ -341,22 +370,24 @@
     {#if isShown("stickies")}
         <!-- Sticky count -->
         {#if layout.countIcons}
-            {@render countIcon(
-                "stickiesIcon",
+            {@render iconCount(
+                "stickies",
                 "d",
+                8,
                 layout.stickies.x,
                 layout.stickies.y,
             )}
+        {:else}
+            {@render label({
+                name: "stickies",
+                text: "8",
+                x: cx(layout.stickies.x - 15),
+                y: layout.stickies.y - 10,
+                wide: 30,
+                tall: 20,
+                size: 20,
+            })}
         {/if}
-        {@render label({
-            name: "stickies",
-            text: "8",
-            x: cx(layout.stickies.x - 15),
-            y: layout.stickies.y - 10,
-            wide: 30,
-            tall: 20,
-            size: 20,
-        })}
     {/if}
 
     {#if isShown("charge")}
@@ -396,23 +427,24 @@
 
     {#if isShown("heads")}
         <!-- Heads. Revenge crits, organs and the Air Strike use it too. -->
-        {@render label({
-            name: "heads",
-            text: "4",
-            x: cx(layout.heads.x - 20),
-            y: layout.heads.y,
-            wide: 40,
-            tall: 25,
-            size: 20,
-        })}
         {#if layout.countIcons}
-            {@render countIcon(
-                "headsIcon",
+            {@render iconCount(
+                "heads",
                 "j",
+                4,
                 layout.heads.x,
                 layout.heads.y + 12.5,
             )}
         {:else}
+            {@render label({
+                name: "heads",
+                text: "4",
+                x: cx(layout.heads.x - 20),
+                y: layout.heads.y,
+                wide: 40,
+                tall: 25,
+                size: 20,
+            })}
             {@render label({
                 name: "headsLabel",
                 text: "HEADS",
@@ -468,24 +500,17 @@
         tall: 20,
         size: 13,
         align: "start",
+        dropshadow: true,
     })}
 
     {#if layout.killstreak}
-        {@render countIcon(
-            "streakIcon",
+        {@render iconCount(
+            "streak",
             "r",
+            15,
             layout.killstreak.x,
             layout.killstreak.y,
         )}
-        {@render label({
-            name: "streak",
-            text: "15",
-            x: cx(layout.killstreak.x - 20),
-            y: layout.killstreak.y - 12.5,
-            wide: 40,
-            tall: 25,
-            size: 20,
-        })}
     {:else}
         <!-- Killstreak: 50 x 18, in the bottom-left corner -->
         {@render icon("streakIcon", "r", u(0), 462, 16, 18, 16)}
