@@ -8,17 +8,24 @@
         type Speeds,
     } from "./speeds";
 
-    type Props = { cls: PlayerClass; font: string; speeds: Speeds };
-    let { cls, font, speeds }: Props = $props();
+    type Props = {
+        cls: PlayerClass;
+        font: string;
+        speeds: Speeds;
+        /** Shows these speedos instead of the ones in the settings. */
+        slots?: string[];
+    };
+    let { cls, font, speeds, slots: fixedSlots }: Props = $props();
 
     // The HUD's speedo panel is 52, 72 or 84 wide
     const widths: Record<string, number> = { Small: 52, Medium: 72, Large: 84 };
     let scale = $derived(widths[String(values[`${cls}Size`])] / 72);
 
     let slots = $derived(
-        (cls === "soldier" ? [1, 2, 3, 4] : [1, 2, 3]).map((n) =>
-            String(values[`${cls}${n}`]),
-        ),
+        fixedSlots ??
+            (cls === "soldier" ? [1, 2, 3, 4] : [1, 2, 3]).map((n) =>
+                String(values[`${cls}${n}`]),
+            ),
     );
 </script>
 

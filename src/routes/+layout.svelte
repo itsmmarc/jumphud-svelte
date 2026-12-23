@@ -5,17 +5,29 @@
     import { page } from "$app/state";
     import favicon from "$lib/assets/favicon.svg";
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
+    import { hideableParts, inGameLayouts } from "$lib/mockups/hudLayouts";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
-    // The pause menu (which opens HUD settings) and the HUD's control test bed
+    // The pause menu (which opens HUD settings), the HUD's control test bed and
+    // the whole in-game HUD
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
+        { href: "/hud", title: "In-game HUD" },
     ];
+
+    // The in-game HUD page has its own layouts to compare
+    let isHudPage = $derived(page.url.pathname === "/hud");
+
+    function handleTogglePart(id: string) {
+        ui.hudHidden = ui.hudHidden.includes(id)
+            ? ui.hudHidden.filter((hidden) => hidden !== id)
+            : [...ui.hudHidden, id];
+    }
 
     // Any click outside a picker and its control closes it, and still does
     // what it normally would. In TF2, this needs a Catch button behind the
@@ -88,91 +100,119 @@
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
             role="group"
-            aria-label="Pause menu layout"
+            aria-label={isHudPage ? "In-game HUD layout" : "Pause menu layout"}
         >
             <span class="px-6 text-dev-muted">Layout</span>
-            {#each pauseLayouts as pauseLayout (pauseLayout.id)}
-                {@const isCurrent = ui.pauseLayout === pauseLayout.id}
+            {#each isHudPage ? inGameLayouts : pauseLayouts as layout (layout.id)}
+                {@const isCurrent =
+                    layout.id === (isHudPage ? ui.hudLayout : ui.pauseLayout)}
                 <button
                     class="h-16 px-8
                         {isCurrent
                         ? 'bg-dev-text text-dev-bg'
                         : 'hover:bg-dev-line'}"
                     aria-pressed={isCurrent}
-                    onclick={() => (ui.pauseLayout = pauseLayout.id)}
+                    onclick={() => {
+                        if (isHudPage) ui.hudLayout = layout.id;
+                        else ui.pauseLayout = layout.id;
+                    }}
                 >
-                    {pauseLayout.title}
+                    {layout.title}
                 </button>
             {/each}
         </div>
 
-        <!-- Keeps any open picker open, so its theme can be compared too -->
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label="Theme"
-            data-keep-picker
-        >
-            <span class="px-6 text-dev-muted">Theme</span>
-            {#each themes as theme (theme.id)}
-                {@const isCurrent = ui.theme === theme.id}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => (ui.theme = theme.id)}
-                >
-                    {theme.title}
-                </button>
-            {/each}
-        </div>
+        {#if isHudPage}
+            <!-- In TF2, most of these depend on the class and weapon -->
+            <div
+                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+                role="group"
+                aria-label="Visible HUD elements"
+            >
+                <span class="px-6 text-dev-muted">Show</span>
+                {#each hideableParts as part (part.id)}
+                    {@const isShown = !ui.hudHidden.includes(part.id)}
+                    <button
+                        class="h-16 px-8
+                            {isShown
+                            ? 'bg-dev-text text-dev-bg'
+                            : 'hover:bg-dev-line'}"
+                        aria-pressed={isShown}
+                        onclick={() => handleTogglePart(part.id)}
+                    >
+                        {part.title}
+                    </button>
+                {/each}
+            </div>
+        {:else}
+            <!-- Keeps any open picker open, so its theme can be compared too -->
+            <div
+                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+                role="group"
+                aria-label="Theme"
+                data-keep-picker
+            >
+                <span class="px-6 text-dev-muted">Theme</span>
+                {#each themes as theme (theme.id)}
+                    {@const isCurrent = ui.theme === theme.id}
+                    <button
+                        class="h-16 px-8
+                            {isCurrent
+                            ? 'bg-dev-text text-dev-bg'
+                            : 'hover:bg-dev-line'}"
+                        aria-pressed={isCurrent}
+                        onclick={() => (ui.theme = theme.id)}
+                    >
+                        {theme.title}
+                    </button>
+                {/each}
+            </div>
 
-        <!-- TF2 shows the Notifications button only when there's one -->
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label="Notification"
-        >
-            <span class="px-6 text-dev-muted">Notification</span>
-            {#each [true, false] as hasNotification (hasNotification)}
-                {@const isCurrent = ui.hasNotification === hasNotification}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => (ui.hasNotification = hasNotification)}
-                >
-                    {hasNotification ? "Shown" : "Hidden"}
-                </button>
-            {/each}
-        </div>
+            <!-- TF2 shows the Notifications button only when there's one -->
+            <div
+                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+                role="group"
+                aria-label="Notification"
+            >
+                <span class="px-6 text-dev-muted">Notification</span>
+                {#each [true, false] as hasNotification (hasNotification)}
+                    {@const isCurrent = ui.hasNotification === hasNotification}
+                    <button
+                        class="h-16 px-8
+                            {isCurrent
+                            ? 'bg-dev-text text-dev-bg'
+                            : 'hover:bg-dev-line'}"
+                        aria-pressed={isCurrent}
+                        onclick={() => (ui.hasNotification = hasNotification)}
+                    >
+                        {hasNotification ? "Shown" : "Hidden"}
+                    </button>
+                {/each}
+            </div>
 
-        <!-- Linux shows the Broken on Linux tags, like [$LINUX] in TF2 -->
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label="Platform"
-            data-keep-picker
-        >
-            <span class="px-6 text-dev-muted">Platform</span>
-            {#each platforms as platform (platform)}
-                {@const isCurrent = ui.platform === platform}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => (ui.platform = platform)}
-                >
-                    {platform}
-                </button>
-            {/each}
-        </div>
+            <!-- Linux shows the Broken on Linux tags, like [$LINUX] in TF2 -->
+            <div
+                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+                role="group"
+                aria-label="Platform"
+                data-keep-picker
+            >
+                <span class="px-6 text-dev-muted">Platform</span>
+                {#each platforms as platform (platform)}
+                    {@const isCurrent = ui.platform === platform}
+                    <button
+                        class="h-16 px-8
+                            {isCurrent
+                            ? 'bg-dev-text text-dev-bg'
+                            : 'hover:bg-dev-line'}"
+                        aria-pressed={isCurrent}
+                        onclick={() => (ui.platform = platform)}
+                    >
+                        {platform}
+                    </button>
+                {/each}
+            </div>
+        {/if}
 
         <div
             class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"

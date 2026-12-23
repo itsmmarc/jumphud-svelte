@@ -1090,6 +1090,10 @@ type Ui = {
     screen: ScreenShape;
     /** An id from ingame/layouts.ts. Only for comparing. */
     pauseLayout: string;
+    /** An id from hudLayouts.ts, for the in-game HUD page. */
+    hudLayout: string;
+    /** Ids from hudLayouts.ts's hideableParts that are hidden on that page. */
+    hudHidden: string[];
     /**
      * Whether the player has a notification. TF2 shows the Notifications
      * button only then. Only for comparing.
@@ -1105,6 +1109,8 @@ export const ui: Ui = $state({
     needsRestart: false,
     screen: "16:9",
     pauseLayout: "bell",
+    hudLayout: "current",
+    hudHidden: [],
     hasNotification: true,
     platform: "Windows",
 });
