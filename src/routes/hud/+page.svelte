@@ -359,21 +359,34 @@
         })}
     {/if}
 
+    {#if isShown("charge")}
+        <!-- The main charge bar, without a name, in each position it can use -->
+        {#each layout.charge.tops as top (top)}
+            <div
+                class="absolute h-4 bg-white"
+                data-part="charge"
+                style:left={cx(-layout.charge.wide / 2)}
+                style:top={u(top)}
+                style:width={u(layout.charge.wide)}
+            ></div>
+        {/each}
+    {/if}
+
     <!-- Item meters: a 4-tall bar 1 below the top, with the name inside it -->
     {#each itemMeters as meter, i (meter)}
         {#if isShown(`meter${i}`)}
             <div
                 class="absolute h-4 bg-white"
                 data-part={meter}
-                style:left={cx(-layout.meters.wide / 2)}
+                style:left={cx(layout.meters.x - layout.meters.wide / 2)}
                 style:top={u(layout.meters.tops[i] + 1)}
                 style:width={u(layout.meters.wide)}
             ></div>
             {@render label({
                 text: meter,
-                x: cx(-70),
+                x: cx(layout.meters.x - layout.meters.wide / 2),
                 y: layout.meters.tops[i],
-                wide: 140,
+                wide: layout.meters.wide,
                 tall: 6,
                 size: 6,
                 color: "rgb(0 0 0 / 0.78)",

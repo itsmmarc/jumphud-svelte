@@ -7,9 +7,9 @@
  * a 32-character name makes them about 260 wide, so nothing else can share
  * their rows within 130 of the middle.
  *
- * Speedos, meters, heads and stickies can each be hidden, and the HUD can't
- * move the others to fill the gap. So Rayslike centers the speedos and meters, and
- * puts heads and stickies below health and ammo.
+ * Speedos, the charge bar, meters, heads and stickies can each be hidden, and the
+ * HUD can't move the others to fill the gap. So Rayslike centers the speedos and
+ * charge bar, and puts the rest above and below health and ammo.
  */
 export type InGameLayout = {
     id: string;
@@ -41,8 +41,15 @@ export type InGameLayout = {
     countIcons: boolean;
     /** The middle of the number */
     stickies: { x: number; y: number };
-    /** The tops of the four positions that item meters can use */
-    meters: { wide: number; tops: number[] };
+    /**
+     * The 4-tall main charge bar, in the middle: the sticky launcher's, the
+     * shield's or the bow's. Only one can show, because the first two are both
+     * secondaries. Each has its own panel, so `tops` has every position they
+     * use. The HUD hides the bow's now.
+     */
+    charge: { wide: number; tops: number[] };
+    /** The middle, and the tops of the four positions item meters can use */
+    meters: { x: number; wide: number; tops: number[] };
     /** The middle and top of the 25-tall number */
     heads: { x: number; y: number };
     /**
@@ -54,6 +61,7 @@ export type InGameLayout = {
 /** What the page can hide, to check how the rest looks without it */
 export const hideableParts = [
     { id: "speedos", title: "Speedos" },
+    { id: "charge", title: "Charge" },
     { id: "meter0", title: "Meter 1" },
     { id: "meter1", title: "2" },
     { id: "meter2", title: "3" },
@@ -82,17 +90,15 @@ export const inGameLayouts: InGameLayout[] = [
         },
         countIcons: false,
         stickies: { x: 0, y: 349 },
-        meters: { wide: 140, tops: [358, 365, 373, 380] },
+        // The shield's, then the sticky launcher's
+        charge: { wide: 140, tops: [359, 365] },
+        meters: { x: 0, wide: 140, tops: [358, 365, 373, 380] },
         heads: { x: 0, y: 394 },
     },
     {
-        // From rayshud: large numbers level with short meters between them, and
-        // the target IDs right below. The speedos take the space above the
-        // meters, where rayshud has the stickies, so those go below the ammo.
-        // Heads mirror them below health, just far enough out for long names.
         id: "rayslike",
         title: "Rayslike",
-        targetId: { main: 367, secondary: 399 },
+        targetId: { main: 352, secondary: 385 },
         // No empty space above the name, so it's 31 tall instead of 44
         targetText: { nameTop: 0, dataTop: 14, dataSize: 13 },
         speedos: { y: 294 },
@@ -105,8 +111,9 @@ export const inGameLayouts: InGameLayout[] = [
             reserveSize: 32,
         },
         countIcons: true,
-        stickies: { x: 140, y: 376 },
-        meters: { wide: 120, tops: [334, 341, 349, 356] },
+        stickies: { x: 140, y: 315.5 },
+        charge: { wide: 120, tops: [343] },
+        meters: { x: 157, wide: 80, tops: [367, 374, 382, 389] },
         heads: { x: -152, y: 363 },
         // As far above health as heads are below it
         killstreak: { x: -152, y: 315.5 },
