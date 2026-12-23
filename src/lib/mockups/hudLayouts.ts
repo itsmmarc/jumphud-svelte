@@ -2,14 +2,14 @@
  * In-game HUD layouts to compare on routes/hud, for Casual mode. Positions are
  * in TF2 units: x from the middle of the screen, and y from the top (480 tall).
  *
- * Current copies the HUD. The others leave room for all four speedos, and move
+ * Current copies the HUD. Rayslike leaves room for all four speedos, and moves
  * the target IDs further from the crosshair. TF2 always centers target IDs, and
  * a 32-character name makes them about 260 wide, so nothing else can share
  * their rows within 130 of the middle.
  *
  * Speedos, meters, heads and stickies can each be hidden, and the HUD can't
- * move the others to fill the gap. So the new layouts either center them or, for
- * heads, put them beside or below health, which is always visible.
+ * move the others to fill the gap. So Rayslike centers the speedos and meters, and
+ * puts heads and stickies below health and ammo.
  */
 export type InGameLayout = {
     id: string;
@@ -34,16 +34,22 @@ export type InGameLayout = {
         size: number;
         reserveSize: number;
     };
+    /**
+     * Whether stickies, heads and killstreaks have a gray icon to the left of
+     * the number. Without it, they look like they do in the HUD now.
+     */
+    countIcons: boolean;
     /** The middle of the number */
     stickies: { x: number; y: number };
     /** The tops of the four positions that item meters can use */
     meters: { wide: number; tops: number[] };
-    /** The middle and top of a 40 x 32 panel. */
+    /** The middle and top of the 25-tall number */
     heads: { x: number; y: number };
+    /**
+     * The middle of the number. Without this, it's in the bottom-left corner.
+     */
+    killstreak?: { x: number; y: number };
 };
-
-/** No empty space above the name, so a target ID is 31 tall instead of 44. */
-const compactText = { nameTop: 0, dataTop: 14, dataSize: 13 };
 
 /** What the page can hide, to check how the rest looks without it */
 export const hideableParts = [
@@ -74,83 +80,21 @@ export const inGameLayouts: InGameLayout[] = [
             size: 32,
             reserveSize: 20,
         },
+        countIcons: false,
         stickies: { x: 0, y: 349 },
         meters: { wide: 140, tops: [358, 365, 373, 380] },
         heads: { x: 0, y: 394 },
     },
     {
-        // From m0rehud's minmode: health and ammo on either side of short
-        // meters, which are centered on the numbers. The speedos keep their
-        // Jump mode position, and target IDs go below everything.
-        id: "minmode",
-        title: "1: Minmode",
-        targetId: { main: 385, secondary: 417 },
-        targetText: compactText,
-        speedos: { y: 294 },
-        health: { x: -84, y: 345, size: 32, align: "center" },
-        ammo: {
-            clipRight: 90,
-            reserveLeft: 95,
-            y: 345,
-            size: 32,
-            reserveSize: 20,
-        },
-        stickies: { x: 0, y: 372 },
-        meters: { wide: 100, tops: [334, 341, 349, 356] },
-        heads: { x: -126, y: 332.5 },
-    },
-    {
-        // From m0rehud's full layout: large numbers far apart, with the target
-        // IDs between them and the meters at the bottom. The numbers are 52
-        // tall instead of 58, and a bit wider apart, so long names fit.
-        id: "full",
-        title: "2: Full",
-        targetId: { main: 353, secondary: 385 },
-        targetText: compactText,
-        speedos: { y: 294 },
-        health: { x: -178, y: 375, size: 52, align: "center" },
-        ammo: {
-            clipRight: 188,
-            reserveLeft: 194,
-            y: 375,
-            size: 52,
-            reserveSize: 24,
-        },
-        stickies: { x: 0, y: 341 },
-        meters: { wide: 140, tops: [420, 427, 435, 442] },
-        heads: { x: -240, y: 362.5 },
-    },
-    {
-        // Other players above the crosshair, and you below it. Health,
-        // ammo and stickies are placed around the meters as in the current
-        // layout, 16 lower. Heads go right below the meters.
-        id: "spine",
-        title: "3: Spine",
-        targetId: { main: 160, secondary: 128 },
-        targetText: compactText,
-        speedos: { y: 294 },
-        health: { x: -66.5, y: 362, size: 32, align: "start" },
-        ammo: {
-            clipRight: 36,
-            reserveLeft: 46,
-            y: 362,
-            size: 32,
-            reserveSize: 20,
-        },
-        stickies: { x: 0, y: 365 },
-        meters: { wide: 140, tops: [374, 381, 389, 396] },
-        heads: { x: 0, y: 401 },
-    },
-    {
         // From rayshud: large numbers level with short meters between them, and
         // the target IDs right below. The speedos take the space above the
-        // meters, where rayshud has the stickies, so those go below. Rayshud
-        // puts heads below the ammo, but here they're below health, which is
-        // always visible, and just far enough out for long names.
-        id: "rayshud",
-        title: "4: Rayshud",
-        targetId: { main: 385, secondary: 417 },
-        targetText: compactText,
+        // meters, where rayshud has the stickies, so those go below the ammo.
+        // Heads mirror them below health, just far enough out for long names.
+        id: "rayslike",
+        title: "Rayslike",
+        targetId: { main: 367, secondary: 399 },
+        // No empty space above the name, so it's 31 tall instead of 44
+        targetText: { nameTop: 0, dataTop: 14, dataSize: 13 },
         speedos: { y: 294 },
         health: { x: -138, y: 345, size: 56, align: "center" },
         ammo: {
@@ -160,8 +104,11 @@ export const inGameLayouts: InGameLayout[] = [
             size: 56,
             reserveSize: 32,
         },
-        stickies: { x: 0, y: 372 },
+        countIcons: true,
+        stickies: { x: 140, y: 376 },
         meters: { wide: 120, tops: [334, 341, 349, 356] },
         heads: { x: -152, y: 363 },
+        // As far above health as heads are below it
+        killstreak: { x: -152, y: 315.5 },
     },
 ];

@@ -99,6 +99,37 @@
     </div>
 {/snippet}
 
+<!-- A m0rehud_icons glyph. It's in the settings menu's muted gray in layouts
+     with count icons, and white in the current HUD. -->
+{#snippet icon(
+    name: string,
+    glyph: string,
+    x: string,
+    y: number,
+    wide: number,
+    tall: number,
+    size: number,
+)}
+    <div
+        class="icon shadowed absolute grid place-items-center
+            {layout.countIcons ? 'text-dev-muted' : ''}"
+        data-part={name}
+        style:left={x}
+        style:top={u(y)}
+        style:width={u(wide)}
+        style:height={u(tall)}
+        style:font-size={u(size * 0.941)}
+    >
+        {glyph}
+    </div>
+{/snippet}
+
+<!-- An icon to the left of a centered count. It's far enough away for two
+     digits. x and y are the middle of the count. -->
+{#snippet countIcon(name: string, glyph: string, x: number, y: number)}
+    {@render icon(name, glyph, cx(x - 23), y - 7.5, 15, 15, 14)}
+{/snippet}
+
 <!-- targetid.res, 60 tall. TF2 centers it and fits it to the name. The
      background starts 8 in, and ends at the bottom of the name row. -->
 {#snippet targetId(
@@ -139,8 +170,10 @@
                     <div class="cell" style:font={mainFont}>{name}</div>
                 </div>
             </div>
+            <!-- TF2 sets this text itself, so it can't have a shadow label.
+                 Its font uses "dropshadow" "1" instead. -->
             <div
-                class="shadowed absolute left-0 flex h-20 items-center whitespace-nowrap"
+                class="font-dropshadow absolute left-0 flex h-20 items-center whitespace-nowrap"
                 style:top={u(
                     layout.targetText.dataTop - layout.targetText.nameTop + 8,
                 )}
@@ -307,6 +340,14 @@
 
     {#if isShown("stickies")}
         <!-- Sticky count -->
+        {#if layout.countIcons}
+            {@render countIcon(
+                "stickiesIcon",
+                "d",
+                layout.stickies.x,
+                layout.stickies.y,
+            )}
+        {/if}
         {@render label({
             name: "stickies",
             text: "8",
@@ -351,15 +392,24 @@
             tall: 25,
             size: 20,
         })}
-        {@render label({
-            name: "headsLabel",
-            text: "HEADS",
-            x: cx(layout.heads.x - 20),
-            y: layout.heads.y + 22,
-            wide: 40,
-            tall: 10,
-            size: 8,
-        })}
+        {#if layout.countIcons}
+            {@render countIcon(
+                "headsIcon",
+                "j",
+                layout.heads.x,
+                layout.heads.y + 12.5,
+            )}
+        {:else}
+            {@render label({
+                name: "headsLabel",
+                text: "HEADS",
+                x: cx(layout.heads.x - 20),
+                y: layout.heads.y + 22,
+                wide: 40,
+                tall: 10,
+                size: 8,
+            })}
+        {/if}
     {/if}
 
     <!-- Control points, with the middle one being captured by 2 players -->
@@ -407,25 +457,40 @@
         align: "start",
     })}
 
-    <!-- Killstreak: 50 x 18, in the bottom-left corner -->
-    <div
-        class="streak-icon shadowed absolute top-462 left-0 grid h-18 w-16 place-items-center"
-    >
-        r
-    </div>
-    {@render label({
-        text: "15",
-        x: u(16),
-        y: 461,
-        wide: 33,
-        tall: 18,
-        size: 20,
-        align: "start",
-    })}
+    {#if layout.killstreak}
+        {@render countIcon(
+            "streakIcon",
+            "r",
+            layout.killstreak.x,
+            layout.killstreak.y,
+        )}
+        {@render label({
+            name: "streak",
+            text: "15",
+            x: cx(layout.killstreak.x - 20),
+            y: layout.killstreak.y - 12.5,
+            wide: 40,
+            tall: 25,
+            size: 20,
+        })}
+    {:else}
+        <!-- Killstreak: 50 x 18, in the bottom-left corner -->
+        {@render icon("streakIcon", "r", u(0), 462, 16, 18, 16)}
+        {@render label({
+            name: "streak",
+            text: "15",
+            x: u(16),
+            y: 461,
+            wide: 33,
+            tall: 18,
+            size: 20,
+            align: "start",
+        })}
+    {/if}
 </div>
 
 <style>
-    /* The killstreak icon's font, from the HUD */
+    /* The icons' font, from the HUD */
     @font-face {
         font-family: "JH m0rehud Icons";
         src: url("../../lib/assets/fonts/m0rehud_icons.ttf");
@@ -457,6 +522,12 @@
             rgb(0 0 0 / 0.78);
     }
 
+    /* A scheme font's "dropshadow" is always 1 pixel, solid black and sharp.
+       This is its size at 1440p, where 1 unit is 3 pixels. */
+    .font-dropshadow {
+        text-shadow: calc(var(--spacing) / 3) calc(var(--spacing) / 3) 0 black;
+    }
+
     .chat {
         font:
             calc(var(--spacing) * 7) / 1.3 Verdana,
@@ -472,9 +543,8 @@
         text-align: center;
     }
 
-    .streak-icon {
+    .icon {
         font-family: "JH m0rehud Icons";
-        font-size: calc(var(--spacing) * 16 * 0.941);
         line-height: 1;
     }
 
