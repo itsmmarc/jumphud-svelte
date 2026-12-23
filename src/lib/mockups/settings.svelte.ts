@@ -511,6 +511,18 @@ const hudSections: Section[] = [
         tags: ["Casual only"],
         groups: [
             {
+                id: "casualLayout",
+                settings: [
+                    // Rayslike in hudLayouts.ts. It's off by default until it
+                    // replaces the current layout in a later version.
+                    toggle(
+                        "newCasualLayout",
+                        "BETA: New casual HUD layout",
+                        false,
+                    ),
+                ],
+            },
+            {
                 id: "scoreboard",
                 title: "Scoreboard",
                 settings: [
