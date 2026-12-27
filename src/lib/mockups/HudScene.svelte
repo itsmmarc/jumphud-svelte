@@ -258,8 +258,12 @@
             </div>
         </div>
         <div class="absolute top-372 left-1/2 flex -translate-1/2 items-center">
-            {#if sectionId === "jump" && values.stickyCount}
-                <div class="shadow-text mr-5 text-u-14">
+            {#if sectionId === "jumpDemoman" && values.stickyCount}
+                <!-- As while a sticky arms, like the sticky timer. White otherwise. -->
+                <div
+                    class="shadow-text mr-5 text-u-14"
+                    style:color={cssColor("stickyArmColor")}
+                >
                     <div style:font={mainFont}>3</div>
                 </div>
             {/if}
@@ -267,7 +271,7 @@
 
         {#if cls === "demoman"}
             <div class="absolute top-359 left-250 h-4 w-140 bg-black/25">
-                {#if sectionId === "general" || sectionId === "jump"}
+                {#if sectionId === "general" || sectionId?.startsWith("jump")}
                     <div class="h-full w-1/3 bg-white"></div>
                 {/if}
                 {#if values.chargeMarkers}
@@ -281,10 +285,60 @@
                 {/if}
             </div>
         {/if}
+        {#if sectionId === "jumpSoldier" && values.rocketTimer}
+            {@const vertical = values.rocketTimerStyle === "Vertical"}
+            <div
+                class="absolute bg-black/40
+                    {vertical
+                    ? 'top-229 left-333 h-22 w-2'
+                    : 'top-253 left-309 h-2 w-22'}"
+            >
+                <div
+                    class="absolute bottom-0 left-0
+                        {vertical ? 'h-[60%] w-full' : 'h-full w-[60%]'}"
+                    style:background={cssColor("rocketTimerColor")}
+                ></div>
+                <div
+                    class="absolute top-0 left-0
+                        {vertical ? 'h-1 w-full' : 'h-full w-1'}"
+                    style:background={cssColor("rocketTimerOutline")}
+                ></div>
+                <div
+                    class="absolute right-0 bottom-0
+                        {vertical ? 'h-1 w-full' : 'h-full w-1'}"
+                    style:background={cssColor("rocketTimerOutline")}
+                ></div>
+            </div>
+        {/if}
+        {#if sectionId === "jumpDemoman" && values.stickyTimer}
+            {@const vertical = values.stickyTimerStyle === "Vertical"}
+            <div
+                class="absolute bg-black/40
+                    {vertical
+                    ? 'top-229 left-333 h-22 w-2'
+                    : 'top-253 left-309 h-2 w-22'}"
+            >
+                <div
+                    class="absolute bottom-0 left-0
+                        {vertical ? 'h-[30%] w-full' : 'h-full w-[30%]'}"
+                    style:background={cssColor("stickyTimerColor")}
+                ></div>
+                <div
+                    class="absolute top-0 left-0
+                        {vertical ? 'h-1 w-full' : 'h-full w-1'}"
+                    style:background={cssColor("stickyTimerOutline")}
+                ></div>
+                <div
+                    class="absolute right-0 bottom-0
+                        {vertical ? 'h-1 w-full' : 'h-full w-1'}"
+                    style:background={cssColor("stickyTimerOutline")}
+                ></div>
+            </div>
+        {/if}
         <!-- With Charge Bar selected, only the normal charge bar is shown. -->
         {#if cls === "demoman" && values.pipeStyle === "Separate Bar"}
             <div class="absolute top-303 left-275 h-4 w-91 bg-black/25">
-                {#if sectionId === "jump"}
+                {#if sectionId === "jumpDemoman"}
                     <div
                         class="h-full w-[86%]"
                         style:background={cssColor("pipeColor")}

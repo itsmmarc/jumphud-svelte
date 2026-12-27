@@ -378,11 +378,6 @@ const hudSections: Section[] = [
                 settings: [buttons("teamStyle", "Style", ["Large", "Small"])],
             },
             {
-                id: "chargeBar",
-                title: "Sticky Charge Bar",
-                settings: [toggle("chargeMarkers", "Markers", false)],
-            },
-            {
                 id: "misc",
                 title: "Miscellaneous",
                 settings: [
@@ -431,24 +426,6 @@ const hudSections: Section[] = [
                         ["Clip Only", "Clip & Reserve"],
                         "Clip Only",
                     ),
-                    toggle("stickyCount", "Sticky Count"),
-                ],
-            },
-            {
-                id: "tempus",
-                title: "Tempus Panels",
-                settings: [
-                    grid(
-                        "tempusPosition",
-                        "Position",
-                        tempusPositions,
-                        "Middle Right",
-                    ),
-                    tagged(
-                        "Restart",
-                        toggle("tempusBackground", "Background", false),
-                    ),
-                    toggle("tempusSpeedoBg", "Tempus Speedo Background", false),
                 ],
             },
             {
@@ -483,6 +460,91 @@ const hudSections: Section[] = [
                 ],
             },
             {
+                id: "tempus",
+                title: "Tempus Panels",
+                settings: [
+                    grid(
+                        "tempusPosition",
+                        "Position",
+                        tempusPositions,
+                        "Middle Right",
+                    ),
+                    tagged(
+                        "Restart",
+                        toggle("tempusBackground", "Background", false),
+                    ),
+                    toggle("tempusSpeedoBg", "Tempus Speedo Background", false),
+                ],
+            },
+            {
+                id: "hotbar",
+                title: "Hotbar",
+                settings: [
+                    toggle("largeSaveloc", "Use Large Saveloc Hotbar", false),
+                ],
+            },
+        ],
+    },
+    {
+        id: "jumpSoldier",
+        title: "Jump Soldier",
+        tags: ["Jump only"],
+        groups: [
+            {
+                id: "rocketTimer",
+                title: "Rocket Firing Speed Timer",
+                settings: [
+                    toggle("rocketTimer", "Show Rocket Firing Speed Timer"),
+                    buttons(
+                        "rocketTimerStyle",
+                        "Style",
+                        ["Horizontal", "Vertical"],
+                        "Horizontal",
+                    ),
+                    color("rocketTimerColor", "Main Color", "bg-m0re-blue"),
+                    color("rocketTimerOutline", "Outline Color"),
+                ],
+            },
+        ],
+    },
+    {
+        id: "jumpDemoman",
+        title: "Jump Demoman",
+        tags: ["Jump only"],
+        groups: [
+            {
+                id: "chargeBar",
+                title: "Sticky Charge Bar",
+                settings: [toggle("chargeMarkers", "Markers", false)],
+            },
+            {
+                id: "stickyCount",
+                title: "Sticky Count",
+                settings: [
+                    toggle("stickyCount", "Show Sticky Count"),
+                    color(
+                        "stickyArmColor",
+                        "Sticky Arming Color",
+                        "bg-m0re-grey",
+                    ),
+                ],
+            },
+            {
+                id: "stickyTimer",
+                title: "Sticky Arm Timer",
+                settings: [
+                    toggle("stickyTimer", "Show Sticky Arm Timer"),
+                    buttons(
+                        "stickyTimerStyle",
+                        "Style",
+                        ["Horizontal", "Vertical"],
+                        "Horizontal",
+                    ),
+                    color("stickyTimerColor", "Main Color", "bg-m0re-blue"),
+                    color("stickyTimerOutline", "Outline Color"),
+                ],
+            },
+            {
                 id: "pipe",
                 title: "Pipe Timer",
                 settings: [
@@ -494,13 +556,6 @@ const hudSections: Section[] = [
                     ),
                     color("pipeColor", "Main Color", "bg-m0re-blue"),
                     color("pipeFlash", "Flash Color", "bg-m0re-green"),
-                ],
-            },
-            {
-                id: "hotbar",
-                title: "Hotbar",
-                settings: [
-                    toggle("largeSaveloc", "Use Large Saveloc Hotbar", false),
                 ],
             },
         ],

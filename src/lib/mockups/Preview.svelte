@@ -23,6 +23,8 @@
         fonts: { cls: "soldier", zoom: 1.6, centerY: 330 },
         general: { cls: "demoman" },
         jump: { cls: "demoman" },
+        jumpSoldier: { cls: "soldier" },
+        jumpDemoman: { cls: "demoman" },
         soldier: { cls: "soldier", zoom: 2, centerY: 300 },
         demoman: { cls: "demoman", zoom: 2, centerY: 300 },
         bars: { cls: "demoman", zoom: 2, centerY: 270 },

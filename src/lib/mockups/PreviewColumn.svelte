@@ -47,10 +47,10 @@
                 },
             ])}
         {/if}
-        <!-- What the Jump section's displays need, from jh_aliases.cfg: the
-             input display lights up from the +jh_* binds, and the pipe timer
-             starts from +jh_attack and hides on other slots from jh_slot2 and
-             jh_slot3. -->
+        <!-- What the Jump sections' displays need, from jh_aliases.cfg: the
+             input display lights up from the +jh_* binds, and the rocket,
+             sticky and pipe timers start from +jh_attack and stop on other
+             slots from jh_slot1, jh_slot2 and jh_slot3. -->
         {#if sectionId === "jump"}
             {@render Info([
                 {
@@ -59,10 +59,22 @@
                         "JumpHUD's movement and attack binds (+jh_forward, +jh_jump, +jh_attack, etc) must be used for your inputs to be displayed.",
                     ],
                 },
+            ])}
+        {:else if sectionId === "jumpSoldier"}
+            {@render Info([
                 {
-                    title: "Pipe Timer",
+                    title: "Rocket Firing Speed Timer",
                     lines: [
-                        "Attack must be bound to +jh_attack, and weapon slots to jh_slot1-3 so the bar activates when holding your grenade launcher.",
+                        "Attack must be bound to +jh_attack, and weapon slots to jh_slot1-3 so the bar activates when holding your rocket launcher.",
+                    ],
+                },
+            ])}
+        {:else if sectionId === "jumpDemoman"}
+            {@render Info([
+                {
+                    title: "Sticky Arm Timer, Pipe Timer, & Sticky Count Arm Color",
+                    lines: [
+                        "Attack must be bound to +jh_attack, and weapon slots to jh_slot1-3 so these activate when holding your sticky or grenade launcher.",
                     ],
                 },
             ])}
