@@ -40,6 +40,44 @@ export const fonts: Record<string, string> = {
         '700 1em "Sofia Sans Semi Condensed", sans-serif',
 };
 
+/**
+ * CenterPrintText, which the Tempus plugin's speedo uses, for each main font:
+ * its "tall" (a line's height), its em size and how far down the line its
+ * baseline is, in TF2 units. From the HUD's font_prim_*.res and the font files.
+ */
+export const centerPrint: Record<
+    string,
+    [tall: number, em: number, baseline: number]
+> = {
+    "Coolvetica Italic": [18, 15.6, 14.4],
+    "Coolvetica Regular Bold": [18, 15, 14.5],
+    Roboto: [18, 15, 14.3],
+    Renogare: [18, 12.86, 13.5],
+    Bahnschrift: [18, 15, 14.9],
+    Montserrat: [18, 14.77, 14.3],
+    HandelGothic: [18, 15.02, 14.5],
+    NK57: [18, 15, 14.7],
+    Poppins: [24, 13.62, 15.5],
+    Surface: [18, 18, 13.9],
+    Steelfish: [18, 15, 15.8],
+    Square: [18, 17.27, 14.5],
+    Eternal: [18, 14.75, 14.2],
+    Minecraft: [18, 15, 15],
+    TF2: [18, 17.08, 14.9],
+    Freeman: [18, 11.65, 13.9],
+    Comfortaa: [21, 12.99, 16.7],
+    "Space Grotesk": [21, 14.56, 16.7],
+    "Chivo Mono": [21, 13.43, 15.5],
+    Kodchasan: [21, 11.74, 14.7],
+    "Comic Sans": [18, 12.92, 14.2],
+    "IBM Plex Mono": [18, 13.85, 14.2],
+    "Bebas Neue": [18, 13.85, 13.2],
+    "IBM Plex Sans Condensed": [18, 13.85, 14.2],
+    "Inter Tight": [21, 14.74, 16.3],
+    "Roboto Condensed": [18, 15, 14.3],
+    "Sofia Sans Semi Condensed": [21, 16.03, 16.2],
+};
+
 const alphabetical = (list: string[]) =>
     [...list].sort((a, b) => a.localeCompare(b));
 

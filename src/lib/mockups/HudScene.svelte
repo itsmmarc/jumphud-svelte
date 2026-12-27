@@ -5,7 +5,7 @@
     import SpeedoBars from "./SpeedoBars.svelte";
     import SpeedoStack from "./SpeedoStack.svelte";
     import { previewBackground } from "./backgrounds";
-    import { fonts } from "./fonts";
+    import { centerPrint, fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
     import {
         barKey,
@@ -17,7 +17,14 @@
         updateRainbow,
     } from "./rainbow.svelte";
     import { toggles } from "./ingame/tools.svelte";
-    import { cssColor, speedoModeId, values } from "./settings.svelte";
+    import {
+        cssColor,
+        opacities,
+        speedoModeId,
+        tempusSpeedoBgTall,
+        tempusSpeedoBgTop,
+        values,
+    } from "./settings.svelte";
     import { getSpeeds, type PlayerClass } from "./speeds";
 
     // A 4:3 TF2 screen (640 x 480 units). Sizes and positions are from JumpHUD's
@@ -42,6 +49,14 @@
     let tempusX = $derived(tempus[1] === "Left" ? "left-5" : "right-5");
     let tempusY = $derived(
         { Top: "top-5", Middle: "bottom-140", Bottom: "bottom-5" }[tempus[0]],
+    );
+
+    // "2 Speedos" -> 2. Horizontal, vertical, then absolute, which matches them.
+    let tempusLines = $derived(parseInt(String(values.tempusSpeedoLines)));
+    let tempusTall = $derived(tempusSpeedoBgTall(tempusLines));
+    const tempusSpeeds = [520, 390, 650];
+    let [printTall, printEm, printBaseline] = $derived(
+        centerPrint[String(values.mainFont)],
     );
 
     // Separate in-game settings show and hide the numbers and bars. Only the
@@ -105,6 +120,14 @@
         animateColors(
             ["damageColor"],
             (id) => sectionId === "jump" && values[id] === "Rainbow",
+        ),
+    );
+
+    // A guess: the plugin has its own rainbow, which this copies the HUD's for
+    $effect(() =>
+        animateColors(
+            ["tempusSpeedoColor"],
+            (id) => sectionId === "tempusSpeedo" && values[id] === "Rainbow",
         ),
     );
 
@@ -193,14 +216,42 @@
             </div>
         </div>
 
-        {#if values.tempusSpeedoBg}
-            <!-- tempusspeedobg.res: 80 x 24, 91 below the middle, rounded,
-                 TransparentBlack (0 0 0 200). It's always there, and the Tempus
-                 speedo from the pause menu draws on it, in the Main Font. -->
+        {#if sectionId === "tempusSpeedo"}
+            <!-- The Tempus speedo, which only shows in its own section, on
+                 tempusspeedobg.res: 80 x 24, 91 below the middle by default.
+                 The section moves and resizes it, and sets its bgcolor_override
+                 and PaintBackgroundType (2 is rounded). The text starts 3 below
+                 the top, and some fonts' lines are taller than 18, so they can
+                 go past the bottom. -->
             <div
-                class="absolute top-319 left-280 grid h-24 w-80 place-items-center rounded-lg bg-black/78 text-u-12"
+                class="absolute left-280 w-80 pt-3
+                    {values.tempusSpeedoRounded ? 'rounded-lg' : ''}"
+                style:top="calc(var(--spacing) * {tempusSpeedoBgTop(
+                    Number(values.tempusSpeedoYoff),
+                    tempusTall,
+                )})"
+                style:height="calc(var(--spacing) * {tempusTall})"
+                style:background={values.tempusSpeedoBg
+                    ? `rgb(0 0 0 / ${opacities[String(values.tempusSpeedoOpacity)]})`
+                    : undefined}
+                style:color={cssColor("tempusSpeedoColor")}
             >
-                <div style:font={mainFont}>520</div>
+                {#each tempusSpeeds.slice(0, tempusLines) as speed (speed)}
+                    <!-- The empty box is as tall as the text above the
+                         baseline, so the text sits where TF2 puts it -->
+                    <div
+                        class="tempus-speed flex items-baseline justify-center"
+                        style:height="calc(var(--hud) * {printTall})"
+                        style:font-size="calc(var(--hud) * {printEm})"
+                    >
+                        <span
+                            style:height="calc(var(--hud) * {printBaseline})"
+                        ></span>
+                        <span style="font: {mainFont}; line-height: 0"
+                            >{speed}</span
+                        >
+                    </div>
+                {/each}
             </div>
         {/if}
 

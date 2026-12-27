@@ -890,3 +890,26 @@
     border-left: round(calc(var(--spacing) * 2), 1px) solid
         var(--danger-edge, rgb(189 59 61));
 }
+
+/* New's opacity slider (OpacitySlider): a track cut into the panel, and a light
+   thumb with a lit top and left and a dark bottom and right */
+[data-theme="dev-keys"] .step-slider {
+    .step-track {
+        background: linear-gradient(#0f100c, #1c1d17);
+        box-shadow:
+            inset 0 calc(var(--spacing) * 1) calc(var(--spacing) * 2)
+                rgb(0 0 0 / 0.7),
+            0 1px rgb(255 255 255 / 0.09);
+    }
+
+    .step-thumb {
+        border: 1px solid var(--edge);
+        border-radius: calc(var(--spacing) * 1.5);
+        background: linear-gradient(#f3f2e6, #b9b8a6);
+        box-shadow:
+            inset 1px 1px rgb(255 255 255 / 0.8),
+            inset -1px calc(var(--spacing) * -1) rgb(0 0 0 / 0.25),
+            0 calc(var(--spacing) * 1.5) calc(var(--spacing) * 2)
+                rgb(0 0 0 / 0.5);
+    }
+}

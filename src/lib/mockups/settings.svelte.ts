@@ -40,12 +40,18 @@ type Base = {
      * Changes would reload the menu.
      */
     shownWhen?: { id: string; value: Value };
+    /**
+     * Picking it runs its command straight away, so it doesn't need Apply
+     * Changes.
+     */
+    appliesNow?: boolean;
 };
 export type Toggle = Base & { type: "toggle"; default: boolean };
 /**
  * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
  * that shows a grid of characters from the crosshair font. "sprays" is a
  * thumbnail swatch whose popover has image tiles, like the color pickers.
+ * "opacity" is a slider of the HUD's black colors (see opacities).
  */
 type Control =
     | "buttons"
@@ -54,7 +60,8 @@ type Control =
     | "dropdown"
     | "fonts"
     | "glyphs"
-    | "sprays";
+    | "sprays"
+    | "opacity";
 export type Choice = Base & {
     type: "choice";
     control: Control;
@@ -78,6 +85,13 @@ export type Slider = Base & {
     type: "slider";
     min: number;
     max: number;
+    /** 1 if left out. The value shows as many decimals as this has. */
+    step?: number;
+    /**
+     * Not a cvar, so TF2 can't drag it. It has buttons instead, and changes
+     * once the HUD has reloaded (see StepperRow).
+     */
+    isStepped?: boolean;
     default: number;
 };
 /**
@@ -146,6 +160,7 @@ const dropdown = choice("dropdown");
 const fontList = choice("fonts");
 const glyphs = choice("glyphs");
 const sprayPicker = choice("sprays");
+const opacitySlider = choice("opacity");
 const slider = (
     id: string,
     label: string,
@@ -473,7 +488,6 @@ const hudSections: Section[] = [
                         "Restart",
                         toggle("tempusBackground", "Background", false),
                     ),
-                    toggle("tempusSpeedoBg", "Tempus Speedo Background", false),
                 ],
             },
             {
@@ -847,6 +861,18 @@ const spraySections: Section[] = [
 ];
 
 // Each class has its own size, rounding and shadows, like the current HUD's
+/** The HUD's black colors (colors_scheme.res) and how solid each one is */
+export const opacities: Record<string, number> = {
+    TransparentLightestBlack: 50 / 255,
+    TransparentLightBlack: 100 / 255,
+    TransparentMediumBlack: 150 / 255,
+    TransparentBlack: 200 / 255,
+    Black: 1,
+};
+
+/** The Tempus plugin's default sm_speedo_yoff */
+const defaultSpeedoYoff = 0.67;
+
 // Soldier and Demo pages. Rainbow is in each speedo's color.
 const speedoStyle = (cls: "soldier" | "demoman"): Setting[] => [
     buttons(`${cls}Size`, "Size", sizes, "Medium"),
@@ -967,7 +993,99 @@ const speedoSections: Section[] = [
             ...colorGroups("bar", barSpeedos),
         ],
     },
+    {
+        // The Tempus plugin's own speedo. The HUD can move and color it, and
+        // add a background.
+        //
+        // TODO: not in the current HUD, except for the background's toggle. In
+        // TF2, Position and Color would each save an alias to their own file
+        // and run it straight away. Each class in #jump_class_config and
+        // #tempus_speedo_config.cfg (which the hotbar's speedo buttons run)
+        // would run both files, instead of the config's own values.
+        id: "tempusSpeedo",
+        title: "Tempus Speedo",
+        tags: ["Jump only"],
+        hasPreset: true,
+        groups: [
+            {
+                id: "tempusSpeedo",
+                settings: [
+                    // Each value's alias runs sm_speedo_yoff, and logs the
+                    // background's ypos (see tempusSpeedoBgTop). Clicking the
+                    // preview or this row's buttons runs them.
+                    {
+                        ...slider(
+                            "tempusSpeedoYoff",
+                            "Vertical Position",
+                            0,
+                            1,
+                            defaultSpeedoYoff,
+                        ),
+                        step: 0.01,
+                        isStepped: true,
+                        note: "/speedo_yoff",
+                        appliesNow: true,
+                    },
+                    // Each color's alias runs sm_speedocustom with its RGB.
+                    // sm_speedorainbow has no arguments and only toggles, but
+                    // sm_speedocustom turns it off. So Rainbow's alias runs
+                    // sm_speedocustom first, and always ends with it on.
+                    {
+                        ...color("tempusSpeedoColor", "Color"),
+                        extras: ["Rainbow"],
+                        appliesNow: true,
+                    },
+                ],
+            },
+            {
+                id: "tempusSpeedoBackground",
+                title: "Background",
+                settings: [
+                    toggle("tempusSpeedoBg", "Tempus Speedo Background", false),
+                    // The menu can't tell which speedos the plugin is showing,
+                    // so the player picks how many to fit
+                    buttons("tempusSpeedoLines", "Height", [
+                        "1 Speedo",
+                        "2 Speedos",
+                        "3 Speedos",
+                    ]),
+                    toggle("tempusSpeedoRounded", "Rounded Corners"),
+                    opacitySlider(
+                        "tempusSpeedoOpacity",
+                        "Opacity",
+                        Object.keys(opacities),
+                        "TransparentBlack",
+                    ),
+                ],
+            },
+        ],
+    },
 ];
+
+/**
+ * How tall the Tempus speedo's background is, in TF2 units. The plugin can show
+ * horizontal, vertical and absolute speeds, one per line. tempusspeedobg.res is
+ * 24 for one, and each line adds 18, CenterPrintText's height in most fonts.
+ */
+export const tempusSpeedoBgTall = (lines: number) => 24 + (lines - 1) * 18;
+
+/**
+ * The top of the Tempus speedo's background, in TF2 units, for an
+ * sm_speedo_yoff value. The plugin's value is how far down the screen the top
+ * of its text is, from 0 to 1, so 0.01 is 4.8 units. tempusspeedobg.res is at
+ * 319 for the default, and grows down from there, since more lines go below the
+ * first. With its height, it stays on the screen, as the text does.
+ */
+export const tempusSpeedoBgTop = (yoff: number, tall?: number) => {
+    const top = 319 + (yoff - defaultSpeedoYoff) * 480;
+    return tall === undefined ? top : Math.min(Math.max(top, 0), 480 - tall);
+};
+
+/** The sm_speedo_yoff value, in steps of 0.01, that puts the top there */
+export const tempusSpeedoYoffAt = (top: number) => {
+    const yoff = defaultSpeedoYoff + (top - 319) / 480;
+    return Math.min(Math.max(Math.round(yoff * 100) / 100, 0), 1);
+};
 
 const hiddenSettings: Setting[] = [
     ...staticColors("soldier", soldierSpeedos.slice(1)),
@@ -1146,6 +1264,8 @@ type Ui = {
     picker: string | null;
     /** Also only for comparing. Reset All doesn't change it. */
     theme: Theme;
+    /** Whether the HUD is reloading after setAfterReload. */
+    isReloading: boolean;
     /** Whether any changes haven't been applied yet. */
     hasChanges: boolean;
     /**
@@ -1172,6 +1292,7 @@ type Ui = {
 export const ui: Ui = $state({
     picker: null,
     theme: "dev-keys",
+    isReloading: false,
     hasChanges: false,
     needsRestart: false,
     screen: "16:9",
@@ -1216,7 +1337,23 @@ export function setValue(id: string, value: Value) {
     values[id] = value;
     if (id in staticColorModes) values[staticColorModes[id]] = "Static";
     if (restartIds.has(id)) ui.needsRestart = true;
-    ui.hasChanges = true;
+    if (!getSetting(id)?.appliesNow) ui.hasChanges = true;
+}
+
+/** A guess at how long hud_reloadscheme takes. Not measured. */
+const RELOAD_MS = 400;
+
+/**
+ * Sets a value once the HUD has reloaded, as in TF2, for controls where the
+ * wait matters. The game freezes until then, so other clicks do nothing.
+ */
+export function setAfterReload(id: string, value: Value) {
+    if (ui.isReloading) return;
+    ui.isReloading = true;
+    setTimeout(() => {
+        setValue(id, value);
+        ui.isReloading = false;
+    }, RELOAD_MS);
 }
 
 /**
