@@ -15,6 +15,7 @@
     import { rainbowSwatch } from "./rainbow.svelte";
     import {
         colorName,
+        colorVar,
         setValue,
         sprayFamilies,
         tempusSprayDefaults,
@@ -130,7 +131,7 @@
                         style:background={extra === "Rainbow"
                             ? rainbowSwatch
                             : extra === "Default"
-                              ? `var(--color-${setting.defaultLook?.replace("bg-", "")})`
+                              ? colorVar(setting.defaultLook ?? "bg-m0re-white")
                               : undefined}
                         aria-hidden="true"
                     ></span>

@@ -72,6 +72,8 @@ export type Choice = Base & {
     /** Splits a font list under small headings. options has them all. */
     optionGroups?: { title: string; options: string[] }[];
 };
+/** A HUD color, or one that isn't in the HUD, like the Tempus plugin's. */
+export type Look = M0reColor | `rgb(${string})`;
 /** Choices some colors have before the standard colors. */
 export type ColorExtra = "Default" | "Rainbow" | "Disabled";
 export type Color = Base & {
@@ -79,7 +81,7 @@ export type Color = Base & {
     default: M0reColor | ColorExtra;
     extras?: ColorExtra[];
     /** What Default looks like in the preview. */
-    defaultLook?: M0reColor;
+    defaultLook?: Look;
 };
 export type Slider = Base & {
     type: "slider";
@@ -106,22 +108,7 @@ export type SpeedoColor = Base & {
     colorId: string;
     dynamicIds: string[];
 };
-/**
- * Buttons that can each be on or off. The value has the options that are on,
- * joined in order: "HV". In TF2, each button is a toggle of its own.
- */
-export type MultiToggle = Base & {
-    type: "multiToggle";
-    options: { id: string; name: string }[];
-    default: string;
-};
-export type Setting =
-    | Toggle
-    | Choice
-    | Color
-    | Slider
-    | SpeedoColor
-    | MultiToggle;
+export type Setting = Toggle | Choice | Color | Slider | SpeedoColor;
 export type Value = string | boolean | number;
 
 // A section or group's tags apply to everything in it
@@ -135,8 +122,6 @@ export type Group = {
     intro?: string;
     /** Text shown after the settings, like the spraypaint binds */
     info?: "sprayBinds" | "tempusSprayBinds";
-    /** A line of text below the settings, only while a setting has a value */
-    footnote?: { text: string; shownWhen: { id: string; value: Value } };
 };
 export type Section = {
     id: string;
@@ -196,7 +181,7 @@ const gameColor = (
     id: string,
     label: string,
     extras: ColorExtra[],
-    defaultLook: M0reColor,
+    defaultLook: Look,
 ): Color => ({
     type: "color",
     id,
@@ -204,21 +189,6 @@ const gameColor = (
     default: "Default",
     extras,
     defaultLook,
-});
-
-/** Which Tempus speedos a class turns on. With none on, it turns them off. */
-const classSpeedos = (id: string, label: string): MultiToggle => ({
-    type: "multiToggle",
-    id,
-    label,
-    options: [
-        { id: "H", name: "Horizontal" },
-        { id: "V", name: "Vertical" },
-        { id: "A", name: "Absolute" },
-    ],
-    default: "",
-    shownWhen: { id: "tempusClassSpeedos", value: true },
-    appliesNow: true,
 });
 
 const tagged = (tag: Tag, setting: Setting): Setting => ({
@@ -1043,10 +1013,9 @@ const speedoSections: Section[] = [
         // #tempus_speedo_config.cfg (which the hotbar's speedo buttons run)
         // would run both files, instead of the config's own values.
         //
-        // Position, Color and Class Speedos send nothing until they're
-        // changed, so they never override a player's own configs. Their files
-        // start empty, and Reset empties them again. Picking 0.67 by hand does
-        // save it.
+        // Position and Color send nothing until they're changed, so they never
+        // override a player's own configs. Their files start empty, and Reset
+        // empties them again. Picking 0.67 by hand does save it.
         id: "tempusSpeedo",
         title: "Tempus Speedo",
         tags: ["Jump only"],
@@ -1054,7 +1023,30 @@ const speedoSections: Section[] = [
         groups: [
             {
                 id: "tempusSpeedo",
+                title: "Speedo",
                 settings: [
+                    // Each color's alias runs sm_speedocustom with its RGB.
+                    // sm_speedorainbow has no arguments and only toggles, but
+                    // sm_speedocustom turns it off. So Rainbow's alias runs
+                    // sm_speedocustom first, and always ends with it on.
+                    // Default empties the file, so no color is sent. Its look
+                    // is the plugin's own color, only for the menu.
+                    {
+                        ...gameColor(
+                            "tempusSpeedoColor",
+                            "Color",
+                            ["Default", "Rainbow"],
+                            "rgb(255 50 50)",
+                        ),
+                        appliesNow: true,
+                    },
+                    // "additive" "1" on the CenterPrintText font, which adds
+                    // the text's color to what's behind it. Reloading the HUD
+                    // doesn't change it, only restarting the game does.
+                    tagged(
+                        "Restart",
+                        toggle("tempusSpeedoAdditive", "Additive Color", false),
+                    ),
                     // Each value's alias runs sm_speedo_yoff, and logs the
                     // background's ypos (see tempusSpeedoBgTop). Clicking the
                     // preview or this row's buttons runs them.
@@ -1071,56 +1063,13 @@ const speedoSections: Section[] = [
                         note: "/speedo_yoff",
                         appliesNow: true,
                     },
-                    // Each color's alias runs sm_speedocustom with its RGB.
-                    // sm_speedorainbow has no arguments and only toggles, but
-                    // sm_speedocustom turns it off. So Rainbow's alias runs
-                    // sm_speedocustom first, and always ends with it on.
-                    // Default empties the file, so no color is sent.
-                    {
-                        ...gameColor(
-                            "tempusSpeedoColor",
-                            "Color",
-                            ["Default", "Rainbow"],
-                            "bg-m0re-white",
-                        ),
-                        appliesNow: true,
-                    },
-                    // "additive" "1" on the CenterPrintText font, which adds
-                    // the text's color to what's behind it. Fonts only change
-                    // when the HUD reloads, so it needs Apply Changes.
-                    toggle("tempusSpeedoAdditive", "Additive Text", false),
                 ],
-            },
-            {
-                // The Soldier and Demoman files in #jump_class_config would
-                // run sm_hspeedo, sm_vspeedo and sm_aspeedo with 1 or 0. All
-                // three are sent, so the last class's speedos don't stay on.
-                // With the toggle off, nothing is sent.
-                id: "tempusClassSpeedos",
-                title: "Class Speedos",
-                settings: [
-                    {
-                        ...toggle(
-                            "tempusClassSpeedos",
-                            "Set on Class Switch",
-                            false,
-                        ),
-                        appliesNow: true,
-                    },
-                    classSpeedos("tempusSoldierSpeedos", "Soldier"),
-                    classSpeedos("tempusDemomanSpeedos", "Demoman"),
-                ],
-                // Always the same, because the menu can't read those files
-                footnote: {
-                    text: "Needs jh_soldier_config in tf/cfg/soldier.cfg and jh_demo_config in tf/cfg/demoman.cfg.",
-                    shownWhen: { id: "tempusClassSpeedos", value: true },
-                },
             },
             {
                 id: "tempusSpeedoBackground",
                 title: "Background",
                 settings: [
-                    toggle("tempusSpeedoBg", "Tempus Speedo Background", false),
+                    toggle("tempusSpeedoBg", "Show Background", false),
                     // The menu can't tell which speedos the plugin is showing,
                     // so the player picks how many to fit
                     buttons("tempusSpeedoLines", "Height", [
@@ -1474,7 +1423,9 @@ export function applyChanges() {
     ui.hasChanges = false;
 }
 
-const colorVar = (color: string) => `var(--color-${color.replace("bg-", "")})`;
+/** A HUD color's CSS variable. Other CSS colors stay as they are. */
+export const colorVar = (color: string) =>
+    color.startsWith("bg-") ? `var(--color-${color.slice(3)})` : color;
 
 /**
  * Default and Disabled show the game's own color. Rainbow only changes while a
