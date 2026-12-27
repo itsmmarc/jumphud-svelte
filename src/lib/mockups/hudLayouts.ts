@@ -100,6 +100,27 @@ export const inGameLayouts: InGameLayout[] = [
         heads: { x: 0, y: 394 },
     },
     {
+        id: "current-edit",
+        title: "Current Edit",
+        targetId: { main: 375, secondary: 405 },
+        targetText: { nameTop: 10, dataTop: 26, dataSize: 16 },
+        speedos: { y: 294 },
+        health: { x: -71.5, y: 346, size: 32, align: "start" },
+        ammo: {
+            clipRight: 41,
+            reserveLeft: 51,
+            y: 346,
+            size: 32,
+            reserveSize: 20,
+        },
+        countIcons: false,
+        stickies: { x: 0, y: 349 },
+        // The shield's, then the sticky launcher's
+        charge: { wide: 150, tops: [359, 365] },
+        meters: { x: 0, wide: 150, tops: [358, 365, 373, 380] },
+        heads: { x: -95, y: 330 },
+    },
+    {
         id: "rayslike",
         title: "Rayslike",
         targetId: { main: 352, secondary: 385 },
