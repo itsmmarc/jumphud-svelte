@@ -516,6 +516,7 @@ const hudSections: Section[] = [
                         "Horizontal",
                     ),
                     color("rocketTimerColor", "Main Color", "bg-m0re-blue"),
+                    color("rocketTimerFlash", "Flash Color", "bg-m0re-green"),
                     color("rocketTimerOutline", "Outline Color"),
                 ],
             },
@@ -536,6 +537,7 @@ const hudSections: Section[] = [
                 title: "Sticky Count",
                 settings: [
                     toggle("stickyCount", "Show Sticky Count"),
+                    toggle("stickyCountZero", "Show 0 Stickies", false),
                     color(
                         "stickyArmColor",
                         "Sticky Arming Color",
@@ -555,6 +557,7 @@ const hudSections: Section[] = [
                         "Horizontal",
                     ),
                     color("stickyTimerColor", "Main Color", "bg-m0re-blue"),
+                    color("stickyTimerFlash", "Flash Color", "bg-m0re-green"),
                     color("stickyTimerOutline", "Outline Color"),
                 ],
             },
@@ -562,14 +565,19 @@ const hudSections: Section[] = [
                 id: "pipe",
                 title: "Pipe Timer",
                 settings: [
+                    toggle("pipeTimer", "Show Pipe Timer"),
                     buttons(
                         "pipeStyle",
                         "Type",
-                        ["Disabled", "Charge Bar", "Separate Bar"],
-                        "Charge Bar",
+                        ["Crosshair Bar", "Charge Bar", "Separate Bar"],
+                        "Crosshair Bar",
                     ),
                     color("pipeColor", "Main Color", "bg-m0re-blue"),
                     color("pipeFlash", "Flash Color", "bg-m0re-green"),
+                    {
+                        ...color("pipeOutline", "Outline Color"),
+                        shownWhen: { id: "pipeStyle", value: "Crosshair Bar" },
+                    },
                 ],
             },
         ],

@@ -386,8 +386,24 @@
                 ></div>
             </div>
         {/if}
+        {#if sectionId === "jumpDemoman" && values.pipeTimer && values.pipeStyle === "Crosshair Bar"}
+            <div class="absolute top-257 left-309 h-2 w-22 bg-black/40">
+                <div
+                    class="absolute bottom-0 left-0 h-full w-[86%]"
+                    style:background={cssColor("pipeColor")}
+                ></div>
+                <div
+                    class="absolute top-0 left-0 h-full w-1"
+                    style:background={cssColor("pipeOutline")}
+                ></div>
+                <div
+                    class="absolute right-0 bottom-0 h-full w-1"
+                    style:background={cssColor("pipeOutline")}
+                ></div>
+            </div>
+        {/if}
         <!-- With Charge Bar selected, only the normal charge bar is shown. -->
-        {#if cls === "demoman" && values.pipeStyle === "Separate Bar"}
+        {#if cls === "demoman" && values.pipeTimer && values.pipeStyle === "Separate Bar"}
             <div class="absolute top-303 left-275 h-4 w-91 bg-black/25">
                 {#if sectionId === "jumpDemoman"}
                     <div
