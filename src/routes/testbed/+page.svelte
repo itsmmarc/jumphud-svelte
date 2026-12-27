@@ -75,6 +75,17 @@
             columns: 6,
         },
         {
+            type: "multiToggle",
+            id: "testMulti",
+            label: "Multi",
+            options: [
+                { id: "H", name: "Horizontal" },
+                { id: "V", name: "Vertical" },
+                { id: "A", name: "Absolute" },
+            ],
+            default: "HV",
+        },
+        {
             type: "slider",
             id: "testFov",
             label: "Viewmodel FOV (cvar)",

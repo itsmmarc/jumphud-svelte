@@ -14,9 +14,8 @@
         ui.platform === "Linux" &&
         (sectionBroken || !!group.brokenOnLinux || !!setting.brokenOnLinux);
 
-    const isShown = (setting: Setting) =>
-        !setting.shownWhen ||
-        values[setting.shownWhen.id] === setting.shownWhen.value;
+    const isShown = ({ shownWhen }: Pick<Setting, "shownWhen">) =>
+        !shownWhen || values[shownWhen.id] === shownWhen.value;
 </script>
 
 <!--
@@ -62,6 +61,13 @@
                 {/if}
             </div>
         {/each}
+        {#if group.footnote && isShown(group.footnote)}
+            <p
+                class="pt-2 pr-6 pb-4 pl-14 text-u-10 leading-[1.25] text-dev-muted"
+            >
+                {group.footnote.text}
+            </p>
+        {/if}
         {#if group.info === "sprayBinds"}
             <SprayBinds />
         {:else if group.info === "tempusSprayBinds"}

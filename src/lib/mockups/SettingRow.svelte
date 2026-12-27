@@ -15,6 +15,7 @@
         values,
         type Choice,
         type Color,
+        type MultiToggle,
         type Setting,
         type SpeedoColor,
     } from "./settings.svelte";
@@ -61,6 +62,18 @@
     /** How many decimals a slider's step has: 0.01 -> 2 */
     const decimals = (step = 1) => String(step).split(".")[1]?.length ?? 0;
     const units = (count: number) => `calc(var(--spacing) * ${count})`;
+
+    /** Turns one option on or off, and keeps the options in order */
+    function handleMultiToggle(item: MultiToggle, id: string) {
+        const isOn = (option: string) => String(value).includes(option);
+        setValue(
+            item.id,
+            item.options
+                .map((option) => option.id)
+                .filter((option) => isOn(option) !== (option === id))
+                .join(""),
+        );
+    }
 
     function handlePicker() {
         ui.picker = isOpen ? null : setting.id;
@@ -144,6 +157,33 @@
     >
         {@render Label()}
         <OpacitySlider {setting} name={fullName} />
+    </div>
+{:else if setting.type === "multiToggle"}
+    <div
+        class="menu-row flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+    >
+        {@render Label()}
+        <!-- Separate controls, because more than one can be on. Each is on its
+             own background tile. -->
+        <div class="flex gap-4" role="group" aria-label={fullName}>
+            {#each setting.options as option (option.id)}
+                {@const isOn = String(value).includes(option.id)}
+                <div
+                    class="menu-segments flex h-20 border border-dev-control bg-dev-bg font-medium text-dev-text"
+                    style:width={units(TILE - 4)}
+                >
+                    <button
+                        class="menu-option grow text-u-10
+                            {isOn
+                            ? 'bg-dev-selected font-bold text-dev-on-selected'
+                            : 'hover:bg-dev-hover hover:text-dev-on-hover'}"
+                        aria-pressed={isOn}
+                        onclick={() => handleMultiToggle(setting, option.id)}
+                        >{option.name}</button
+                    >
+                </div>
+            {/each}
+        </div>
     </div>
 {:else if setting.type === "slider" && setting.isStepped}
     <StepperRow {setting} name={fullName} label={Label} />

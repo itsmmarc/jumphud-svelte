@@ -243,6 +243,9 @@
                         class="tempus-speed flex items-baseline justify-center"
                         style:height="calc(var(--hud) * {printTall})"
                         style:font-size="calc(var(--hud) * {printEm})"
+                        style:mix-blend-mode={values.tempusSpeedoAdditive
+                            ? "plus-lighter"
+                            : undefined}
                     >
                         <span
                             style:height="calc(var(--hud) * {printBaseline})"

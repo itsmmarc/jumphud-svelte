@@ -106,7 +106,22 @@ export type SpeedoColor = Base & {
     colorId: string;
     dynamicIds: string[];
 };
-export type Setting = Toggle | Choice | Color | Slider | SpeedoColor;
+/**
+ * Buttons that can each be on or off. The value has the options that are on,
+ * joined in order: "HV". In TF2, each button is a toggle of its own.
+ */
+export type MultiToggle = Base & {
+    type: "multiToggle";
+    options: { id: string; name: string }[];
+    default: string;
+};
+export type Setting =
+    | Toggle
+    | Choice
+    | Color
+    | Slider
+    | SpeedoColor
+    | MultiToggle;
 export type Value = string | boolean | number;
 
 // A section or group's tags apply to everything in it
@@ -120,6 +135,8 @@ export type Group = {
     intro?: string;
     /** Text shown after the settings, like the spraypaint binds */
     info?: "sprayBinds" | "tempusSprayBinds";
+    /** A line of text below the settings, only while a setting has a value */
+    footnote?: { text: string; shownWhen: { id: string; value: Value } };
 };
 export type Section = {
     id: string;
@@ -187,6 +204,21 @@ const gameColor = (
     default: "Default",
     extras,
     defaultLook,
+});
+
+/** Which Tempus speedos a class turns on. With none on, it turns them off. */
+const classSpeedos = (id: string, label: string): MultiToggle => ({
+    type: "multiToggle",
+    id,
+    label,
+    options: [
+        { id: "H", name: "Horizontal" },
+        { id: "V", name: "Vertical" },
+        { id: "A", name: "Absolute" },
+    ],
+    default: "",
+    shownWhen: { id: "tempusClassSpeedos", value: true },
+    appliesNow: true,
 });
 
 const tagged = (tag: Tag, setting: Setting): Setting => ({
@@ -1010,6 +1042,11 @@ const speedoSections: Section[] = [
         // and run it straight away. Each class in #jump_class_config and
         // #tempus_speedo_config.cfg (which the hotbar's speedo buttons run)
         // would run both files, instead of the config's own values.
+        //
+        // Position, Color and Class Speedos send nothing until they're
+        // changed, so they never override a player's own configs. Their files
+        // start empty, and Reset empties them again. Picking 0.67 by hand does
+        // save it.
         id: "tempusSpeedo",
         title: "Tempus Speedo",
         tags: ["Jump only"],
@@ -1038,12 +1075,46 @@ const speedoSections: Section[] = [
                     // sm_speedorainbow has no arguments and only toggles, but
                     // sm_speedocustom turns it off. So Rainbow's alias runs
                     // sm_speedocustom first, and always ends with it on.
+                    // Default empties the file, so no color is sent.
                     {
-                        ...color("tempusSpeedoColor", "Color"),
-                        extras: ["Rainbow"],
+                        ...gameColor(
+                            "tempusSpeedoColor",
+                            "Color",
+                            ["Default", "Rainbow"],
+                            "bg-m0re-white",
+                        ),
                         appliesNow: true,
                     },
+                    // "additive" "1" on the CenterPrintText font, which adds
+                    // the text's color to what's behind it. Fonts only change
+                    // when the HUD reloads, so it needs Apply Changes.
+                    toggle("tempusSpeedoAdditive", "Additive Text", false),
                 ],
+            },
+            {
+                // The Soldier and Demoman files in #jump_class_config would
+                // run sm_hspeedo, sm_vspeedo and sm_aspeedo with 1 or 0. All
+                // three are sent, so the last class's speedos don't stay on.
+                // With the toggle off, nothing is sent.
+                id: "tempusClassSpeedos",
+                title: "Class Speedos",
+                settings: [
+                    {
+                        ...toggle(
+                            "tempusClassSpeedos",
+                            "Set on Class Switch",
+                            false,
+                        ),
+                        appliesNow: true,
+                    },
+                    classSpeedos("tempusSoldierSpeedos", "Soldier"),
+                    classSpeedos("tempusDemomanSpeedos", "Demoman"),
+                ],
+                // Always the same, because the menu can't read those files
+                footnote: {
+                    text: "Needs jh_soldier_config in tf/cfg/soldier.cfg and jh_demo_config in tf/cfg/demoman.cfg.",
+                    shownWhen: { id: "tempusClassSpeedos", value: true },
+                },
             },
             {
                 id: "tempusSpeedoBackground",
