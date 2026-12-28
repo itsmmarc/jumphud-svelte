@@ -84,8 +84,7 @@
                 {
                     title: "Vertical Position",
                     lines: [
-                        "Click the preview to move the speedo, use the buttons to adjust it.",
-                        "The selected value is run on spawn, when the Tempus speedo hotbar buttons are pressed, and used to align the HUD's Tempus speedo background",
+                        "Click the preview to move the speedo and background.",
                     ],
                 },
             ])}

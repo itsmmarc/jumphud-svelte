@@ -94,7 +94,10 @@ export type Slider = Base & {
      * once the HUD has reloaded (see StepperRow).
      */
     isStepped?: boolean;
-    default: number;
+    /** "Default" is for stepped sliders that aren't set until one is picked. */
+    default: number | "Default";
+    /** Where the preview and the buttons start while it's "Default". */
+    startsAt?: number;
 };
 /**
  * A speedo's color: "Dynamic", "Rainbow" or "Static". colorId is its static
@@ -1022,6 +1025,12 @@ const speedoSections: Section[] = [
         hasPreset: true,
         groups: [
             {
+                // Its own group, so the text is above the Speedo heading
+                id: "tempusSpeedoIntro",
+                intro: "After you pick a color and vertical position, the hud will automatically set them every time you spawn using /speedocustom and /speedo_yoff.",
+                settings: [],
+            },
+            {
                 id: "tempusSpeedo",
                 title: "Speedo",
                 settings: [
@@ -1045,7 +1054,7 @@ const speedoSections: Section[] = [
                     // doesn't change it, only restarting the game does.
                     tagged(
                         "Restart",
-                        toggle("tempusSpeedoAdditive", "Additive Color", false),
+                        toggle("tempusSpeedoAdditive", "Additive Color"),
                     ),
                     // Each value's alias runs sm_speedo_yoff, and logs the
                     // background's ypos (see tempusSpeedoBgTop). Clicking the
@@ -1058,6 +1067,10 @@ const speedoSections: Section[] = [
                             1,
                             defaultSpeedoYoff,
                         ),
+                        // Shows -- until a position is picked, since the HUD
+                        // sends nothing and can't know the plugin's value
+                        default: "Default",
+                        startsAt: defaultSpeedoYoff,
                         step: 0.01,
                         isStepped: true,
                         note: "/speedo_yoff",
@@ -1219,6 +1232,14 @@ const allSettings = [
 export const getPage = (id: string) => pages.find((p) => p.id === id)!;
 
 export const getSetting = (id: string) => allSettings.find((s) => s.id === id);
+
+/** A slider's value, or where it starts if none has been picked. */
+export function sliderNumber(id: string) {
+    const setting = getSetting(id);
+    return values[id] === "Default" && setting?.type === "slider"
+        ? (setting.startsAt ?? setting.min)
+        : Number(values[id]);
+}
 
 /** Says what a setting belongs to, since labels like "Color" repeat. */
 export function getSettingContext(id: string) {

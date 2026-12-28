@@ -21,6 +21,7 @@
         cssColor,
         opacities,
         speedoModeId,
+        sliderNumber,
         tempusSpeedoBgTall,
         tempusSpeedoBgTop,
         values,
@@ -227,7 +228,7 @@
                 class="absolute left-280 w-80 pt-3
                     {values.tempusSpeedoRounded ? 'rounded-lg' : ''}"
                 style:top="calc(var(--spacing) * {tempusSpeedoBgTop(
-                    Number(values.tempusSpeedoYoff),
+                    sliderNumber("tempusSpeedoYoff"),
                     tempusTall,
                 )})"
                 style:height="calc(var(--spacing) * {tempusTall})"

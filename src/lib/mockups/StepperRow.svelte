@@ -1,6 +1,11 @@
 <script lang="ts">
     import type { Snippet } from "svelte";
-    import { setAfterReload, values, type Slider } from "./settings.svelte";
+    import {
+        setAfterReload,
+        sliderNumber,
+        values,
+        type Slider,
+    } from "./settings.svelte";
 
     // For sliders that aren't cvars (isStepped). TF2 can't drag those, so they
     // have buttons that change the value by 0.1 or 0.01 instead. The Tempus
@@ -11,7 +16,8 @@
     type Props = { setting: Slider; name: string; label: Snippet };
     let { setting, name, label }: Props = $props();
 
-    let value = $derived(Number(values[setting.id]));
+    let isUnset = $derived(values[setting.id] === "Default");
+    let value = $derived(sliderNumber(setting.id));
 
     function handleStep(change: number) {
         // Whole hundredths, so adding 0.01 doesn't drift
@@ -32,8 +38,15 @@
         {@render Step(-0.01, "−.01")}
         <span
             class="w-30 text-center text-u-14 font-bold text-dev-text"
-            aria-live="polite">{value.toFixed(2)}</span
+            aria-live="polite"
         >
+            {#if isUnset}
+                <span aria-hidden="true">-.--</span>
+                <span class="sr-only">Not set</span>
+            {:else}
+                {value.toFixed(2)}
+            {/if}
+        </span>
         {@render Step(0.01, "+.01")}
         {@render Step(0.1, "+.10")}
     </div>
@@ -42,7 +55,11 @@
 {#snippet Step(change: number, text: string)}
     <button
         class="menu-button h-20 w-28 border border-dev-control bg-dev-bg text-u-10 font-medium whitespace-nowrap text-dev-text"
-        aria-label="{name}, {change > 0 ? 'add' : 'subtract'} {Math.abs(change)}"
-        onclick={() => handleStep(change)}>{text}</button
+        aria-label="{name}, {change > 0 ? 'add' : 'subtract'} {Math.abs(
+            change,
+        )}"
+        onclick={() => handleStep(change)}
     >
+        {text}
+    </button>
 {/snippet}
