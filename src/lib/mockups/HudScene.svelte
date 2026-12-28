@@ -158,21 +158,6 @@
         style:--center-y={centerY}
         style:background-image="url({previewBackground})"
     >
-        <div class="absolute top-6 left-8 flex items-center gap-5">
-            <svg
-                class="size-15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="3"
-                aria-hidden="true"
-            >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 6v7l3 3" />
-            </svg>
-            <div class="text-u-18"><div style:font={mainFont}>81</div></div>
-        </div>
-
         {#if sectionId === "general"}
             <!-- Cropped, because the image has a gray background below it -->
             <div
