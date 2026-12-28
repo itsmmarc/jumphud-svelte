@@ -5,6 +5,8 @@
     import StepperRow from "./StepperRow.svelte";
     import Tags from "./Tags.svelte";
     import { crosshairFont, fonts } from "./fonts";
+    import ToolTile from "./ingame/ToolTile.svelte";
+    import { tempusSpeedoTools } from "./ingame/tools.svelte";
     import { getPreviewImage } from "./previewImages";
     import { rainbowSwatch } from "./rainbow.svelte";
     import {
@@ -17,6 +19,7 @@
         type Color,
         type Setting,
         type SpeedoColor,
+        type SpeedoToggles,
     } from "./settings.svelte";
 
     // SpeedoColorRow shows speedo colors
@@ -61,6 +64,18 @@
     /** How many decimals a slider's step has: 0.01 -> 2 */
     const decimals = (step = 1) => String(step).split(".")[1]?.length ?? 0;
     const units = (count: number) => `calc(var(--spacing) * ${count})`;
+
+    /** Turns one speedo on or off, and keeps the letters in order */
+    function handleSpeedo(item: SpeedoToggles, letter: string) {
+        const isOn = (other: string) => String(value).includes(other);
+        setValue(
+            item.id,
+            tempusSpeedoTools
+                .map((tool) => tool.label)
+                .filter((other) => isOn(other) !== (other === letter))
+                .join(""),
+        );
+    }
 
     function handlePicker() {
         ui.picker = isOpen ? null : setting.id;
@@ -144,6 +159,31 @@
     >
         {@render Label()}
         <OpacitySlider {setting} name={fullName} />
+    </div>
+{:else if setting.type === "speedoToggles"}
+    <div
+        class="menu-row flex h-24 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+    >
+        {@render Label()}
+        <!-- The hotbar's buttons, one background tile wide -->
+        <div
+            class="menu-segments grid h-20 shrink-0 grid-cols-3 gap-px border border-dev-control bg-dev-control"
+            style:width={units(TILE - 4)}
+            role="group"
+            aria-label={fullName}
+        >
+            {#each tempusSpeedoTools as tool (tool.id)}
+                <ToolTile
+                    {tool}
+                    size={15}
+                    saved={{
+                        isOn: String(value).includes(tool.label),
+                        name: `${fullName}, ${tool.name}`,
+                        onpress: () => handleSpeedo(setting, tool.label),
+                    }}
+                />
+            {/each}
+        </div>
     </div>
 {:else if setting.type === "slider" && setting.isStepped}
     <StepperRow {setting} name={fullName} label={Label} />

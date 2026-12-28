@@ -157,6 +157,11 @@ export const speedoRows: Tool[][] = [
     ],
 ];
 
+/** The Tempus speedos' H, V and A buttons, without Off */
+export const tempusSpeedoTools = speedoRows[1].filter(
+    (tool) => tool.kind === "server",
+);
+
 // The new Utilities section uses the tile icon fonts (see hud.ts), in the
 // hotbar's order: Map Text leads the first row and Tempus HUD ends it, and
 // Full Bright and Show Triggers have swapped places. The Old layout

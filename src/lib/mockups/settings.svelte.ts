@@ -41,8 +41,8 @@ type Base = {
      */
     shownWhen?: { id: string; value: Value };
     /**
-     * Picking it runs its command straight away, so it doesn't need Apply
-     * Changes.
+     * Picking it runs its command straight away, or saves it for the next
+     * spawn, so it doesn't need Apply Changes.
      */
     appliesNow?: boolean;
 };
@@ -111,7 +111,18 @@ export type SpeedoColor = Base & {
     colorId: string;
     dynamicIds: string[];
 };
-export type Setting = Toggle | Choice | Color | Slider | SpeedoColor;
+/**
+ * Which Tempus speedos are on, as their letters in order: "HV". In TF2, each
+ * letter is a toggle of its own.
+ */
+export type SpeedoToggles = Base & { type: "speedoToggles"; default: string };
+export type Setting =
+    | Toggle
+    | Choice
+    | Color
+    | Slider
+    | SpeedoColor
+    | SpeedoToggles;
 export type Value = string | boolean | number;
 
 // A section or group's tags apply to everything in it
@@ -883,6 +894,9 @@ export const opacities: Record<string, number> = {
     Black: 1,
 };
 
+/** The Tempus background's heights, for one, two or three speedos */
+const tempusHeights = ["1 Speedo", "2 Speedos", "3 Speedos"];
+
 /** The Tempus plugin's default sm_speedo_yoff */
 const defaultSpeedoYoff = 0.67;
 
@@ -1018,7 +1032,8 @@ const speedoSections: Section[] = [
         //
         // Position and Color send nothing until they're changed, so they never
         // override a player's own configs. Their files start empty, and Reset
-        // empties them again. Picking 0.67 by hand does save it.
+        // empties them again. Picking 0.67 by hand does save it. The speedos
+        // to enable on spawn send nothing either, until they're turned on.
         id: "tempusSpeedo",
         title: "Tempus Speedo",
         tags: ["Jump only"],
@@ -1076,6 +1091,28 @@ const speedoSections: Section[] = [
                         note: "/speedo_yoff",
                         appliesNow: true,
                     },
+                    // Every class's file in #jump_class_config would run
+                    // sm_hspeedo, sm_vspeedo and sm_aspeedo, each with 1 or 0,
+                    // so speedos that are off here get turned off. The
+                    // hotbar's buttons mustn't run these, or they would undo
+                    // the button. Both rows also set the background's Height
+                    // (see matchTempusHeight).
+                    {
+                        ...toggle(
+                            "tempusSpeedoAuto",
+                            "Auto enable speedos on spawn",
+                            false,
+                        ),
+                        appliesNow: true,
+                    },
+                    {
+                        type: "speedoToggles",
+                        id: "tempusSpeedoSpawn",
+                        label: "Speedos",
+                        default: "H",
+                        shownWhen: { id: "tempusSpeedoAuto", value: true },
+                        appliesNow: true,
+                    },
                 ],
             },
             {
@@ -1084,12 +1121,10 @@ const speedoSections: Section[] = [
                 settings: [
                     toggle("tempusSpeedoBg", "Show Background", false),
                     // The menu can't tell which speedos the plugin is showing,
-                    // so the player picks how many to fit
-                    buttons("tempusSpeedoLines", "Height", [
-                        "1 Speedo",
-                        "2 Speedos",
-                        "3 Speedos",
-                    ]),
+                    // so the player picks how many to fit. Picking speedos to
+                    // enable on spawn sets this too, and it can still be
+                    // changed after.
+                    buttons("tempusSpeedoLines", "Height", tempusHeights),
                     toggle("tempusSpeedoRounded", "Rounded Corners"),
                     opacitySlider(
                         "tempusSpeedoOpacity",
@@ -1387,6 +1422,19 @@ export function setValue(id: string, value: Value) {
     if (id in staticColorModes) values[staticColorModes[id]] = "Static";
     if (restartIds.has(id)) ui.needsRestart = true;
     if (!getSetting(id)?.appliesNow) ui.hasChanges = true;
+    if (id === "tempusSpeedoAuto" || id === "tempusSpeedoSpawn")
+        matchTempusHeight();
+}
+
+/**
+ * Sets the Tempus background's Height to fit the speedos enabled on spawn. With
+ * none on, it stays as it was. The height needs Apply Changes, so this lights it
+ * up. In TF2, each combination's alias would also run that height's alias.
+ */
+function matchTempusHeight() {
+    const count = String(values.tempusSpeedoSpawn).length;
+    if (values.tempusSpeedoAuto && count > 0)
+        setValue("tempusSpeedoLines", tempusHeights[count - 1]);
 }
 
 /** A guess at how long hud_reloadscheme takes. Not measured. */

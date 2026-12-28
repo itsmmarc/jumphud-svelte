@@ -52,10 +52,22 @@
         { Top: "top-5", Middle: "bottom-140", Bottom: "bottom-5" }[tempus[0]],
     );
 
-    // "2 Speedos" -> 2. Horizontal, vertical, then absolute, which matches them.
+    // Horizontal, vertical, then absolute, which matches them
+    const tempusSpeeds: Record<string, number> = { H: 520, V: 390, A: 650 };
+    // "2 Speedos" -> 2
     let tempusLines = $derived(parseInt(String(values.tempusSpeedoLines)));
     let tempusTall = $derived(tempusSpeedoBgTall(tempusLines));
-    const tempusSpeeds = [520, 390, 650];
+    // Its own section always shows it. With no section open, the preview is
+    // like the game: only the speedos enabled on spawn, on the background if
+    // that's on.
+    let isTempusSection = $derived(sectionId === "tempusSpeedo");
+    let showTempus = $derived(isTempusSection || !sectionId);
+    // The ones enabled on spawn. Without that, its own section shows as many as
+    // the background fits.
+    let tempusShown = $derived.by(() => {
+        if (values.tempusSpeedoAuto) return [...String(values.tempusSpeedoSpawn)];
+        return isTempusSection ? [..."HVA".slice(0, tempusLines)] : [];
+    });
     let [printTall, printEm, printBaseline] = $derived(
         centerPrint[String(values.mainFont)],
     );
@@ -128,7 +140,10 @@
     $effect(() =>
         animateColors(
             ["tempusSpeedoColor"],
-            (id) => sectionId === "tempusSpeedo" && values[id] === "Rainbow",
+            (id) =>
+                showTempus &&
+                tempusShown.length > 0 &&
+                values[id] === "Rainbow",
         ),
     );
 
@@ -217,8 +232,8 @@
             </div>
         </div>
 
-        {#if sectionId === "tempusSpeedo"}
-            <!-- The Tempus speedo, which only shows in its own section, on
+        {#if showTempus}
+            <!-- The Tempus speedo, in its own section and the overview, on
                  tempusspeedobg.res: 80 x 24, 91 below the middle by default.
                  The section moves and resizes it, and sets its bgcolor_override
                  and PaintBackgroundType (2 is rounded). The text starts 3 below
@@ -237,7 +252,7 @@
                     : undefined}
                 style:color={cssColor("tempusSpeedoColor")}
             >
-                {#each tempusSpeeds.slice(0, tempusLines) as speed (speed)}
+                {#each tempusShown as letter (letter)}
                     <!-- The empty box is as tall as the text above the
                          baseline, so the text sits where TF2 puts it -->
                     <div
@@ -252,7 +267,7 @@
                             style:height="calc(var(--hud) * {printBaseline})"
                         ></span>
                         <span style="font: {mainFont}; line-height: 0"
-                            >{speed}</span
+                            >{tempusSpeeds[letter]}</span
                         >
                     </div>
                 {/each}
@@ -286,8 +301,9 @@
             <div class="absolute top-183 left-275 h-113 w-91">
                 <SpeedoBars {speeds} />
             </div>
-        {:else if !isCrosshair}
-            <!-- centered 54 below the crosshair -->
+        {:else if !isCrosshair && !isTempusSection}
+            <!-- centered 54 below the crosshair. Hidden in the Tempus Speedo
+                 section, so only the plugin's speedo shows there. -->
             <div class="absolute top-294 left-1/2 -translate-1/2">
                 <SpeedoStack {cls} font={mainFont} {speeds} />
             </div>
