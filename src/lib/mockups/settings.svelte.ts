@@ -51,7 +51,8 @@ export type Toggle = Base & { type: "toggle"; default: boolean };
  * "fonts" is a dropdown that shows each option in its own font. "glyphs" is one
  * that shows a grid of characters from the crosshair font. "sprays" is a
  * thumbnail swatch whose popover has image tiles, like the color pickers.
- * "opacity" is a slider of the HUD's black colors (see opacities).
+ * "opacity" is a slider of the HUD's black colors (see opacities), and "steps" is
+ * the same slider with each option's text.
  */
 type Control =
     | "buttons"
@@ -61,7 +62,8 @@ type Control =
     | "fonts"
     | "glyphs"
     | "sprays"
-    | "opacity";
+    | "opacity"
+    | "steps";
 export type Choice = Base & {
     type: "choice";
     control: Control;
@@ -177,6 +179,7 @@ const fontList = choice("fonts");
 const glyphs = choice("glyphs");
 const sprayPicker = choice("sprays");
 const opacitySlider = choice("opacity");
+const stepSlider = choice("steps");
 const slider = (
     id: string,
     label: string,
@@ -215,15 +218,13 @@ const unlabeled = (setting: Setting): Setting => ({
 });
 
 const sizes = ["Small", "Medium", "Large"];
-const crosshairSize = (id: string): Setting => ({
-    ...grid(
+const crosshairSize = (id: string): Setting =>
+    stepSlider(
         id,
         "Size",
-        Array.from({ length: 12 }, (_, i) => String(10 + i * 2)),
+        Array.from({ length: 15 }, (_, i) => String(4 + i * 2)),
         "18",
-    ),
-    columns: 6,
-});
+    );
 // In the current menu's order
 const crosshairStyles = [
     ..."!#$%'()*+,-./0123456789:<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~",
@@ -438,6 +439,12 @@ const hudSections: Section[] = [
                             "None",
                         ),
                     ),
+                    // Moves the kill feed, chat, input display and the rest of
+                    // what's at the sides to where they are at 16:9
+                    {
+                        ...toggle("ultrawide", "Move HUD Inward", false),
+                        note: "For ultrawide screens (21:9 and wider)",
+                    },
                 ],
             },
         ],
@@ -504,6 +511,27 @@ const hudSections: Section[] = [
                         "Restart",
                         toggle("tempusBackground", "Background", false),
                     ),
+                ],
+            },
+            {
+                // How long +jh_holdreset is held before it runs sm_restart.
+                // Each time has its own animation events, and its alias points
+                // the bind at them, so it changes straight away.
+                id: "holdReset",
+                title: "Hold Reset",
+                settings: [
+                    {
+                        ...stepSlider(
+                            "holdResetTime",
+                            "Hold Time",
+                            Array.from(
+                                { length: 9 },
+                                (_, i) => `${((i + 2) / 10).toFixed(1)}s`,
+                            ),
+                            "0.6s",
+                        ),
+                        appliesNow: true,
+                    },
                 ],
             },
             {
@@ -623,6 +651,52 @@ const hudSections: Section[] = [
                     // cvars, with TF2's defaults
                     toggle("scoreboardMouse", "Allow Mouse Input", false),
                     toggle("scoreboardPing", "Show Ping As Text", false),
+                ],
+            },
+            {
+                // The first three are cvars with TF2's defaults. Damage and
+                // healing numbers share a font, so also its size and edge. TF2
+                // only takes the damage color from its red, green and blue
+                // cvars, so each color sets those.
+                id: "damageNumbers",
+                title: "Damage Numbers",
+                settings: [
+                    toggle("damageNumbers", "Show Damage Numbers"),
+                    toggle("healingNumbers", "Show Healing Numbers"),
+                    toggle("damageBatching", "Combine Hits", false),
+                    tagged(
+                        "Restart",
+                        stepSlider(
+                            "damageSize",
+                            "Size",
+                            ["12", "16", "20", "24", "28", "32", "36"],
+                            "20",
+                        ),
+                    ),
+                    tagged(
+                        "Restart",
+                        buttons(
+                            "damageEdge",
+                            "Edge",
+                            ["None", "Outline", "Shadow"],
+                            "Shadow",
+                        ),
+                    ),
+                    {
+                        ...gameColor(
+                            "damageNumberColor",
+                            "Damage Color",
+                            ["Default"],
+                            "rgb(255 0 0)",
+                        ),
+                        appliesNow: true,
+                    },
+                    gameColor(
+                        "healingColor",
+                        "Healing Color",
+                        ["Default"],
+                        "rgb(0 255 0)",
+                    ),
                 ],
             },
         ],
@@ -1309,6 +1383,10 @@ export const noReset = new Set([
     "viewmodelFov",
     "scoreboardPing",
     "scoreboardMouse",
+    "damageNumbers",
+    "healingNumbers",
+    "damageBatching",
+    "damageNumberColor",
     "playerModel",
     "closedCaptions",
     "tfXhairStyle",

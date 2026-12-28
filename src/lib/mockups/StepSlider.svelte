@@ -6,8 +6,9 @@
         type Choice,
     } from "./settings.svelte";
 
-    // A slider of the HUD's black colors. It isn't a cvar, so in TF2 it's a fake
-    // one: an invisible button per step, each with an alias that logs its color
+    // A slider with a step per option: the HUD's black colors ("opacity"), or
+    // the options' own text ("steps"). It isn't a cvar, so in TF2 it's a fake
+    // one: an invisible button per step, each with an alias that logs its value
     // and where the thumb goes. It can't be dragged, and moves once the HUD has
     // reloaded.
     //
@@ -32,7 +33,9 @@
     const left = (i: number) => Math.max(center(i) - gap / 2, 0);
     const right = (i: number) => Math.min(center(i) + gap / 2, WIDE);
     const caption = (option: string) =>
-        `${Math.round(opacities[option] * 100)}%`;
+        setting.control === "opacity"
+            ? `${Math.round(opacities[option] * 100)}%`
+            : option;
 </script>
 
 <div
@@ -68,6 +71,13 @@
         aria-hidden="true"
     >
         <span>{caption(setting.options[0])}</span>
+        <!-- Too many steps to tell the value from the thumb -->
+        {#if setting.control === "steps"}
+            <span
+                class="absolute inset-x-0 text-center font-bold text-dev-text"
+                >{caption(setting.options[current])}</span
+            >
+        {/if}
         <span>{caption(setting.options[count - 1])}</span>
     </div>
 </div>

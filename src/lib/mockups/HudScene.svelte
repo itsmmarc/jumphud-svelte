@@ -1,5 +1,6 @@
 <script lang="ts">
     import { untrack } from "svelte";
+    import CasualHud from "./CasualHud.svelte";
     import Crosshair from "./Crosshair.svelte";
     import InputDisplay from "./InputDisplay.svelte";
     import SpeedoBars from "./SpeedoBars.svelte";
@@ -61,6 +62,9 @@
     // like the game: only the speedos enabled on spawn, on the background if
     // that's on.
     let isTempusSection = $derived(sectionId === "tempusSpeedo");
+    // The Casual section shows the HUD in Casual Mode, which has none of the
+    // jump parts. The crosshair and Team Status are the same in both.
+    let isCasual = $derived(sectionId === "casual");
     let showTempus = $derived(isTempusSection || !sectionId);
     // The ones enabled on spawn. Without that, its own section shows as many as
     // the background fits.
@@ -158,7 +162,7 @@
         style:--center-y={centerY}
         style:background-image="url({previewBackground})"
     >
-        {#if sectionId === "general"}
+        {#if sectionId === "general" || isCasual}
             <!-- Cropped, because the image has a gray background below it -->
             <div
                 class="absolute top-0 left-160 w-320 overflow-hidden
@@ -172,50 +176,11 @@
             </div>
         {/if}
 
-        <div
-            class="chat absolute left-9 text-u-6
-                {chatAtTop ? 'bottom-361' : 'bottom-91'}"
-        >
-            <div>
-                <span class="text-gray-300">Tempus |</span>
-                <span class="text-m0re-cyan">jump_example</span> by
-                <span class="text-green-400">Mapper</span>
-            </div>
-            <div>
-                <span class="text-gray-300">Tempus |</span>
-                <span class="text-green-400">Solly</span>
-                <span class="text-m0re-cyan">T4</span> | Demo
-                <span class="text-m0re-cyan">T2</span>
-            </div>
-            <div>
-                <span class="text-gray-300">Tempus |</span> HUD is now
-                <span class="text-m0re-cyan">shown</span>
-            </div>
-        </div>
-
-        <div
-            class="absolute text-u-8 p-8 {tempusX} {tempusY}
-                {values.tempusBackground ? 'bg-black/40 rounded-lg' : ''}"
-        >
-            <div class="mono-lines" style:font={monoFont}>
-                9 min remaining<br /><br />
-                ::{cls === "soldier" ? "Soldier" : "Demoman"}::<br /><br />
-                Personal Record:<br />
-                01:30.00 (+00:30.00)<br /><br />
-                World Record:<br />
-                01:00.00 (Player)<br /><br />
-                Spectator List:
-            </div>
-        </div>
-
-        <div
-            class="absolute bottom-12 left-1/2 -translate-x-1/2 text-center text-u-8 whitespace-nowrap p-7
-            {values.tempusBackground ? 'bg-black/40 rounded-lg' : ''}"
-        >
-            <div class="mono-lines" style:font={monoFont}>
-                00:37.76<br /><br />[Map]<br /><br />Linear Mode
-            </div>
-        </div>
+        {#if isCasual}
+            <CasualHud font={mainFont} {chatAtTop} />
+        {:else}
+            {@render JumpText()}
+        {/if}
 
         {#if showTempus}
             <!-- The Tempus speedo, in its own section and the overview, on
@@ -286,7 +251,7 @@
             <div class="absolute top-183 left-275 h-113 w-91">
                 <SpeedoBars {speeds} />
             </div>
-        {:else if !isCrosshair && !isTempusSection}
+        {:else if !isCrosshair && !isTempusSection && !isCasual}
             <!-- centered 54 below the crosshair. Hidden in the Tempus Speedo
                  section, so only the plugin's speedo shows there. -->
             <div class="absolute top-294 left-1/2 -translate-1/2">
@@ -294,25 +259,27 @@
             </div>
         {/if}
 
-        <div class="absolute top-346 left-1/2 flex -translate-1/2 items-center">
-            <!-- the hotbar's Ammo key hides it, whatever the style -->
-            {#if toggles.ammo}
-                <div class="shadow-text text-u-28">
-                    <div style:font={mainFont}>
-                        {ammoCount}
-                    </div>
-                </div>
-            {/if}
-            <div class="ml-5">
-                {#if toggles.ammo && values.ammoStyle === "Clip & Reserve"}
-                    <div class="shadow-text text-u-14">
+        {#if !isCasual}
+            <div class="absolute top-346 left-1/2 flex -translate-1/2 items-center">
+                <!-- the hotbar's Ammo key hides it, whatever the style -->
+                {#if toggles.ammo}
+                    <div class="shadow-text text-u-28">
                         <div style:font={mainFont}>
-                            {reserveAmmoCount}
+                            {ammoCount}
                         </div>
                     </div>
                 {/if}
+                <div class="ml-5">
+                    {#if toggles.ammo && values.ammoStyle === "Clip & Reserve"}
+                        <div class="shadow-text text-u-14">
+                            <div style:font={mainFont}>
+                                {reserveAmmoCount}
+                            </div>
+                        </div>
+                    {/if}
+                </div>
             </div>
-        </div>
+        {/if}
         <div class="absolute top-372 left-1/2 flex -translate-1/2 items-center">
             {#if sectionId === "jumpDemoman" && values.stickyCount}
                 <!-- As while a sticky arms, like the sticky timer. White otherwise. -->
@@ -419,19 +386,69 @@
             </div>
         {/if}
 
-        <div
-            class="absolute
-                {String(values.inputPosition).startsWith('Top')
-                ? 'top-5'
-                : 'bottom-5'}
-                {String(values.inputPosition).endsWith('Left')
-                ? 'left-5'
-                : 'right-5'}"
-        >
-            <InputDisplay font={mainFont} isPressed={sectionId === "jump"} />
-        </div>
+        {#if !isCasual}
+            <div
+                class="absolute
+                    {String(values.inputPosition).startsWith('Top')
+                    ? 'top-5'
+                    : 'bottom-5'}
+                    {String(values.inputPosition).endsWith('Left')
+                    ? 'left-5'
+                    : 'right-5'}"
+            >
+                <InputDisplay font={mainFont} isPressed={sectionId === "jump"} />
+            </div>
+        {/if}
     </div>
 </div>
+
+<!-- The Tempus chat and panels -->
+{#snippet JumpText()}
+    <div
+        class="chat absolute left-9 text-u-6
+            {chatAtTop ? 'bottom-361' : 'bottom-91'}"
+    >
+        <div>
+            <span class="text-gray-300">Tempus |</span>
+            <span class="text-m0re-cyan">jump_example</span> by
+            <span class="text-green-400">Mapper</span>
+        </div>
+        <div>
+            <span class="text-gray-300">Tempus |</span>
+            <span class="text-green-400">Solly</span>
+            <span class="text-m0re-cyan">T4</span> | Demo
+            <span class="text-m0re-cyan">T2</span>
+        </div>
+        <div>
+            <span class="text-gray-300">Tempus |</span> HUD is now
+            <span class="text-m0re-cyan">shown</span>
+        </div>
+    </div>
+
+    <div
+        class="absolute text-u-8 p-8 {tempusX} {tempusY}
+            {values.tempusBackground ? 'bg-black/40 rounded-lg' : ''}"
+    >
+        <div class="mono-lines" style:font={monoFont}>
+            9 min remaining<br /><br />
+            ::{cls === "soldier" ? "Soldier" : "Demoman"}::<br /><br />
+            Personal Record:<br />
+            01:30.00 (+00:30.00)<br /><br />
+            World Record:<br />
+            01:00.00 (Player)<br /><br />
+            Spectator List:
+        </div>
+    </div>
+
+    <div
+        class="absolute bottom-12 left-1/2 -translate-x-1/2 text-center text-u-8 whitespace-nowrap p-7
+        {values.tempusBackground ? 'bg-black/40 rounded-lg' : ''}"
+    >
+        <div class="mono-lines" style:font={monoFont}>
+            00:37.76<br /><br />[Map]<br /><br />Linear Mode
+        </div>
+    </div>
+{/snippet}
 
 <style>
     .scene {

@@ -1,8 +1,9 @@
 <script lang="ts">
-    import OpacitySlider from "./OpacitySlider.svelte";
+    import CvarSlider from "./CvarSlider.svelte";
     import Popover from "./Popover.svelte";
     import SprayThumb from "./SprayThumb.svelte";
     import StepperRow from "./StepperRow.svelte";
+    import StepSlider from "./StepSlider.svelte";
     import Tags from "./Tags.svelte";
     import { crosshairFont, fonts } from "./fonts";
     import ToolTile from "./ingame/ToolTile.svelte";
@@ -61,8 +62,6 @@
         trackSizes(count, size)
             .map((track) => `minmax(0, ${track}fr)`)
             .join(" ");
-    /** How many decimals a slider's step has: 0.01 -> 2 */
-    const decimals = (step = 1) => String(step).split(".")[1]?.length ?? 0;
     const units = (count: number) => `calc(var(--spacing) * ${count})`;
 
     /** Turns one speedo on or off, and keeps the letters in order */
@@ -153,12 +152,12 @@
             {@render Segments(setting)}
         </div>
     </div>
-{:else if setting.type === "choice" && setting.control === "opacity"}
+{:else if setting.type === "choice" && (setting.control === "opacity" || setting.control === "steps")}
     <div
         class="menu-row flex h-48 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
         {@render Label()}
-        <OpacitySlider {setting} name={fullName} />
+        <StepSlider {setting} name={fullName} />
     </div>
 {:else if setting.type === "speedoToggles"}
     <div
@@ -188,25 +187,15 @@
 {:else if setting.type === "slider" && setting.isStepped}
     <StepperRow {setting} name={fullName} label={Label} />
 {:else if setting.type === "slider"}
-    <label
-        class="menu-row flex {rowHeight} items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+    <!-- 34 tall, for the range under the track. The label lines up with it. -->
+    <div
+        class="menu-row flex h-34 items-start justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
     >
-        {@render Label()}
-        <input
-            class="ml-auto w-112 accent-dev-accent"
-            type="range"
-            min={setting.min}
-            max={setting.max}
-            step={setting.step ?? 1}
-            value={Number(value)}
-            aria-label={fullName}
-            aria-describedby={noteId}
-            oninput={(e) => setValue(setting.id, e.currentTarget.valueAsNumber)}
-        />
-        <span class="w-22 text-right font-medium text-dev-text"
-            >{Number(value).toFixed(decimals(setting.step))}</span
-        >
-    </label>
+        <div class="flex h-24 items-center">{@render Label()}</div>
+        <div class="mt-2">
+            <CvarSlider {setting} name={fullName} describedBy={noteId} />
+        </div>
+    </div>
 {:else}
     <div
         class="menu-row flex {rowHeight} items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"

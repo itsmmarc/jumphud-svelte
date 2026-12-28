@@ -891,7 +891,7 @@
         var(--danger-edge, rgb(189 59 61));
 }
 
-/* New's opacity slider (OpacitySlider): a track cut into the panel, and a light
+/* New's sliders that aren't cvars (StepSlider): a track cut into the panel, and a light
    thumb with a lit top and left and a dark bottom and right */
 [data-theme="dev-keys"] .step-slider {
     .step-track {

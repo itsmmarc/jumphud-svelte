@@ -23,6 +23,7 @@
     const views: Record<string, View> = {
         fonts: { cls: "soldier", zoom: 1.6, centerY: 330 },
         general: { cls: "demoman" },
+        casual: { cls: "soldier" },
         jump: { cls: "demoman" },
         jumpSoldier: { cls: "soldier" },
         jumpDemoman: { cls: "demoman" },
