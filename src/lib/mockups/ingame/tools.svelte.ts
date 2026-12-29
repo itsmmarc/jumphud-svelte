@@ -338,6 +338,8 @@ export const toggles: Record<string, boolean> = $state({
     luxels: false,
     clips: false,
     fullbright: false,
+    // r_drawviewmodel, which only the Map Visuals menu has
+    viewmodels: true,
 });
 
 /** Whether a button shows on or off. Server and action buttons show neither. */

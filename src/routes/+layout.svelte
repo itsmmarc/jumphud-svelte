@@ -7,13 +7,14 @@
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { hideableParts, inGameLayouts } from "$lib/mockups/hudLayouts";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
+    import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
     // The pause menu (which opens HUD settings), the HUD's control test bed, the
-    // whole in-game HUD in Casual mode, and Jump mode's with the saveloc menu
+    // whole in-game HUD in Casual mode, and Jump mode's with the slot key menus
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
@@ -100,24 +101,26 @@
         </nav>
 
         {#if isJumpPage}
-            <!-- In TF2, the player binds a key to jh_savelocmenu -->
+            <!-- In TF2, the player binds a key to each menu, like jh_savelocmenu -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
                 role="group"
-                aria-label="Saveloc menu"
+                aria-label="Slot key menu"
             >
-                <span class="px-6 text-dev-muted">Saveloc menu (M key)</span>
-                {#each [true, false] as isOpen (isOpen)}
-                    {@const isCurrent = ui.isSavelocOpen === isOpen}
+                <span class="px-6 text-dev-muted">Menu</span>
+                {#each [...slotMenus, null] as menu (menu?.id)}
+                    {@const isCurrent = ui.slotMenu === (menu?.id ?? null)}
                     <button
                         class="h-16 px-8
                             {isCurrent
                             ? 'bg-dev-text text-dev-bg'
                             : 'hover:bg-dev-line'}"
                         aria-pressed={isCurrent}
-                        onclick={() => (ui.isSavelocOpen = isOpen)}
+                        onclick={() => (ui.slotMenu = menu?.id ?? null)}
                     >
-                        {isOpen ? "Open" : "Closed"}
+                        {menu
+                            ? `${menu.title} (${menu.code.slice(-1)})`
+                            : "Closed"}
                     </button>
                 {/each}
             </div>

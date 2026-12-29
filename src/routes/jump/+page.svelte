@@ -5,12 +5,13 @@
     import SpeedoStack from "$lib/mockups/SpeedoStack.svelte";
     import { backgrounds } from "$lib/mockups/backgrounds";
     import { fonts } from "$lib/mockups/fonts";
-    import SavelocMenu from "$lib/mockups/ingame/SavelocMenu.svelte";
+    import SlotMenu from "$lib/mockups/ingame/SlotMenu.svelte";
     import { u } from "$lib/mockups/ingame/hud";
+    import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import { screenShapes, ui, values } from "$lib/mockups/settings.svelte";
     import { getSpeeds } from "$lib/mockups/speeds";
 
-    // The in-game HUD in Jump mode, as Soldier, for the saveloc menu. The
+    // The in-game HUD in Jump mode, as Soldier, for the slot key menus. The
     // positions are HudScene.svelte's, which is always 4:3. This one can be
     // wider. The settings menu's choices apply here too, and like there,
     // nothing moves to avoid overlapping.
@@ -37,22 +38,25 @@
     let slot = $state(1);
     let weapon = $derived(weapons[slot - 1]);
 
-    let menu: SavelocMenu | undefined = $state();
+    let openMenu = $derived(slotMenus.find((m) => m.id === ui.slotMenu));
+    let menu: SlotMenu | undefined = $state();
 
-    // The keys are jh_slot1 to jh_slot10 (10 is the 0 key), and M stands in
-    // for the key the player binds to jh_savelocmenu
+    // The keys are jh_slot1 to jh_slot10 (10 is the 0 key). Each menu's
+    // letter stands in for the key the player binds to it, such as
+    // jh_savelocmenu. Opening one closes the others, and its own key closes it.
     function handleKeyDown(event: KeyboardEvent) {
         if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) {
             return;
         }
-        if (event.code === "KeyM") {
-            ui.isSavelocOpen = !ui.isSavelocOpen;
+        const pressed = slotMenus.find((m) => m.code === event.code);
+        if (pressed) {
+            ui.slotMenu = ui.slotMenu === pressed.id ? null : pressed.id;
             return;
         }
         const digit = event.code.match(/^Digit(\d)$/)?.[1];
         if (digit === undefined) return;
 
-        if (ui.isSavelocOpen) menu?.press(Number(digit));
+        if (openMenu) menu?.press(Number(digit));
         else if (weapons[Number(digit) - 1] !== undefined) slot = Number(digit);
     }
 </script>
@@ -135,12 +139,16 @@
         <InputDisplay font={mainFont} />
     </div>
 
-    {#if ui.isSavelocOpen}
-        <SavelocMenu
-            bind:this={menu}
-            font={monoFont}
-            onclose={() => (ui.isSavelocOpen = false)}
-        />
+    {#if openMenu}
+        <!-- Starts over for each menu, so the last one's pulse doesn't carry over -->
+        {#key openMenu.id}
+            <SlotMenu
+                bind:this={menu}
+                menu={openMenu}
+                font={monoFont}
+                onclose={() => (ui.slotMenu = null)}
+            />
+        {/key}
     {/if}
 </div>
 

@@ -1,66 +1,50 @@
-<script lang="ts" module>
-    import { saveSlots, saves } from "./tools.svelte";
-
-    /** 0-10, and past either end it goes to the other one */
-    function step(kind: "save" | "tele", by: 1 | -1) {
-        saves[kind] = (saves[kind] + by + saveSlots.length) % saveSlots.length;
-    }
-
-    type Row = {
-        /** The number key that runs it */
-        key: number;
-        text: string;
-        /** Shows this selected slot at the end of the row */
-        slot?: "save" | "tele";
-        /** Saving and teleporting change nothing in the menu */
-        run?: () => void;
-    };
-
-    const groups: Row[][] = [
-        [
-            { key: 1, text: "Save to", slot: "save" },
-            { key: 2, text: "Next save", run: () => step("save", 1) },
-            { key: 3, text: "Previous save", run: () => step("save", -1) },
-        ],
-        [
-            { key: 4, text: "Teleport to", slot: "tele" },
-            { key: 5, text: "Next tele", run: () => step("tele", 1) },
-            { key: 6, text: "Previous tele", run: () => step("tele", -1) },
-        ],
-    ];
-    const rows = groups.flat();
-</script>
-
 <script lang="ts">
-    // The in-game saveloc menu, for Jump mode. It has no buttons, because
+    import { getPreviewImage } from "../previewImages";
+    import type { SlotMenu, SlotMenuRow } from "./slotMenus.svelte";
+
+    // An in-game menu for Jump mode, such as Saveloc. It has no buttons, because
     // there's no cursor in-game: the player's slot keys (jh_slot1 to 10) run
     // its options while it's open. In TF2:
     // - testhudanim shows it, so it needs sv_cheats 1, like the input display.
     //   Nothing here needs a HUD reload.
     // - animations can't change a label's text, so each slot number is 11
-    //   labels in the same place, with only the selected one visible.
+    //   labels in the same place, with only the selected one visible. On and
+    //   Off are 2 labels in the same way.
     // - a picked option lights up like SourceMod's. HudMenu draws its text up to 7
     //   more times on top, which makes ItemColor solid and the edges bolder.
     //   Here, 4 copies fade out, faster than MenuPulse does. It shows that the
-    //   key was pressed, not that the server saved.
+    //   key was pressed, not that the server did anything.
     type Props = {
+        menu: SlotMenu;
         /** The mono font, from fonts.ts, which server menus use too */
         font: string;
         onclose: () => void;
     };
-    let { font, onclose }: Props = $props();
+    let { menu, font, onclose }: Props = $props();
+
+    /** Each group's rows with their keys, which count up from 1 */
+    let groups = $derived.by(() => {
+        let key = 0;
+        return menu.groups.map((group) =>
+            group.map((row) => ({ ...row, key: ++key })),
+        );
+    });
 
     /** The last row pressed. The count restarts the pulse on every press. */
     let pressed = $state({ key: 0, count: 0 });
 
-    /** Runs a slot key, 0-9. 7, 8 and 9 do nothing while the menu is open. */
+    /** Runs a slot key, 0-9. Keys without a row do nothing while it is open. */
     export function press(key: number) {
         if (key === 0) {
             onclose();
             return;
         }
-        const row = rows.find((r) => r.key === key);
+        const row = groups.flat().find((r) => r.key === key);
         if (!row) return;
+        if (row.closes) {
+            onclose();
+            return;
+        }
         row.run?.();
         pressed = { key, count: pressed.count + 1 };
     }
@@ -69,15 +53,15 @@
 <!-- Styled like SourceMod's menus: the mono font without a shadow, a white
      heading, and options in the HUD's ItemColor (colors_scheme.res), which
      TF2's HudMenu uses. Close is white, like their exit option. 5 from the left
-     edge and centered, on the Tempus panels' background. 110 wide fits
-     "4. Teleport to 10" in every mono font. -->
+     edge and centered, on the Tempus panels' background. -->
 <div
-    class="absolute top-1/2 left-5 w-110 -translate-y-1/2 rounded-lg bg-black/40 py-7 text-u-8"
+    class="absolute top-1/2 left-5 -translate-y-1/2 rounded-lg bg-black/40 py-7 text-u-8"
+    style:width="calc(var(--spacing) * {menu.width})"
     role="region"
-    aria-label="Saveloc menu"
+    aria-label="{menu.title} menu"
 >
     <div class="flex h-10 items-center px-8">
-        <div style:font>Saveloc</div>
+        <div style:font>{menu.title}</div>
     </div>
     {#each groups as group, i (i)}
         <div class="mt-7">
@@ -91,7 +75,7 @@
     </div>
 </div>
 
-{#snippet option(row: Row)}
+{#snippet option(row: SlotMenuRow & { key: number })}
     <div
         class="relative flex h-10 items-center px-8 whitespace-nowrap"
     >
@@ -109,10 +93,24 @@
                 {/key}
             {/if}
         </div>
-        {#if row.slot}
-            <div class="ml-auto" data-slot={row.slot}>
-                <div style:font aria-live="polite">{saves[row.slot]}</div>
+        {#if row.value}
+            <!-- On and Off line up on the left, since the cvar ones can only be
+                 left-aligned in TF2 (CvarToggleCheckButton) -->
+            <div
+                class="ml-auto {typeof row.value() === 'string' ? 'w-17' : ''}"
+                data-value={row.key}
+            >
+                <div style:font aria-live="polite">{row.value()}</div>
             </div>
+        {:else if row.spray}
+            <!-- A strip from the middle of the spray's texture. In TF2, an
+                 ImagePanel with the settings menu's copy of the texture,
+                 cropped by $basetexturetransform. FB and WH look the same. -->
+            <img
+                src={getPreviewImage("spray", row.spray)}
+                alt=""
+                class="ml-auto h-8 w-24 object-cover"
+            />
         {/if}
     </div>
 {/snippet}

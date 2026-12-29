@@ -7,6 +7,7 @@ import {
     monoFonts,
 } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
+import type { SlotMenu } from "./ingame/slotMenus.svelte";
 import type { Theme } from "./themes";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
@@ -1450,8 +1451,8 @@ type Ui = {
     hasNotification: boolean;
     /** Linux shows which settings may not work there. Only for comparing. */
     platform: Platform;
-    /** The saveloc menu on the Jump HUD page */
-    isSavelocOpen: boolean;
+    /** The open slot key menu on the Jump HUD page. Only one opens at a time. */
+    slotMenu: SlotMenu["id"] | null;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1465,7 +1466,7 @@ export const ui: Ui = $state({
     hudHidden: [],
     hasNotification: true,
     platform: "Windows",
-    isSavelocOpen: true,
+    slotMenu: "saveloc",
 });
 
 export const platforms = ["Windows", "Linux"] as const;
