@@ -591,7 +591,10 @@ const hudSections: Section[] = [
             {
                 id: "chargeBar",
                 title: "Sticky Charge Bar",
-                settings: [toggle("chargeMarkers", "Markers", false)],
+                settings: [
+                    toggle("stickyChargeBar", "Show Charge Bar"),
+                    toggle("chargeMarkers", "Markers", false),
+                ],
             },
             {
                 id: "stickyCount",

@@ -246,7 +246,7 @@
             {/if}
         </div>
 
-        {#if cls === "demoman"}
+        {#if cls === "demoman" && values.stickyChargeBar}
             <div class="absolute top-359 left-250 h-4 w-140 bg-black/25">
                 {#if sectionId === "general" || sectionId?.startsWith("jump")}
                     <div class="h-full w-1/3 bg-white"></div>
