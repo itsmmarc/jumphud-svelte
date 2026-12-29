@@ -102,8 +102,7 @@
     </div>
 {/snippet}
 
-<!-- A m0rehud_icons glyph. It's in the settings menu's muted gray in layouts
-     with count icons, and white in the current HUD. -->
+<!-- A white m0rehud_icons glyph -->
 {#snippet icon(
     name: string,
     glyph: string,
@@ -112,44 +111,18 @@
     wide: number,
     tall: number,
     size: number,
-    align: "center" | "end" = "center",
 )}
     <div
-        class="icon shadowed absolute grid items-center
-            {layout.countIcons ? 'text-dev-muted' : ''}"
+        class="icon shadowed absolute grid place-items-center"
         data-part={name}
         style:left={x}
         style:top={u(y)}
         style:width={u(wide)}
         style:height={u(tall)}
-        style:justify-content={align}
         style:font-size={u(size * 0.941)}
     >
         {glyph}
     </div>
-{/snippet}
-
-<!-- A count with an icon to its left. The icon's box ends 3.5 before the number,
-     and every icon has the same empty space on its right. x is the number's left
-     edge, and y is its middle. -->
-{#snippet iconCount(
-    name: string,
-    glyph: string,
-    count: number,
-    x: number,
-    y: number,
-)}
-    {@render icon(`${name}Icon`, glyph, cx(x - 18.5), y - 7.5, 15, 15, 14, "end")}
-    {@render label({
-        name,
-        text: String(count),
-        x: cx(x),
-        y: y - 12.5,
-        wide: 30,
-        tall: 25,
-        size: 20,
-        align: "start",
-    })}
 {/snippet}
 
 <!-- targetid.res, 60 tall. TF2 centers it and fits it to the name. The
@@ -337,12 +310,12 @@
     {@render label({
         name: "health",
         text: "200",
-        x: cx(layout.health.x - (layout.health.align === "center" ? 75 : 0)),
+        x: cx(layout.health.x),
         y: layout.health.y - 40,
         wide: 150,
         tall: 80,
         size: layout.health.size,
-        align: layout.health.align,
+        align: "start",
     })}
     {#if isShown("ammo")}
         {@render label({
@@ -369,25 +342,15 @@
 
     {#if isShown("stickies")}
         <!-- Sticky count -->
-        {#if layout.countIcons}
-            {@render iconCount(
-                "stickies",
-                "d",
-                8,
-                layout.stickies.x,
-                layout.stickies.y,
-            )}
-        {:else}
-            {@render label({
-                name: "stickies",
-                text: "8",
-                x: cx(layout.stickies.x - 15),
-                y: layout.stickies.y - 10,
-                wide: 30,
-                tall: 20,
-                size: 20,
-            })}
-        {/if}
+        {@render label({
+            name: "stickies",
+            text: "8",
+            x: cx(layout.stickies.x - 15),
+            y: layout.stickies.y - 10,
+            wide: 30,
+            tall: 20,
+            size: 20,
+        })}
     {/if}
 
     {#if isShown("charge")}
@@ -427,34 +390,24 @@
 
     {#if isShown("heads")}
         <!-- Heads. Revenge crits, organs and the Air Strike use it too. -->
-        {#if layout.countIcons}
-            {@render iconCount(
-                "heads",
-                "j",
-                4,
-                layout.heads.x,
-                layout.heads.y + 12.5,
-            )}
-        {:else}
-            {@render label({
-                name: "heads",
-                text: "4",
-                x: cx(layout.heads.x - 20),
-                y: layout.heads.y,
-                wide: 40,
-                tall: 25,
-                size: 20,
-            })}
-            {@render label({
-                name: "headsLabel",
-                text: "HEADS",
-                x: cx(layout.heads.x - 20),
-                y: layout.heads.y + 22,
-                wide: 40,
-                tall: 10,
-                size: 8,
-            })}
-        {/if}
+        {@render label({
+            name: "heads",
+            text: "4",
+            x: cx(layout.heads.x - 20),
+            y: layout.heads.y,
+            wide: 40,
+            tall: 25,
+            size: 20,
+        })}
+        {@render label({
+            name: "headsLabel",
+            text: "HEADS",
+            x: cx(layout.heads.x - 20),
+            y: layout.heads.y + 19,
+            wide: 40,
+            tall: 10,
+            size: 8,
+        })}
     {/if}
 
     <!-- Control points, with the middle one being captured by 2 players -->
@@ -503,28 +456,18 @@
         dropshadow: true,
     })}
 
-    {#if layout.killstreak}
-        {@render iconCount(
-            "streak",
-            "r",
-            15,
-            layout.killstreak.x,
-            layout.killstreak.y,
-        )}
-    {:else}
-        <!-- Killstreak: 50 x 18, in the bottom-left corner -->
-        {@render icon("streakIcon", "r", u(0), 462, 16, 18, 16)}
-        {@render label({
-            name: "streak",
-            text: "15",
-            x: u(16),
-            y: 461,
-            wide: 33,
-            tall: 18,
-            size: 20,
-            align: "start",
-        })}
-    {/if}
+    <!-- Killstreak: 50 x 18, in the bottom-left corner -->
+    {@render icon("streakIcon", "r", u(0), 462, 16, 18, 16)}
+    {@render label({
+        name: "streak",
+        text: "15",
+        x: u(16),
+        y: 461,
+        wide: 33,
+        tall: 18,
+        size: 20,
+        align: "start",
+    })}
 </div>
 
 <style>

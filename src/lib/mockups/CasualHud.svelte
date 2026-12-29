@@ -76,9 +76,9 @@
 {/each}
 
 <!-- The left edges of health and the reserve, and the right edge of the clip -->
-{@render Count("200", 32, "left: calc(var(--hud) * 253.5)")}
-{@render Count("4", 32, "right: calc(var(--hud) * 284)")}
-{@render Count("20", 20, "left: calc(var(--hud) * 366)")}
+{@render Count("200", 32, "left: calc(var(--hud) * 248.5)")}
+{@render Count("4", 32, "right: calc(var(--hud) * 279)")}
+{@render Count("20", 20, "left: calc(var(--hud) * 371)")}
 
 {#each points as point, i (i)}
     <div
