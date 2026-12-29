@@ -1450,6 +1450,8 @@ type Ui = {
     hasNotification: boolean;
     /** Linux shows which settings may not work there. Only for comparing. */
     platform: Platform;
+    /** The saveloc menu on the Jump HUD page */
+    isSavelocOpen: boolean;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1463,6 +1465,7 @@ export const ui: Ui = $state({
     hudHidden: [],
     hasNotification: true,
     platform: "Windows",
+    isSavelocOpen: true,
 });
 
 export const platforms = ["Windows", "Linux"] as const;

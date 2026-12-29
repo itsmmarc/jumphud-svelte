@@ -12,16 +12,18 @@
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
-    // The pause menu (which opens HUD settings), the HUD's control test bed and
-    // the whole in-game HUD
+    // The pause menu (which opens HUD settings), the HUD's control test bed, the
+    // whole in-game HUD in Casual mode, and Jump mode's with the saveloc menu
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
         { href: "/hud", title: "In-game HUD" },
+        { href: "/jump", title: "Jump HUD" },
     ];
 
     // The in-game HUD page has its own layouts to compare
     let isHudPage = $derived(page.url.pathname === "/hud");
+    let isJumpPage = $derived(page.url.pathname === "/jump");
 
     function handleTogglePart(id: string) {
         ui.hudHidden = ui.hudHidden.includes(id)
@@ -97,30 +99,54 @@
             {/each}
         </nav>
 
-        <div
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            role="group"
-            aria-label={isHudPage ? "In-game HUD layout" : "Pause menu layout"}
-        >
-            <span class="px-6 text-dev-muted">Layout</span>
-            {#each isHudPage ? inGameLayouts : pauseLayouts as layout (layout.id)}
-                {@const isCurrent =
-                    layout.id === (isHudPage ? ui.hudLayout : ui.pauseLayout)}
-                <button
-                    class="h-16 px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    aria-pressed={isCurrent}
-                    onclick={() => {
-                        if (isHudPage) ui.hudLayout = layout.id;
-                        else ui.pauseLayout = layout.id;
-                    }}
-                >
-                    {layout.title}
-                </button>
-            {/each}
-        </div>
+        {#if isJumpPage}
+            <!-- In TF2, the player binds a key to jh_savelocmenu -->
+            <div
+                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+                role="group"
+                aria-label="Saveloc menu"
+            >
+                <span class="px-6 text-dev-muted">Saveloc menu (M key)</span>
+                {#each [true, false] as isOpen (isOpen)}
+                    {@const isCurrent = ui.isSavelocOpen === isOpen}
+                    <button
+                        class="h-16 px-8
+                            {isCurrent
+                            ? 'bg-dev-text text-dev-bg'
+                            : 'hover:bg-dev-line'}"
+                        aria-pressed={isCurrent}
+                        onclick={() => (ui.isSavelocOpen = isOpen)}
+                    >
+                        {isOpen ? "Open" : "Closed"}
+                    </button>
+                {/each}
+            </div>
+        {:else}
+            <div
+                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+                role="group"
+                aria-label={isHudPage ? "In-game HUD layout" : "Pause menu layout"}
+            >
+                <span class="px-6 text-dev-muted">Layout</span>
+                {#each isHudPage ? inGameLayouts : pauseLayouts as layout (layout.id)}
+                    {@const isCurrent =
+                        layout.id === (isHudPage ? ui.hudLayout : ui.pauseLayout)}
+                    <button
+                        class="h-16 px-8
+                            {isCurrent
+                            ? 'bg-dev-text text-dev-bg'
+                            : 'hover:bg-dev-line'}"
+                        aria-pressed={isCurrent}
+                        onclick={() => {
+                            if (isHudPage) ui.hudLayout = layout.id;
+                            else ui.pauseLayout = layout.id;
+                        }}
+                    >
+                        {layout.title}
+                    </button>
+                {/each}
+            </div>
+        {/if}
 
         {#if isHudPage}
             <!-- In TF2, most of these depend on the class and weapon -->
@@ -144,7 +170,7 @@
                     </button>
                 {/each}
             </div>
-        {:else}
+        {:else if !isJumpPage}
             <!-- Keeps any open picker open, so its theme can be compared too -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
