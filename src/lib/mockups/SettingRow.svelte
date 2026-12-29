@@ -1,8 +1,8 @@
 <script lang="ts">
+    import { goto } from "$app/navigation";
     import CvarSlider from "./CvarSlider.svelte";
     import Popover from "./Popover.svelte";
     import SprayThumb from "./SprayThumb.svelte";
-    import StepperRow from "./StepperRow.svelte";
     import StepSlider from "./StepSlider.svelte";
     import Tags from "./Tags.svelte";
     import { crosshairFont, fonts } from "./fonts";
@@ -18,6 +18,7 @@
         values,
         type Choice,
         type Color,
+        type MenuButton,
         type Setting,
         type SpeedoColor,
         type SpeedoToggles,
@@ -74,6 +75,13 @@
                 .filter((other) => isOn(other) !== (other === letter))
                 .join(""),
         );
+    }
+
+    /** The Jump HUD page is the game without the pause menu */
+    function handleOpenMenu(button: MenuButton) {
+        ui.picker = null;
+        ui.slotMenu = button.opens;
+        goto("/jump");
     }
 
     function handlePicker() {
@@ -184,8 +192,28 @@
             {/each}
         </div>
     </div>
-{:else if setting.type === "slider" && setting.isStepped}
-    <StepperRow {setting} name={fullName} label={Label} />
+{:else if setting.type === "button"}
+    <div
+        class="menu-row flex h-48 items-center justify-between gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+    >
+        <span class="flex flex-col gap-2">
+            {setting.label}
+            <span id="{setting.id}-note" class="flex flex-col text-u-9">
+                {#each setting.notes as note (note)}
+                    <span>{note}</span>
+                {/each}
+            </span>
+        </span>
+        <!-- One background tile wide. In TF2, it runs jh_m_speedomenu, which
+             closes this menu and the pause menu, then opens the other one. -->
+        <button
+            class="menu-button h-20 w-68 shrink-0 border border-dev-control bg-dev-bg text-u-10 font-medium whitespace-nowrap text-dev-text"
+            aria-describedby="{setting.id}-note"
+            onclick={() => handleOpenMenu(setting)}
+        >
+            {setting.text}
+        </button>
+    </div>
 {:else if setting.type === "slider"}
     <!-- 34 tall, for the range under the track. The label lines up with it. -->
     <div

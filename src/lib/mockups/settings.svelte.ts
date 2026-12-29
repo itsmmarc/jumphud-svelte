@@ -93,13 +93,13 @@ export type Slider = Base & {
     /** 1 if left out. The value shows as many decimals as this has. */
     step?: number;
     /**
-     * Not a cvar, so TF2 can't drag it. It has buttons instead, and changes
-     * once the HUD has reloaded (see StepperRow).
+     * Not a cvar, so TF2 can't drag it. An in-game menu sets it
+     * instead (see MenuButton).
      */
     isStepped?: boolean;
     /** "Default" is for stepped sliders that aren't set until one is picked. */
     default: number | "Default";
-    /** Where the preview and the buttons start while it's "Default". */
+    /** Where the preview and the menu start while it's "Default". */
     startsAt?: number;
 };
 /**
@@ -119,13 +119,29 @@ export type SpeedoColor = Base & {
  * letter is a toggle of its own.
  */
 export type SpeedoToggles = Base & { type: "speedoToggles"; default: string };
+/**
+ * Closes HUD Settings and the pause menu, and opens a slot key menu in the game.
+ * It has no value of its own.
+ */
+export type MenuButton = Base & {
+    type: "button";
+    /** On the button */
+    text: string;
+    opens: SlotMenu["id"];
+    /** The settings that menu changes, which the section's Reset resets */
+    sets: string[];
+    /** Lines under the label. The row is 48 tall, which fits two. */
+    notes: string[];
+    default: false;
+};
 export type Setting =
     | Toggle
     | Choice
     | Color
     | Slider
     | SpeedoColor
-    | SpeedoToggles;
+    | SpeedoToggles
+    | MenuButton;
 export type Value = string | boolean | number;
 
 // A section or group's tags apply to everything in it
@@ -974,6 +990,12 @@ const tempusHeights = ["1 Speedo", "2 Speedos", "3 Speedos"];
 
 /** The Tempus plugin's default sm_speedo_yoff */
 const defaultSpeedoYoff = 0.67;
+/**
+ * The Tempus plugin's default sm_speedo_xoff: where the text's left edge is, so
+ * it looks about centered. -1 is exactly centered (the Speedo Position menu's
+ * Center).
+ */
+const defaultSpeedoXoff = 0.4555;
 
 // Soldier and Demo pages. Rainbow is in each speedo's color.
 const speedoStyle = (cls: "soldier" | "demoman"): Setting[] => [
@@ -1115,15 +1137,24 @@ const speedoSections: Section[] = [
         hasPreset: true,
         groups: [
             {
-                // Its own group, so the text is above the Speedo heading
-                id: "tempusSpeedoIntro",
-                intro: "After you pick a color and vertical position, the hud will automatically set them every time you spawn using /speedocustom and /speedo_yoff.",
-                settings: [],
-            },
-            {
                 id: "tempusSpeedo",
                 title: "Speedo",
                 settings: [
+                    // The Speedo Position menu (slotMenus.svelte.ts) sets the
+                    // position. Its settings are in tempusSpeedoPosition.
+                    {
+                        type: "button",
+                        id: "tempusSpeedoMove",
+                        label: "Position",
+                        text: "Move Speedo",
+                        opens: "speedo",
+                        sets: ["tempusSpeedoYoff", "tempusSpeedoXoff"],
+                        notes: [
+                            "You must be on a Tempus server.",
+                            "You must be using JumpHUD's binds.",
+                        ],
+                        default: false,
+                    },
                     // Each color's alias runs sm_speedocustom with its RGB.
                     // sm_speedorainbow has no arguments and only toggles, but
                     // sm_speedocustom turns it off. So Rainbow's alias runs
@@ -1146,26 +1177,6 @@ const speedoSections: Section[] = [
                         "Restart",
                         toggle("tempusSpeedoAdditive", "Additive Color"),
                     ),
-                    // Each value's alias runs sm_speedo_yoff, and logs the
-                    // background's ypos (see tempusSpeedoBgTop). Clicking the
-                    // preview or this row's buttons runs them.
-                    {
-                        ...slider(
-                            "tempusSpeedoYoff",
-                            "Vertical Position",
-                            0,
-                            1,
-                            defaultSpeedoYoff,
-                        ),
-                        // Shows -- until a position is picked, since the HUD
-                        // sends nothing and can't know the plugin's value
-                        default: "Default",
-                        startsAt: defaultSpeedoYoff,
-                        step: 0.01,
-                        isStepped: true,
-                        note: "/speedo_yoff",
-                        appliesNow: true,
-                    },
                     // Every class's file in #jump_class_config would run
                     // sm_hspeedo, sm_vspeedo and sm_aspeedo, each with 1 or 0,
                     // so speedos that are off here get turned off. The
@@ -1232,13 +1243,55 @@ export const tempusSpeedoBgTop = (yoff: number, tall?: number) => {
     return tall === undefined ? top : Math.min(Math.max(top, 0), 480 - tall);
 };
 
-/** The sm_speedo_yoff value, in steps of 0.01, that puts the top there */
-export const tempusSpeedoYoffAt = (top: number) => {
-    const yoff = defaultSpeedoYoff + (top - 319) / 480;
-    return Math.min(Math.max(Math.round(yoff * 100) / 100, 0), 1);
+/**
+ * The left of the Tempus speedo's background, in TF2 units, on a screen that
+ * wide. It's centered at the default, and moves with the text from there. Like
+ * the text, it stays on the screen.
+ */
+export const tempusSpeedoBgLeft = (xoff: number, wide: number) => {
+    const left = wide / 2 - 40 + (xoff - defaultSpeedoXoff) * wide;
+    return Math.min(Math.max(left, 0), wide - 80);
 };
 
+/**
+ * The Tempus speedo's position. It has no row: the in-game Speedo Position menu
+ * changes it. In TF2, each value's alias runs sm_speedo_yoff or sm_speedo_xoff, and logs where
+ * the background goes. While it's "Default", nothing is sent, since the player's
+ * own configs might set it.
+ */
+const tempusSpeedoPosition: Setting[] = [
+    {
+        ...slider(
+            "tempusSpeedoYoff",
+            "Vertical Position",
+            0,
+            1,
+            defaultSpeedoYoff,
+        ),
+        default: "Default",
+        startsAt: defaultSpeedoYoff,
+        step: 0.01,
+        isStepped: true,
+        appliesNow: true,
+    },
+    {
+        ...slider(
+            "tempusSpeedoXoff",
+            "Horizontal Position",
+            0,
+            1,
+            defaultSpeedoXoff,
+        ),
+        default: "Default",
+        startsAt: defaultSpeedoXoff,
+        step: 0.01,
+        isStepped: true,
+        appliesNow: true,
+    },
+];
+
 const hiddenSettings: Setting[] = [
+    ...tempusSpeedoPosition,
     ...staticColors("soldier", soldierSpeedos.slice(1)),
     ...staticColors("demoman", demomanSpeedos.slice(1)),
     ...staticColors("bar", barSpeedos),
@@ -1343,12 +1396,25 @@ export const getPage = (id: string) => pages.find((p) => p.id === id)!;
 
 export const getSetting = (id: string) => allSettings.find((s) => s.id === id);
 
-/** A slider's value, or where it starts if none has been picked. */
+/**
+ * A slider's value, or where it starts if none has been picked. A centered
+ * Tempus speedo looks the same as where it starts.
+ */
 export function sliderNumber(id: string) {
     const setting = getSetting(id);
-    return values[id] === "Default" && setting?.type === "slider"
+    return typeof values[id] === "string" && setting?.type === "slider"
         ? (setting.startsAt ?? setting.min)
         : Number(values[id]);
+}
+
+/**
+ * A stepped slider's value after moving it by some hundredths. They're whole, so
+ * adding 0.01 doesn't drift. From 0.4555, the first steps go to 0.45 and 0.46.
+ */
+export function stepValue(id: string, hundredths: number) {
+    const now = Math.round(sliderNumber(id) * 1e4) / 100;
+    const from = hundredths > 0 ? Math.floor(now) : Math.ceil(now);
+    return Math.min(Math.max(from + hundredths, 0), 100) / 100;
 }
 
 /** Says what a setting belongs to, since labels like "Color" repeat. */
@@ -1558,6 +1624,10 @@ export function resetSection(id: string) {
         values[setting.id] = setting.default;
         if (setting.type === "speedoColor") {
             values[setting.colorId] = getSetting(setting.colorId)!.default;
+        }
+        if (setting.type === "button") {
+            for (const other of setting.sets)
+                values[other] = getSetting(other)!.default;
         }
         if (restartIds.has(setting.id)) ui.needsRestart = true;
     }

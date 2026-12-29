@@ -82,9 +82,9 @@
         {#if sectionId === "tempusSpeedo"}
             {@render Info([
                 {
-                    title: "Vertical Position",
+                    title: "Color & Position",
                     lines: [
-                        "Click the preview to move the speedo and background.",
+                        "After you pick a color or position, the hud will automatically set them every time you spawn using /speedo_yoff, /speedo_xoff, and /speedocustom.",
                     ],
                 },
             ])}

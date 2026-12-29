@@ -1,3 +1,4 @@
+import { setValue, stepValue, values } from "../settings.svelte";
 import { saves, saveSlots, toggles } from "./tools.svelte";
 
 export type SlotMenuRow = {
@@ -13,7 +14,7 @@ export type SlotMenuRow = {
 };
 
 export type SlotMenu = {
-    id: "saveloc" | "visuals" | "spray" | "timer";
+    id: "saveloc" | "visuals" | "spray" | "timer" | "speedo";
     title: string;
     /** Stands in for the key the player binds to open it */
     code: string;
@@ -21,6 +22,11 @@ export type SlotMenu = {
     width: number;
     /** Up to 9 rows in all, on keys 1 to 9. The 0 key closes the menu. */
     groups: SlotMenuRow[][];
+    /** Rows above those, for the movement keys, which run move while it's open */
+    moves?: SlotMenuRow[];
+    move?: (code: string) => void;
+    /** How wide values that are text are, in HUD units. Fits On and Off if left out. */
+    valueWidth?: number;
 };
 
 /** 0-10, and past either end it goes to the other one */
@@ -51,6 +57,23 @@ function sprayRow(text: string, suffix: SpraySuffix): SlotMenuRow {
         run: () => (spray.suffix = spray.suffix === suffix ? "" : suffix),
     };
 }
+
+const yoff = "tempusSpeedoYoff";
+const xoff = "tempusSpeedoXoff";
+/** How far each press moves the Tempus speedo, in hundredths of the screen */
+const speedoStep = $state({ size: 1 });
+
+/** Which way each movement key goes. In TF2, they're +jh_forward and the others. */
+const speedoMoves: Record<string, [id: string, by: 1 | -1]> = {
+    KeyW: [yoff, -1],
+    KeyS: [yoff, 1],
+    KeyA: [xoff, -1],
+    KeyD: [xoff, 1],
+};
+
+/** "0.67", "Center", or "Default" until one is picked */
+const speedoPosition = (id: string) =>
+    typeof values[id] === "number" ? values[id].toFixed(2) : String(values[id]);
 
 // In TF2, the On and Off of cvars read the cvar itself. The HUD tracks Map text
 // and the spray modes, which aren't cvars. Rows that say "Toggle", and Noclip, are server commands or
@@ -130,6 +153,46 @@ export const slotMenus: SlotMenu[] = [
             [
                 { text: "Bounce check", closes: true },
                 { text: "Bounce check 2", closes: true },
+            ],
+        ],
+    },
+    // Moves the Tempus plugin's speedo, and saves it. Opening it runs
+    // sm_speedo 1, so there's a speedo to see.
+    // The movement keys don't move the player while it's open. Each press sends
+    // sm_speedo_yoff or sm_speedo_xoff straight away. The HUD's background only
+    // moves with a reload, which closing the menu does.
+    {
+        id: "speedo",
+        title: "Speedo Position",
+        code: "KeyG",
+        width: 130,
+        valueWidth: 38,
+        moves: [
+            { text: "W/S Vertical", value: () => speedoPosition(yoff) },
+            { text: "A/D Horizontal", value: () => speedoPosition(xoff) },
+        ],
+        move: (code) => {
+            const [id, by] = speedoMoves[code] ?? [];
+            if (id && by) setValue(id, stepValue(id, by * speedoStep.size));
+        },
+        groups: [
+            [
+                {
+                    text: "Step size",
+                    value: () => (speedoStep.size / 100).toFixed(2),
+                    run: () =>
+                        (speedoStep.size = speedoStep.size === 1 ? 10 : 1),
+                },
+                // Horizontally: sm_speedo_xoff -1
+                { text: "Center", run: () => setValue(xoff, "Center") },
+                // Sends the plugin's defaults, and empties the saved files
+                {
+                    text: "Reset",
+                    run: () => {
+                        setValue(yoff, "Default");
+                        setValue(xoff, "Default");
+                    },
+                },
             ],
         ],
     },

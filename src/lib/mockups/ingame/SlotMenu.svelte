@@ -31,7 +31,7 @@
     });
 
     /** The last row pressed. The count restarts the pulse on every press. */
-    let pressed = $state({ key: 0, count: 0 });
+    let pressed = $state({ key: -1, count: 0 });
 
     /** Runs a slot key, 0-9. Keys without a row do nothing while it is open. */
     export function press(key: number) {
@@ -63,6 +63,13 @@
     <div class="flex h-10 items-center px-8">
         <div style:font>{menu.title}</div>
     </div>
+    {#if menu.moves}
+        <div class="mt-7">
+            {#each menu.moves as row (row.text)}
+                {@render option(row)}
+            {/each}
+        </div>
+    {/if}
     {#each groups as group, i (i)}
         <div class="mt-7">
             {#each group as row (row.key)}
@@ -75,18 +82,20 @@
     </div>
 </div>
 
-{#snippet option(row: SlotMenuRow & { key: number })}
+{#snippet option(row: SlotMenuRow & { key?: number })}
+    <!-- Rows without a key are for the movement keys, and name them -->
+    {@const label = row.key === undefined ? row.text : `${row.key}. ${row.text}`}
     <div
         class="relative flex h-10 items-center px-8 whitespace-nowrap"
     >
-        <div class="relative {row.key ? 'item' : ''}">
-            <div style:font>{row.key}. {row.text}</div>
+        <div class="relative {row.key === 0 ? '' : 'item'}">
+            <div style:font>{label}</div>
             {#if pressed.key === row.key}
                 {#key pressed.count}
                     <div class="pulse" aria-hidden="true">
                         {#each { length: 4 }, i (i)}
                             <div class="absolute inset-0" style:font>
-                                {row.key}. {row.text}
+                                {label}
                             </div>
                         {/each}
                     </div>
@@ -94,10 +103,13 @@
             {/if}
         </div>
         {#if row.value}
-            <!-- On and Off line up on the left, since the cvar ones can only be
+            <!-- Text values line up on the left, since the cvar ones can only be
                  left-aligned in TF2 (CvarToggleCheckButton) -->
             <div
-                class="ml-auto {typeof row.value() === 'string' ? 'w-17' : ''}"
+                class="ml-auto"
+                style:width={typeof row.value() === "string"
+                    ? `calc(var(--spacing) * ${menu.valueWidth ?? 17})`
+                    : undefined}
                 data-value={row.key}
             >
                 <div style:font aria-live="polite">{row.value()}</div>

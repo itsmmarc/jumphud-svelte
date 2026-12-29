@@ -6,7 +6,8 @@
     import SpeedoBars from "./SpeedoBars.svelte";
     import SpeedoStack from "./SpeedoStack.svelte";
     import { previewBackground } from "./backgrounds";
-    import { centerPrint, fonts } from "./fonts";
+    import TempusSpeedo from "./TempusSpeedo.svelte";
+    import { fonts } from "./fonts";
     import { getPreviewImage } from "./previewImages";
     import {
         barKey,
@@ -20,11 +21,7 @@
     import { toggles } from "./ingame/tools.svelte";
     import {
         cssColor,
-        opacities,
         speedoModeId,
-        sliderNumber,
-        tempusSpeedoBgTall,
-        tempusSpeedoBgTop,
         values,
     } from "./settings.svelte";
     import { getSpeeds, type PlayerClass } from "./speeds";
@@ -53,11 +50,8 @@
         { Top: "top-5", Middle: "bottom-140", Bottom: "bottom-5" }[tempus[0]],
     );
 
-    // Horizontal, vertical, then absolute, which matches them
-    const tempusSpeeds: Record<string, number> = { H: 520, V: 390, A: 650 };
     // "2 Speedos" -> 2
     let tempusLines = $derived(parseInt(String(values.tempusSpeedoLines)));
-    let tempusTall = $derived(tempusSpeedoBgTall(tempusLines));
     // Its own section always shows it. With no section open, the preview is
     // like the game: only the speedos enabled on spawn, on the background if
     // that's on.
@@ -72,9 +66,6 @@
         if (values.tempusSpeedoAuto) return [...String(values.tempusSpeedoSpawn)];
         return isTempusSection ? [..."HVA".slice(0, tempusLines)] : [];
     });
-    let [printTall, printEm, printBaseline] = $derived(
-        centerPrint[String(values.mainFont)],
-    );
 
     // Separate in-game settings show and hide the numbers and bars. Only the
     // Speedo Bars section shows the bars, and it hides the numbers.
@@ -183,45 +174,8 @@
         {/if}
 
         {#if showTempus}
-            <!-- The Tempus speedo, in its own section and the overview, on
-                 tempusspeedobg.res: 80 x 24, 91 below the middle by default.
-                 The section moves and resizes it, and sets its bgcolor_override
-                 and PaintBackgroundType (2 is rounded). The text starts 3 below
-                 the top, and some fonts' lines are taller than 18, so they can
-                 go past the bottom. -->
-            <div
-                class="absolute left-280 w-80 pt-3
-                    {values.tempusSpeedoRounded ? 'rounded-lg' : ''}"
-                style:top="calc(var(--spacing) * {tempusSpeedoBgTop(
-                    sliderNumber("tempusSpeedoYoff"),
-                    tempusTall,
-                )})"
-                style:height="calc(var(--spacing) * {tempusTall})"
-                style:background={values.tempusSpeedoBg
-                    ? `rgb(0 0 0 / ${opacities[String(values.tempusSpeedoOpacity)]})`
-                    : undefined}
-                style:color={cssColor("tempusSpeedoColor")}
-            >
-                {#each tempusShown as letter (letter)}
-                    <!-- The empty box is as tall as the text above the
-                         baseline, so the text sits where TF2 puts it -->
-                    <div
-                        class="tempus-speed flex items-baseline justify-center"
-                        style:height="calc(var(--hud) * {printTall})"
-                        style:font-size="calc(var(--hud) * {printEm})"
-                        style:mix-blend-mode={values.tempusSpeedoAdditive
-                            ? "plus-lighter"
-                            : undefined}
-                    >
-                        <span
-                            style:height="calc(var(--hud) * {printBaseline})"
-                        ></span>
-                        <span style="font: {mainFont}; line-height: 0"
-                            >{tempusSpeeds[letter]}</span
-                        >
-                    </div>
-                {/each}
-            </div>
+            <!-- In its own section, which moves and resizes it, and the overview -->
+            <TempusSpeedo shown={tempusShown} />
         {/if}
 
         {#if !isCrosshair && !values.xhairVisible}

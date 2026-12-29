@@ -1,7 +1,6 @@
 <script lang="ts">
     import type { ComponentProps } from "svelte";
     import HudScene from "./HudScene.svelte";
-    import PositionPicker from "./PositionPicker.svelte";
     import SprayThumb from "./SprayThumb.svelte";
     import { previewBackground } from "./backgrounds";
     import { getPreviewImage } from "./previewImages";
@@ -90,10 +89,6 @@
 {#if !worldPages.includes(pageId)}
     <div class="relative">
         <HudScene {...views[sectionId ?? ""] ?? overview} {sectionId} />
-        <!-- Needs the whole screen in view, so this section can't zoom in -->
-        {#if sectionId === "tempusSpeedo"}
-            <PositionPicker />
-        {/if}
         {#if emptyNote}
             <div class="absolute inset-x-0 bottom-4 flex justify-center">
                 {@render Note(emptyNote)}

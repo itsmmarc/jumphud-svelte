@@ -3,12 +3,18 @@
     import Crosshair from "$lib/mockups/Crosshair.svelte";
     import InputDisplay from "$lib/mockups/InputDisplay.svelte";
     import SpeedoStack from "$lib/mockups/SpeedoStack.svelte";
+    import TempusSpeedo from "$lib/mockups/TempusSpeedo.svelte";
     import { backgrounds } from "$lib/mockups/backgrounds";
     import { fonts } from "$lib/mockups/fonts";
     import SlotMenu from "$lib/mockups/ingame/SlotMenu.svelte";
     import { u } from "$lib/mockups/ingame/hud";
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
-    import { screenShapes, ui, values } from "$lib/mockups/settings.svelte";
+    import {
+        screenShapes,
+        sliderNumber,
+        ui,
+        values,
+    } from "$lib/mockups/settings.svelte";
     import { getSpeeds } from "$lib/mockups/speeds";
 
     // The in-game HUD in Jump mode, as Soldier, for the slot key menus. The
@@ -41,6 +47,33 @@
     let openMenu = $derived(slotMenus.find((m) => m.id === ui.slotMenu));
     let menu: SlotMenu | undefined = $state();
 
+    // The Tempus speedo shows if it's enabled on spawn, or once its menu has been
+    // opened, which runs sm_speedo 1
+    let isMovingTempus = $derived(ui.slotMenu === "speedo");
+    let isTempusOn = $state(false);
+    $effect.pre(() => {
+        if (isMovingTempus) isTempusOn = true;
+    });
+    let tempusShown = $derived(
+        values.tempusSpeedoAuto
+            ? [...String(values.tempusSpeedoSpawn)]
+            : isTempusOn
+              ? [..."HVA".slice(0, parseInt(String(values.tempusSpeedoLines)))]
+              : [],
+    );
+    // Its background only follows when the menu closes, which reloads the HUD
+    let tempusBackground = $state({
+        x: sliderNumber("tempusSpeedoXoff"),
+        y: sliderNumber("tempusSpeedoYoff"),
+    });
+    $effect.pre(() => {
+        if (isMovingTempus) return;
+        tempusBackground = {
+            x: sliderNumber("tempusSpeedoXoff"),
+            y: sliderNumber("tempusSpeedoYoff"),
+        };
+    });
+
     // The keys are jh_slot1 to jh_slot10 (10 is the 0 key). Each menu's
     // letter stands in for the key the player binds to it, such as
     // jh_savelocmenu. Opening one closes the others, and its own key closes it.
@@ -53,6 +86,7 @@
             ui.slotMenu = ui.slotMenu === pressed.id ? null : pressed.id;
             return;
         }
+        openMenu?.move?.(event.code);
         const digit = event.code.match(/^Digit(\d)$/)?.[1];
         if (digit === undefined) return;
 
@@ -116,6 +150,14 @@
     <div class="absolute top-294 left-1/2 -translate-1/2">
         <SpeedoStack cls="soldier" font={mainFont} {speeds} />
     </div>
+
+    {#if tempusShown.length}
+        <TempusSpeedo
+            shown={tempusShown}
+            {wide}
+            background={tempusBackground}
+        />
+    {/if}
 
     {#if weapon}
         <div
