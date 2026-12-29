@@ -602,6 +602,7 @@ const hudSections: Section[] = [
                 settings: [
                     toggle("stickyCount", "Show Sticky Count"),
                     toggle("stickyCountZero", "Show 0 Stickies", false),
+                    color("stickyZeroColor", "0 Stickies Color"),
                     color(
                         "stickyArmColor",
                         "Sticky Arming Color",
