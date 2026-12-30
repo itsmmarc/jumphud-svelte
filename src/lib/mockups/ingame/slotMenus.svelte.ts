@@ -22,6 +22,12 @@ export type SlotMenu = {
     width: number;
     /** Up to 9 rows in all, on keys 1 to 9. The 0 key closes the menu. */
     groups: SlotMenuRow[][];
+    /**
+     * A second page. Like in SourceMod's menus, 8 is the previous page and 9 is
+     * the next, so both pages have up to 7 rows. Opening the menu always starts
+     * on the first.
+     */
+    page2?: SlotMenuRow[][];
     /** Rows above those, for the movement keys, which run move while it's open */
     moves?: SlotMenuRow[];
     move?: (code: string) => void;
@@ -42,6 +48,16 @@ function toggleRow(text: string, id: string): SlotMenuRow {
         text,
         value: () => onOff(toggles[id]),
         run: () => (toggles[id] = !toggles[id]),
+    };
+}
+
+/** A toggle shared with HUD Settings > World > Visibility */
+function visibilityRow(text: string, id: string): SlotMenuRow {
+    return {
+        text,
+        value: () => onOff(Boolean(values[id])),
+        // Not setValue, which lights up Apply Changes: these apply straight away
+        run: () => (values[id] = !values[id]),
     };
 }
 
@@ -75,8 +91,8 @@ const speedoMoves: Record<string, [id: string, by: 1 | -1]> = {
 const speedoPosition = (id: string) =>
     typeof values[id] === "number" ? values[id].toFixed(2) : String(values[id]);
 
-// In TF2, the On and Off of cvars read the cvar itself. The HUD tracks Map text
-// and the spray modes, which aren't cvars. Rows that say "Toggle", and Noclip, are server commands or
+// In TF2, the On and Off of cvars read the cvar itself. The HUD tracks Map text,
+// Water particles and the spray modes, which aren't cvars. Rows that say "Toggle", and Noclip, are server commands or
 // have no cvar, so the HUD can't show their state.
 export const slotMenus: SlotMenu[] = [
     {
@@ -101,7 +117,7 @@ export const slotMenus: SlotMenu[] = [
         id: "visuals",
         title: "Visuals",
         code: "KeyV",
-        width: 110,
+        width: 136,
         groups: [
             [
                 { text: "Toggle triggers" }, // jh_showtriggers
@@ -112,6 +128,23 @@ export const slotMenus: SlotMenu[] = [
             [
                 toggleRow("Map text", "mapText"),
                 toggleRow("Viewmodels", "viewmodels"),
+                visibilityRow("Fog", "drawFog"),
+            ],
+        ],
+        // With Fog, all of HUD Settings > World > Visibility. On means it's drawn.
+        page2: [
+            [
+                visibilityRow("Water", "drawWater"),
+                visibilityRow("Water fog", "drawWaterFog"),
+                // Not a cvar: it logs a file. Its key also reloads the materials,
+                // so unlike in HUD Settings, it doesn't need Apply Changes
+                visibilityRow("Water particles", "drawWaterParticles"),
+            ],
+            [
+                visibilityRow("Static props", "drawStaticProps"),
+                visibilityRow("Detail props", "drawDetailProps"),
+                visibilityRow("Overlay fragments", "drawOverlays"),
+                visibilityRow("Brush models", "drawBrushModels"),
             ],
         ],
     },

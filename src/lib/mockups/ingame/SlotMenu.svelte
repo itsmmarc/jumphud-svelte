@@ -22,10 +22,12 @@
     };
     let { menu, font, onclose }: Props = $props();
 
+    let isPage2 = $state(false);
+
     /** Each group's rows with their keys, which count up from 1 */
     let groups = $derived.by(() => {
         let key = 0;
-        return menu.groups.map((group) =>
+        return ((isPage2 && menu.page2) || menu.groups).map((group) =>
             group.map((row) => ({ ...row, key: ++key })),
         );
     });
@@ -37,6 +39,14 @@
     export function press(key: number) {
         if (key === 0) {
             onclose();
+            return;
+        }
+        if (menu.page2 && key >= 8) {
+            const turnsTo2 = key === 9;
+            if (turnsTo2 === isPage2) return;
+            isPage2 = turnsTo2;
+            // The new page shows it worked, so nothing lights up
+            pressed.key = -1;
             return;
         }
         const row = groups.flat().find((r) => r.key === key);
@@ -78,17 +88,21 @@
         </div>
     {/each}
     <div class="mt-7">
-        {@render option({ key: 0, text: "Close" })}
+        {#if menu.page2}
+            <!-- White when there's no page that way, like SourceMod's -->
+            {@render option({ key: 8, text: "[<]" }, !isPage2)}
+            {@render option({ key: 9, text: "[>]" }, isPage2)}
+        {/if}
+        {@render option({ key: 0, text: "[X]" }, true)}
     </div>
 </div>
 
-{#snippet option(row: SlotMenuRow & { key?: number })}
+{#snippet option(row: SlotMenuRow & { key?: number }, isWhite = false)}
     <!-- Rows without a key are for the movement keys, and name them -->
-    {@const label = row.key === undefined ? row.text : `${row.key}. ${row.text}`}
-    <div
-        class="relative flex h-10 items-center px-8 whitespace-nowrap"
-    >
-        <div class="relative {row.key === 0 ? '' : 'item'}">
+    {@const label =
+        row.key === undefined ? row.text : `${row.key}. ${row.text}`}
+    <div class="relative flex h-10 items-center px-8 whitespace-nowrap">
+        <div class="relative {isWhite ? '' : 'item'}">
             <div style:font>{label}</div>
             {#if pressed.key === row.key}
                 {#key pressed.count}
