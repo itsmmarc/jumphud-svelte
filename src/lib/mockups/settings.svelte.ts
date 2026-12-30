@@ -154,7 +154,7 @@ export type Group = {
     /** A line of text above the settings */
     intro?: string;
     /** Text shown after the settings, like the spraypaint binds */
-    info?: "sprayBinds" | "tempusSprayBinds";
+    info?: "sprayBinds" | "sprayMenuBind" | "tempusSprayBinds";
 };
 export type Section = {
     id: string;
@@ -569,7 +569,11 @@ const hudSections: Section[] = [
                 id: "rocketTimer",
                 title: "Rocket Firing Speed Timer",
                 settings: [
-                    toggle("rocketTimer", "Show Rocket Firing Speed Timer"),
+                    toggle(
+                        "rocketTimer",
+                        "Show Rocket Firing Speed Timer",
+                        false,
+                    ),
                     buttons(
                         "rocketTimerStyle",
                         "Style",
@@ -614,7 +618,7 @@ const hudSections: Section[] = [
                 id: "stickyTimer",
                 title: "Sticky Arm Timer",
                 settings: [
-                    toggle("stickyTimer", "Show Sticky Arm Timer"),
+                    toggle("stickyTimer", "Show Sticky Arm Timer", false),
                     buttons(
                         "stickyTimerStyle",
                         "Style",
@@ -630,7 +634,7 @@ const hudSections: Section[] = [
                 id: "pipe",
                 title: "Pipe Timer",
                 settings: [
-                    toggle("pipeTimer", "Show Pipe Timer"),
+                    toggle("pipeTimer", "Show Pipe Timer", false),
                     buttons(
                         "pipeStyle",
                         "Type",
@@ -755,7 +759,7 @@ const worldSections: Section[] = [
                             "luxels",
                             "Luxels",
                             ["Default", "Glass", "Clear"],
-                            "Default",
+                            "Glass",
                         ),
                     ),
                     tagged(
@@ -818,6 +822,16 @@ const worldSections: Section[] = [
         id: "visibility",
         title: "Visibility",
         groups: [
+            {
+                id: "map",
+                title: "Map",
+                settings: [
+                    // fog_enable, which only works with fog_override set to
+                    // its opposite, so a click toggles both
+                    toggle("drawFog", "Draw Fog"),
+                    toggle("drawBrushModels", "Draw Brush Models"),
+                ],
+            },
             {
                 id: "water",
                 title: "Water",
@@ -959,11 +973,25 @@ const spraySections: Section[] = [
         ],
     },
     {
-        // jh_spraylist.cfg's names, as binds to copy. No settings.
+        // The spray menu's bind, then jh_spraylist.cfg's names, as binds to
+        // copy. No settings.
         id: "sprayBinds",
         title: "Spray Binds",
         tags: ["Jump only"],
-        groups: [{ id: "sprayBinds", settings: [], info: "tempusSprayBinds" }],
+        groups: [
+            {
+                id: "sprayMenu",
+                title: "Spray Menu",
+                settings: [],
+                info: "sprayMenuBind",
+            },
+            {
+                id: "sprayCommands",
+                title: "Spray Commands",
+                settings: [],
+                info: "tempusSprayBinds",
+            },
+        ],
     },
 ];
 
@@ -1454,6 +1482,8 @@ export const noReset = new Set([
     "tfXhairRed",
     "tfXhairGreen",
     "tfXhairBlue",
+    "drawFog",
+    "drawBrushModels",
     "drawWater",
     "drawWaterFog",
     "drawStaticProps",

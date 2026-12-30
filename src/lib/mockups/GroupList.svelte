@@ -2,6 +2,7 @@
     import SettingRow from "./SettingRow.svelte";
     import SpeedoColorRow from "./SpeedoColorRow.svelte";
     import SprayBinds from "./SprayBinds.svelte";
+    import SprayMenuBind from "./SprayMenuBind.svelte";
     import TempusSprayBinds from "./TempusSprayBinds.svelte";
     import Tags from "./Tags.svelte";
     import { ui, values, type Group, type Setting } from "./settings.svelte";
@@ -64,6 +65,8 @@
         {/each}
         {#if group.info === "sprayBinds"}
             <SprayBinds />
+        {:else if group.info === "sprayMenuBind"}
+            <SprayMenuBind />
         {:else if group.info === "tempusSprayBinds"}
             <TempusSprayBinds />
         {/if}
