@@ -386,7 +386,8 @@
                         {['viewmodels', 'tfXhairStyle'].includes(choice.id)
                         ? 'object-contain'
                         : 'object-cover'}
-                        {option === 'Detailed' ? 'object-left' : ''}"
+                        {option === 'Detailed' ? 'object-left' : ''}
+                        {choice.id === 'viewmodels' ? 'object-right' : ''}"
                 />
                 <span class="menu-tile-label block py-2">{option}</span>
             </label>
