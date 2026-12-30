@@ -82,9 +82,9 @@
         {#if sectionId === "tempusSpeedo"}
             {@render Info([
                 {
-                    title: "Color & Position",
+                    title: "Color, Position, & Suffix",
                     lines: [
-                        "After you pick a color or position, the hud will automatically set them every time you spawn using /speedo_yoff, /speedo_xoff, and /speedocustom.",
+                        "After you change the color, position, or suffix, the hud will automatically set them every time you spawn using /speedo_yoff, /speedo_xoff, /speedocustom, and /speedosuffix.",
                     ],
                 },
             ])}

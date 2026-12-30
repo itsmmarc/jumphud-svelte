@@ -30,6 +30,12 @@
     // Horizontal, vertical, then absolute, which matches them
     const speeds: Record<string, number> = { H: 520, V: 390, A: 650 };
 
+    // The horizontal speedo on its own has no letter in front, and starts
+    // further in (measured from a screenshot)
+    let isLabeled = $derived(shown.join("") !== "H");
+    // Center centers each line. Elsewhere, they're left aligned.
+    let isCentered = $derived(values.tempusSpeedoXoff === "Center");
+
     let mainFont = $derived(fonts[String(values.mainFont)]);
     let [printTall, printEm, printBaseline] = $derived(
         centerPrint[String(values.mainFont)],
@@ -58,7 +64,11 @@
     ></div>
 {/if}
 <div
-    class="absolute w-80 pt-3"
+    class="absolute w-80 pt-3 {isCentered
+        ? ''
+        : isLabeled
+          ? 'pl-2'
+          : 'pl-11'}"
     style={place(text)}
     style:color={cssColor("tempusSpeedoColor")}
     data-tempus-speedo
@@ -67,7 +77,9 @@
         <!-- The empty box is as tall as the text above the baseline, so the
              text sits where TF2 puts it -->
         <div
-            class="tempus-speed flex items-baseline justify-center"
+            class="tempus-speed flex items-baseline whitespace-nowrap {isCentered
+                ? 'justify-center'
+                : ''}"
             style:height="calc(var(--hud) * {printTall})"
             style:font-size="calc(var(--hud) * {printEm})"
             style:mix-blend-mode={values.tempusSpeedoAdditive
@@ -76,7 +88,9 @@
         >
             <span style:height="calc(var(--hud) * {printBaseline})"></span>
             <span style="font: {mainFont}; line-height: 0"
-                >{speeds[letter]}</span
+                >{isLabeled ? `${letter}: ` : ""}{speeds[letter]}{values.tempusSpeedoSuffix
+                    ? " u/s"
+                    : ""}</span
             >
         </div>
     {/each}

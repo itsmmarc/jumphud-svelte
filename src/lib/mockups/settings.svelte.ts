@@ -1198,6 +1198,12 @@ const speedoSections: Section[] = [
                         "Restart",
                         toggle("tempusSpeedoAdditive", "Additive Color"),
                     ),
+                    // Runs sm_speedosuffix with 1 or 0. Like Color, it sends
+                    // nothing until it's changed.
+                    {
+                        ...toggle("tempusSpeedoSuffix", "Speedo Suffix"),
+                        appliesNow: true,
+                    },
                     // Every class's file in #jump_class_config would run
                     // sm_hspeedo, sm_vspeedo and sm_aspeedo, each with 1 or 0,
                     // so speedos that are off here get turned off. The
