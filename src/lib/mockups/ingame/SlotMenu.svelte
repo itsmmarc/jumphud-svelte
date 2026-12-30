@@ -5,7 +5,7 @@
     // An in-game menu for Jump mode, such as Saveloc. It has no buttons, because
     // there's no cursor in-game: the player's slot keys (jh_slot1 to 10) run
     // its options while it's open. In TF2:
-    // - testhudanim shows it, so it needs sv_cheats 1, like the input display.
+    // - testhudanim shows it, so it needs sv_cheats 1.
     //   Nothing here needs a HUD reload.
     // - animations can't change a label's text, so each slot number is 11
     //   labels in the same place, with only the selected one visible. On and

@@ -62,7 +62,7 @@ export const inGameLayouts: InGameLayout[] = [
     {
         id: "current",
         title: "Current",
-        targetId: { main: 375, secondary: 405 },
+        targetId: { main: 372, secondary: 402 },
         targetText: { nameTop: 10, dataTop: 26, dataSize: 16 },
         speedos: { y: 294 },
         health: { x: -71.5, y: 346, size: 32 },
