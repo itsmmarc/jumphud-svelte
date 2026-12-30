@@ -1029,6 +1029,7 @@ const speedoSections: Section[] = [
                         ["Height", "Velocity"],
                         "Height",
                     ),
+                    toggle("heightoReset", "Update Heighto on Hit"),
                 ],
             },
             ...colorGroups("soldier", soldierSpeedos.slice(1)),
