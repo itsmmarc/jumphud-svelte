@@ -12,6 +12,12 @@
     let { kind }: Props = $props();
 
     let tool = $derived(locationTools[kind === "save" ? 0 : 1]);
+    let isTop = $derived(kind === "save");
+    let corners = $derived(
+        isTop
+            ? "border-bottom-left-radius: 0; border-bottom-right-radius: 0"
+            : "border-top-left-radius: 0; border-top-right-radius: 0",
+    );
     let pickerId = $derived(`pause-${kind}`);
     let isOpen = $derived(ui.picker === pickerId);
 
@@ -21,16 +27,20 @@
     }
 </script>
 
-<div class="flex h-25 gap-2">
+<!-- 31 x 30 and 41 x 30. Save and Teleport are joined into one block of two,
+     which only has rounded corners on the outside. -->
+<div class="flex h-31 gap-2 {isTop ? '' : '-mt-1'}" data-slot-picker={kind}>
     <div
-        class="menu-segments grid w-25 border border-dev-control bg-dev-control"
+        class="menu-segments grid w-31 bg-dev-control p-1"
+        style={corners}
     >
-        <ToolTile {tool} size={20} />
+        <ToolTile {tool} size={24} />
     </div>
-    <div class="relative" data-popover-anchor>
+    <div class="relative h-30" data-popover-anchor>
         <button
-            class="menu-button flex h-full w-36 items-center justify-between border bg-dev-bg px-4 text-u-11 font-bold
+            class="menu-button flex h-full w-41 items-center justify-between border bg-dev-bg px-4 text-u-11 font-bold
                 {isOpen ? 'border-dev-accent' : 'border-dev-control'}"
+            style={corners}
             aria-expanded={isOpen}
             aria-label="{tool.name} slot, {saves[kind]}"
             data-tip={isOpen ? undefined : `Select ${tool.name} Slot`}
@@ -43,15 +53,15 @@
         </button>
         {#if isOpen}
             <!--
-                One column as wide as the dropdown, 0 at the top, with its
+                One column as wide as the dropdown, 41 x 178, 0 at the top, with its
                 numbers lined up with the dropdown's. Fixed tracks, so the list
                 keeps its size however narrow its parent is.
             -->
             <div
-                class="menu-popover absolute z-30 grid w-max gap-px border border-dev-accent bg-dev-control font-medium
+                class="menu-popover absolute z-30 grid w-max gap-px border-[length:var(--spacing)] border-dev-accent bg-dev-control font-medium
                     bottom-full left-0 mb-2"
-                style:grid-template-columns="calc(var(--spacing) * 34)"
-                style:grid-auto-rows="calc(var(--spacing) * 18)"
+                style:grid-template-columns="calc(var(--spacing) * 39)"
+                style:grid-auto-rows="calc(var(--spacing) * 16 - 1px)"
                 role="dialog"
                 aria-label="{tool.name} slot"
             >

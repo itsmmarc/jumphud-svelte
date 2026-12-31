@@ -125,7 +125,7 @@ export const speedoRows: Tool[][] = [
             tip: "Toggle Horizontal Speedo",
             name: "Horizontal",
             kind: "server",
-            command: "sm_hspeedo",
+            command: "toggle_tempus_hspeedo",
         },
         {
             id: "vSpeedo",
@@ -134,7 +134,7 @@ export const speedoRows: Tool[][] = [
             tip: "Toggle Vertical Speedo",
             name: "Vertical",
             kind: "server",
-            command: "sm_vspeedo",
+            command: "toggle_tempus_vspeedo",
         },
         {
             id: "aSpeedo",
@@ -143,7 +143,7 @@ export const speedoRows: Tool[][] = [
             tip: "Toggle Absolute Speedo",
             name: "Absolute",
             kind: "server",
-            command: "sm_aspeedo",
+            command: "toggle_tempus_aspeedo",
         },
         {
             id: "tempusOff",
@@ -188,8 +188,8 @@ export const utilityRows: Tool[][] = [
             tip: "Show Health Value",
             hudTip: "Toggle Health Value",
             name: "Health",
-            kind: "cvar",
-            command: "cl_hud_minmode",
+            kind: "log",
+            command: "jh_health_toggle",
         },
         // Shows or hides ammo, whatever the HUD Settings' Ammo Style is. In
         // TF2, jh_ammo_toggle logs its own file (jh_ammo_visible.txt).

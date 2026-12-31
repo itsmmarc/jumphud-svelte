@@ -1,4 +1,5 @@
 <script lang="ts">
+    import LargeSaves from "./LargeSaves.svelte";
     import SlotPicker from "./SlotPicker.svelte";
     import ThemedFriends from "./ThemedFriends.svelte";
     import ThemedHeader from "./ThemedHeader.svelte";
@@ -38,23 +39,32 @@
 {/if}
 
 <!--
-    332 wide, centered, 12 from the bottom. Each group has a small heading.
-    Tiles are 26 square.
+    400 x 87, centered, 11 from the bottom. Each group has a small heading.
+    Tiles are 30 apart, with 1 thick edges between them. HUD Settings > Jump >
+    Hotbar swaps the Saves group for a large bar, and this one narrows to 305
+    (custom/largesaves/largesaves_on.res).
 -->
+{#if values.largeSaveloc}
+    <LargeSaves />
+{/if}
 <div
-    class="hotbar menu-frame absolute bottom-12 left-[calc(50%-var(--spacing)*166)] flex gap-10 border border-dev-line bg-dev-bg p-6 text-dev-text"
+    class="hotbar menu-frame absolute top-382 left-1/2 flex h-87 -translate-x-1/2 gap-10 border border-dev-line bg-dev-bg p-[calc(var(--spacing)*6-1px)] text-dev-text"
 >
     {@render Group("Speedos", 4, speedoRows.flat())}
-    <div class="border-l border-dev-line"></div>
+    <div class="w-1 bg-dev-line"></div>
     {@render Group("Utilities", 5, utilityRows.flat())}
-    <div class="border-l border-dev-line"></div>
-    <div class="flex flex-col gap-3">
-        <h2 class="menu-heading h-11 text-u-9 font-medium text-dev-muted">
-            Saves
-        </h2>
-        <SlotPicker kind="save" />
-        <SlotPicker kind="tele" />
-    </div>
+    {#if !values.largeSaveloc}
+        <div class="w-1 bg-dev-line"></div>
+        <div class="flex flex-col">
+            <h2
+                class="menu-heading mb-3 h-11 text-u-9 font-medium text-dev-muted"
+            >
+                Saves
+            </h2>
+            <SlotPicker kind="save" />
+            <SlotPicker kind="tele" />
+        </div>
+    {/if}
 </div>
 
 {#snippet Group(title: string, columns: number, tools: typeof speedoRows[number])}
@@ -63,12 +73,18 @@
             {title}
         </h2>
         <div
-            class="menu-segments grid gap-px border border-dev-control bg-dev-control"
-            style:grid-template-columns="repeat({columns}, calc(var(--spacing) * 25))"
-            style:grid-auto-rows="calc(var(--spacing) * 25)"
+            class="menu-segments grid gap-1 bg-dev-control p-1"
+            style:grid-template-columns="repeat({columns}, calc(var(--spacing) * 29))"
+            style:grid-auto-rows="calc(var(--spacing) * 29)"
         >
             {#each tools as tool (tool.tip)}
-                <ToolTile {tool} size={19} />
+                <!-- Button_Icon_M28 for ammo, whose icon is smaller, and
+                     Button_Letter -->
+                <ToolTile
+                    {tool}
+                    size={tool.id === "ammo" ? 28 : 24}
+                    letterSize={14.6}
+                />
             {/each}
         </div>
     </div>

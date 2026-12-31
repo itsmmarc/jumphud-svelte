@@ -28,14 +28,22 @@
         tool: Tool;
         /** The icon's cell height, in units */
         size: number;
+        /** A letter's em size, in units */
+        letterSize?: number;
         /**
          * For a saved setting instead of the hotbar's own button, like the
          * speedos to enable on spawn. The HUD saves these itself, so they show
          * their state, even for a server toggle.
          */
-        saved?: { isOn: boolean; name: string; onpress: () => void };
+        saved?: {
+            isOn: boolean;
+            name: string;
+            /** The pause menu's tooltip, instead of the browser's */
+            tip?: string;
+            onpress: () => void;
+        };
     };
-    let { tool, size, saved }: Props = $props();
+    let { tool, size, letterSize = size * 0.8, saved }: Props = $props();
 
     let isLetter = $derived(tool.font === "Menu_Medium");
     let showsState = $derived(!!saved || hasState(tool));
@@ -48,8 +56,8 @@
         ? 'bg-dev-selected text-dev-on-selected'
         : 'bg-dev-bg text-dev-text hover:bg-dev-hover hover:text-dev-on-hover'}"
     data-dim={showsState && !isOn}
-    data-tip={saved ? undefined : tool.tip}
-    title={saved ? tool.name : undefined}
+    data-tip={saved ? saved.tip : tool.tip}
+    title={saved && !saved.tip ? tool.name : undefined}
     aria-label={saved?.name ?? tool.tip}
     aria-pressed={showsState ? isOn : undefined}
     onclick={() => (saved ? saved.onpress() : pressTool(tool))}
@@ -58,7 +66,7 @@
         {#if isLetter}
             <span
                 class="menu-heading leading-none font-bold"
-                style:font-size="calc(var(--spacing) * {size * 0.8})"
+                style:font-size="calc(var(--spacing) * {letterSize})"
                 >{tool.label}</span
             >
         {:else}
