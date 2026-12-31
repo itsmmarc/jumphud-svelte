@@ -8,6 +8,12 @@ import {
 } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
 import type { SlotMenu } from "./ingame/slotMenus.svelte";
+import type {
+    CornerStyle,
+    HeadingStyle,
+    ScoreboardMode,
+    ScoreboardStyle,
+} from "./scoreboard/scoreboard";
 import type { Theme } from "./themes";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
@@ -660,10 +666,9 @@ const hudSections: Section[] = [
                 id: "scoreboard",
                 title: "Scoreboard",
                 settings: [
-                    tiles("scoreboardStyle", "Style", ["Simple", "Detailed"]),
-                    // cvars, with TF2's defaults
+                    // cvars. TF2's default for ping is off.
                     toggle("scoreboardMouse", "Allow Mouse Input", false),
-                    toggle("scoreboardPing", "Show Ping As Text", false),
+                    toggle("scoreboardPing", "Show Ping As Text", true),
                 ],
             },
             {
@@ -1558,6 +1563,11 @@ type Ui = {
     platform: Platform;
     /** The open slot key menu on the Jump HUD page. Only one opens at a time. */
     slotMenu: SlotMenu["id"] | null;
+    /** The scoreboard page's choices. Only for comparing. */
+    scoreboard: ScoreboardStyle;
+    scoreboardMode: ScoreboardMode;
+    scoreboardCorners: CornerStyle;
+    scoreboardHeadings: HeadingStyle;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1572,6 +1582,10 @@ export const ui: Ui = $state({
     hasNotification: true,
     platform: "Windows",
     slotMenu: "saveloc",
+    scoreboard: "new",
+    scoreboardMode: "Casual",
+    scoreboardCorners: "Rounded",
+    scoreboardHeadings: "None",
 });
 
 export const platforms = ["Windows", "Linux"] as const;

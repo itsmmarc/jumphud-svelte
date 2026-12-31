@@ -4,30 +4,99 @@
     import type { Snippet } from "svelte";
     import { page } from "$app/state";
     import favicon from "$lib/assets/favicon.svg";
-    import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
+    import {
+        platforms,
+        screenShapes,
+        ui,
+        values,
+    } from "$lib/mockups/settings.svelte";
     import { hideableParts, inGameLayouts } from "$lib/mockups/hudLayouts";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
+    import {
+        cornerStyles,
+        headingStyles,
+        scoreboardModes,
+        scoreboardStyles,
+    } from "$lib/mockups/scoreboard/scoreboard";
     import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
     // The pause menu (which opens HUD settings), the HUD's control test bed, the
-    // whole in-game HUD in Casual mode, Jump mode's with the slot key menus, and
-    // the loading screen
+    // whole in-game HUD in Casual mode, Jump mode's with the slot key menus, the
+    // loading screen, and the scoreboard
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
         { href: "/casual", title: "Casual HUD" },
         { href: "/jump", title: "Jump HUD" },
         { href: "/loading", title: "Loading screen" },
+        { href: "/scoreboard", title: "Scoreboard" },
     ];
 
     // The casual HUD page has its own layouts to compare
     let isCasualPage = $derived(page.url.pathname === "/casual");
     let isJumpPage = $derived(page.url.pathname === "/jump");
     let isLoadingPage = $derived(page.url.pathname === "/loading");
+    let isScoreboardPage = $derived(page.url.pathname === "/scoreboard");
+
+    type ScoreboardControl = {
+        label: string;
+        isDisabled?: boolean;
+        options: { title: string; isCurrent: boolean; pick: () => void }[];
+    };
+    // Ping is the HUD's setting, so HUD Settings has it too. Corners and Headings
+    // are only for the new Casual scoreboard, so the others dim them. Hiding them
+    // would move the other controls.
+    let isNewCasual = $derived(
+        ui.scoreboard === "new" && ui.scoreboardMode === "Casual",
+    );
+    let scoreboardControls: ScoreboardControl[] = $derived([
+        {
+            label: "Style",
+            options: scoreboardStyles.map((style) => ({
+                title: style.title,
+                isCurrent: ui.scoreboard === style.id,
+                pick: () => (ui.scoreboard = style.id),
+            })),
+        },
+        {
+            label: "Mode",
+            options: scoreboardModes.map((mode) => ({
+                title: mode,
+                isCurrent: ui.scoreboardMode === mode,
+                pick: () => (ui.scoreboardMode = mode),
+            })),
+        },
+        {
+            label: "Corners",
+            isDisabled: !isNewCasual,
+            options: cornerStyles.map((style) => ({
+                title: style,
+                isCurrent: ui.scoreboardCorners === style,
+                pick: () => (ui.scoreboardCorners = style),
+            })),
+        },
+        {
+            label: "Headings",
+            isDisabled: !isNewCasual,
+            options: headingStyles.map((style) => ({
+                title: style,
+                isCurrent: ui.scoreboardHeadings === style,
+                pick: () => (ui.scoreboardHeadings = style),
+            })),
+        },
+        {
+            label: "Ping",
+            options: [false, true].map((isText) => ({
+                title: isText ? "Text" : "Icons",
+                isCurrent: values.scoreboardPing === isText,
+                pick: () => (values.scoreboardPing = isText),
+            })),
+        },
+    ]);
 
     let screenWide = $derived(
         screenShapes.find((s) => s.id === ui.screen)!.wide,
@@ -136,6 +205,30 @@
                     </button>
                 {/each}
             </div>
+        {:else if isScoreboardPage}
+            {#each scoreboardControls as control (control.label)}
+                <div
+                    class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2
+                        {control.isDisabled ? 'opacity-40' : ''}"
+                    role="group"
+                    aria-label="Scoreboard {control.label.toLowerCase()}"
+                >
+                    <span class="px-6 text-dev-muted">{control.label}</span>
+                    {#each control.options as option (option.title)}
+                        <button
+                            class="h-16 px-8
+                                {option.isCurrent
+                                ? 'bg-dev-text text-dev-bg'
+                                : 'enabled:hover:bg-dev-line'}"
+                            disabled={control.isDisabled}
+                            aria-pressed={option.isCurrent}
+                            onclick={option.pick}
+                        >
+                            {option.title}
+                        </button>
+                    {/each}
+                </div>
+            {/each}
         {:else if !isLoadingPage}
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -188,7 +281,7 @@
                     </button>
                 {/each}
             </div>
-        {:else if !isJumpPage && !isLoadingPage}
+        {:else if !isJumpPage && !isLoadingPage && !isScoreboardPage}
             <!-- Keeps any open picker open, so its theme can be compared too -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
