@@ -11,7 +11,7 @@
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import {
         screenShapes,
-        sliderNumber,
+        tempusSpeedoPlace,
         ui,
         values,
     } from "$lib/mockups/settings.svelte";
@@ -62,16 +62,10 @@
               : [],
     );
     // Its background only follows when the menu closes, which reloads the HUD
-    let tempusBackground = $state({
-        x: sliderNumber("tempusSpeedoXoff"),
-        y: sliderNumber("tempusSpeedoYoff"),
-    });
+    let tempusBackground = $state(tempusSpeedoPlace());
     $effect.pre(() => {
         if (isMovingTempus) return;
-        tempusBackground = {
-            x: sliderNumber("tempusSpeedoXoff"),
-            y: sliderNumber("tempusSpeedoYoff"),
-        };
+        tempusBackground = tempusSpeedoPlace();
     });
 
     // The keys are jh_slot1 to jh_slot10 (10 is the 0 key). Each menu's

@@ -1272,13 +1272,23 @@ export const tempusSpeedoBgTop = (yoff: number, tall?: number) => {
 
 /**
  * The left of the Tempus speedo's background, in TF2 units, on a screen that
- * wide. It's centered at the default, and moves with the text from there. Like
- * the text, it stays on the screen.
+ * wide: 2 left of the text, which starts at a fraction of the screen's width.
+ * So at the default, it's only centered on 16:9. Like the text, it stays on the
+ * screen. "Center" is exactly centered on every screen.
  */
-export const tempusSpeedoBgLeft = (xoff: number, wide: number) => {
-    const left = wide / 2 - 40 + (xoff - defaultSpeedoXoff) * wide;
-    return Math.min(Math.max(left, 0), wide - 80);
-};
+export const tempusSpeedoBgLeft = (xoff: number | "Center", wide: number) =>
+    xoff === "Center"
+        ? wide / 2 - 40
+        : Math.min(Math.max(xoff * wide - 2, 0), wide - 80);
+
+/** Where the Tempus speedo is set to, for tempusSpeedoBgLeft and tempusSpeedoBgTop */
+export const tempusSpeedoPlace = () => ({
+    x:
+        values.tempusSpeedoXoff === "Center"
+            ? ("Center" as const)
+            : sliderNumber("tempusSpeedoXoff"),
+    y: sliderNumber("tempusSpeedoYoff"),
+});
 
 /**
  * The Tempus speedo's position. It has no row: the in-game Speedo Position menu

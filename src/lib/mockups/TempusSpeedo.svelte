@@ -3,10 +3,10 @@
     import {
         cssColor,
         opacities,
-        sliderNumber,
         tempusSpeedoBgLeft,
         tempusSpeedoBgTall,
         tempusSpeedoBgTop,
+        tempusSpeedoPlace,
         values,
     } from "./settings.svelte";
 
@@ -23,7 +23,7 @@
         /** The screen's width in HUD units */
         wide?: number;
         /** Where the background is, if a HUD reload hasn't moved it yet */
-        background?: { x: number; y: number };
+        background?: ReturnType<typeof tempusSpeedoPlace>;
     };
     let { shown, wide = 640, background }: Props = $props();
 
@@ -44,11 +44,8 @@
     let tall = $derived(
         tempusSpeedoBgTall(parseInt(String(values.tempusSpeedoLines))),
     );
-    let text = $derived({
-        x: sliderNumber("tempusSpeedoXoff"),
-        y: sliderNumber("tempusSpeedoYoff"),
-    });
-    const place = (at: { x: number; y: number }) =>
+    let text = $derived(tempusSpeedoPlace());
+    const place = (at: ReturnType<typeof tempusSpeedoPlace>) =>
         `left: calc(var(--spacing) * ${tempusSpeedoBgLeft(at.x, wide)});
          top: calc(var(--spacing) * ${tempusSpeedoBgTop(at.y, tall)})`;
 </script>

@@ -1,4 +1,6 @@
 <script lang="ts">
+    import { linear } from "svelte/easing";
+    import { fade } from "svelte/transition";
     import { getPreviewImage } from "../previewImages";
     import type { SlotMenu, SlotMenuRow } from "./slotMenus.svelte";
 
@@ -10,6 +12,7 @@
     // - animations can't change a label's text, so each slot number is 11
     //   labels in the same place, with only the selected one visible. On and
     //   Off are 2 labels in the same way.
+    // - it fades in and out over 0.1 seconds. Switching menus crossfades them.
     // - a picked option lights up like SourceMod's. HudMenu draws its text up to 7
     //   more times on top, which makes ItemColor solid and the edges bolder.
     //   Here, 4 copies fade out, faster than MenuPulse does. It shows that the
@@ -69,6 +72,7 @@
     style:width="calc(var(--spacing) * {menu.width})"
     role="region"
     aria-label="{menu.title} menu"
+    transition:fade|global={{ duration: 100, easing: linear }}
 >
     <div class="flex h-10 items-center px-8">
         <div style:font>{menu.title}</div>
