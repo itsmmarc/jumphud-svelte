@@ -11,8 +11,9 @@
         score: 21,
         cls: 18,
         ping: 20,
+        /** Between the avatar and the name, and spare room for the scroll bar */
+        spacer: 5,
     };
-    const spacer = 5;
 </script>
 
 <script lang="ts">
@@ -70,13 +71,13 @@
         wide -
             Object.values(column).reduce((sum, n) => sum + n, 0) -
             column.nemesis -
-            spacer * 2 -
+            column.spacer -
             12 * px,
     );
     /** Where each column's contents start, or end for the right-aligned ones */
     let x = $derived.by(() => {
         const avatarEnd = column.medal + column.avatar;
-        const name = avatarEnd + spacer;
+        const name = avatarEnd + column.spacer;
         const streakEnd = name + nameWide + column.streak;
         const dominations = streakEnd + column.streakIcon;
         const rivalry = dominations + column.nemesis;

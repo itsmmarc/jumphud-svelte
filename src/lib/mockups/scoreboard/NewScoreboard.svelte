@@ -45,6 +45,7 @@
         streakIcon: 0,
         nemesis: 0,
         score: 0,
+        spacer: 8,
     };
 
     // The team of the player whose stats these are. TF2 colors its own
@@ -92,7 +93,7 @@
 
 <!-- Images. In TF2 they need to be uncompressed, or the fades show bands. -->
 <div
-    class="fade-left absolute inset-y-0 left-0 {isCasual ? 'w-420' : 'w-290'}"
+    class="fade-left absolute inset-y-0 left-0 {isCasual ? 'w-434' : 'w-280'}"
 ></div>
 <div
     class="fade-corner absolute top-0 right-0"
@@ -122,7 +123,7 @@
                 {team}
                 {rowTall}
                 players={match.players[team]}
-                wide={185}
+                wide={188}
                 widths={jumpWidths}
                 tall={listTall(13)}
             />
@@ -150,7 +151,7 @@
     <Text
         text={match.map}
         size={isCasual ? 24 : 40}
-        class="truncate {isCasual ? 'mb-2 max-w-316' : '-mt-4 max-w-420'}"
+        class="truncate {isCasual ? '-mb-1 max-w-316' : '-mt-4 -mb-3 max-w-420'}"
     />
     {@render detail("Current map time", mapTime)}
     <!-- "Time left" comes first, because it can also be "No time limit" -->
@@ -168,7 +169,7 @@
         <div class="flex gap-5">
             {#each totals as { label, value } (label)}
                 <div class="flex h-36 w-74 items-center justify-between px-5">
-                    <span class="small dim">{label}</span>
+                    <span class="small dim relative top-8">{label}</span>
                     <Text text={value} size={40} />
                 </div>
             {/each}
@@ -181,9 +182,10 @@
             {#each statColumns as groups, i (i)}
                 <div class="flex w-74 flex-col gap-5">
                     {#each groups as group, j (j)}
-                        <!-- Rounded like the band, but less, because they're smaller -->
+                        <!-- Rounded like the band, but less, because they're smaller.
+                             TransparentLightBlack, as it looks in TF2's linear light -->
                         <div
-                            class="bg-black/45 px-5 py-3
+                            class="bg-black/20 px-5 py-3
                                 {ui.scoreboardCorners === 'Rounded'
                                 ? 'rounded-[calc(var(--spacing)*4)]'
                                 : ''}"
@@ -211,15 +213,15 @@
 {/snippet}
 
 <style>
-    /* Dark behind the whole list, because TF2 draws its text without shadows.
+    /* Even up to the lists' right edge, because TF2 draws their text without shadows.
        Then a smoothstep to nothing. */
     .fade-left {
         background: linear-gradient(
             to right,
-            rgb(0 0 0 / 0.72) 62%,
-            rgb(0 0 0 / 0.61) 70%,
-            rgb(0 0 0 / 0.36) 81%,
-            rgb(0 0 0 / 0.11) 92%,
+            rgb(0 0 0 / 0.6) 70%,
+            rgb(0 0 0 / 0.51) 76.3%,
+            rgb(0 0 0 / 0.3) 85%,
+            rgb(0 0 0 / 0.09) 93.7%,
             rgb(0 0 0 / 0) 100%
         );
     }

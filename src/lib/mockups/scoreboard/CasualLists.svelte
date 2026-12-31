@@ -63,8 +63,8 @@
             {rowTall}
             players={match.players[team]}
             tall={listTall}
-            wide={295 + bleed}
-            widths={{ medal: 18 + bleed }}
+            wide={298 + bleed}
+            widths={{ medal: 18 + bleed, spacer: 8 }}
         />
     </div>
 {/snippet}
@@ -98,7 +98,7 @@
                 class="absolute inset-y-0 flex max-w-64 items-center opacity-80
                     {isBlue ? 'left-8' : 'right-8'}"
             >
-                <Text text={teamNames[team]} size={11} class="truncate" />
+                <Text text={teamNames[team]} size={16} class="truncate" />
             </div>
             <!-- 22 from the middle, to clear the slant -->
             <div
@@ -111,9 +111,9 @@
         {/each}
     </div>
 
-    <!-- 1 further than the header row, to hide its white line on 1080p too. Part of
-         the row is sized in real pixels, so it's taller there. -->
-    <div style:margin-top={u(-headTall - 1)}>
+    <!-- The band covers the header row. Part of the row is sized in real pixels, so
+         on 720p it's taller and its white line shows under the band. -->
+    <div style:margin-top={u(-headTall)}>
         {@render list("red")}
     </div>
 </div>
@@ -124,7 +124,7 @@
     .backing {
         --mid: calc(var(--spacing) * 153.5);
         left: calc(var(--spacing) * -6);
-        width: calc(var(--spacing) * 299.5);
+        width: calc(var(--spacing) * 302.5);
     }
 
     .glow {
@@ -138,7 +138,7 @@
     }
     /* 5 wider, or RED's white line would show at the bottom corner */
     .band.rounded-end {
-        width: calc(var(--spacing) * 304.5);
+        width: calc(var(--spacing) * 307.5);
         overflow: hidden;
         border-radius: 0 calc(var(--spacing) * 8) calc(var(--spacing) * 8) 0;
     }
