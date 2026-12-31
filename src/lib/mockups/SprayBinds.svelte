@@ -5,9 +5,14 @@
     import { colorName } from "./settings.svelte";
     import SprayBadge from "./SprayBadge.svelte";
 
-    // Every +jh_spraypaint_<color> bind, under the Spraypaint section's
-    // settings, with jh_spraylist.cfg's instructions. Each one is a command to
+    // The binds to recommend, +jh_spraypaint and the menu that picks its color
+    // (jh_spraypaintmenu, in slotMenus.svelte.ts), under the Spraypaint
+    // section's settings. Then every +jh_spraypaint_<color> bind, with jh_spraylist.cfg's instructions. Each one is a command to
     // copy. Rainbow comes first, like jh_spraylist.cfg.
+    const recommended = [
+        ["Spray:", "bind t +jh_spraypaint"],
+        ["Pick color:", "bind c jh_spraypaintmenu"],
+    ];
     const colors = ["rainbow", ...m0reColors];
 </script>
 
@@ -15,7 +20,19 @@
      letters: each field has about 126 units. -->
 <div class="flex flex-col gap-4 pt-2 pr-6 pl-14">
     <p class="text-u-10 leading-[1.25] text-dev-muted">
-        Bind a key to one of the following.
+        Bind a key to spray and a key to pick the color in-game.
+    </p>
+    {#each recommended as [label, command] (command)}
+        <div class="flex gap-2 text-u-10 leading-[1.25] text-dev-muted">
+            <span class="w-70">{label}</span>
+            <CommandField {command} />
+        </div>
+    {/each}
+    <p class="text-u-10 leading-[1.25] text-dev-muted">
+        The menu needs your slot keys bound to jh_slot1 to jh_slot10.
+    </p>
+    <p class="pt-6 text-u-10 leading-[1.25] text-dev-muted">
+        Or bind a key to a single color.
     </p>
     <div class="flex gap-2 text-u-10 leading-[1.25] text-dev-muted">
         <span class="w-70">For example: </span>

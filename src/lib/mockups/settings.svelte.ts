@@ -957,6 +957,11 @@ const spraySections: Section[] = [
             {
                 id: "spraypaint",
                 settings: [buttons("spraySize", "Size", sizes, "Medium")],
+            },
+            {
+                id: "spraypaintBinds",
+                title: "Binds",
+                settings: [],
                 info: "sprayBinds",
             },
         ],
