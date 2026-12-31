@@ -948,8 +948,8 @@ const tempusSpray = (n: number, label: string) =>
 
 const spraySections: Section[] = [
     {
-        // Each spraypaint bind has its own color, so there's no Color setting
-        // (the HUD's +jh_spraypaint, which used one, is being removed)
+        // Each spraypaint bind has its own color, so there's no Color setting.
+        // +jh_spraypaint's is picked in-game (spraypaint in slotMenus.svelte.ts)
         id: "spraypaint",
         title: "Spraypaint",
         tags: ["Jump only"],

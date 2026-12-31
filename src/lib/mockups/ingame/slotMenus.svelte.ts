@@ -1,4 +1,5 @@
-import { setValue, stepValue, values } from "../settings.svelte";
+import { m0reColors, type M0reColor } from "$lib/m0reColors";
+import { colorName, setValue, stepValue, values } from "../settings.svelte";
 import { saves, saveSlots, toggles } from "./tools.svelte";
 
 export type SlotMenuRow = {
@@ -7,6 +8,8 @@ export type SlotMenuRow = {
     value?: () => string | number;
     /** A spray whose image shows at the end of the row, instead of a value */
     spray?: string;
+    /** A color that shows at the end of the row, instead of a value */
+    color?: M0reColor;
     /** Only what changes in the menu. Most rows just send a command. */
     run?: () => void;
     /** Picking it closes the menu, since it opens a server menu in its place */
@@ -14,20 +17,24 @@ export type SlotMenuRow = {
 };
 
 export type SlotMenu = {
-    id: "saveloc" | "visuals" | "spray" | "timer" | "speedo";
+    id: "saveloc" | "visuals" | "spray" | "spraypaint" | "timer" | "speedo";
     title: string;
     /** Stands in for the key the player binds to open it */
     code: string;
+    /** A color that shows at the end of the title: the picked one */
+    titleColor?: () => M0reColor;
     /** In HUD units. Fits its longest row in every mono font. */
     width: number;
     /** Up to 9 rows in all, on keys 1 to 9. The 0 key closes the menu. */
     groups: SlotMenuRow[][];
     /**
-     * A second page. Like in SourceMod's menus, 8 is the previous page and 9 is
-     * the next, so both pages have up to 7 rows. Opening the menu always starts
-     * on the first.
+     * The pages after the first. Like in SourceMod's menus, 8 is the previous
+     * page and 9 is the next, so each page has up to 7 rows. Opening the menu
+     * always starts on the first.
      */
-    page2?: SlotMenuRow[][];
+    morePages?: SlotMenuRow[][][];
+    /** Rows under every page's own */
+    fixed?: SlotMenuRow[][];
     /** Rows above those, for the movement keys, which run move while it's open */
     moves?: SlotMenuRow[];
     move?: (code: string) => void;
@@ -64,15 +71,38 @@ function visibilityRow(text: string, id: string): SlotMenuRow {
 /** Added to the spray's name: sm_spray Wood, WoodFB or WoodWH */
 type SpraySuffix = "" | "FB" | "WH";
 const spray: { suffix: SpraySuffix } = $state({ suffix: "" });
+/** What +jh_spraypaint sprays: +jh_spraypaint_Blue, BlueFB or BlueWH */
+const spraypaint: { color: M0reColor; suffix: SpraySuffix } = $state({
+    color: "bg-m0re-blue",
+    suffix: "",
+});
 
 /** There's no spray with both, so each one turns the other off */
-function sprayRow(text: string, suffix: SpraySuffix): SlotMenuRow {
+function sprayRow(
+    target: { suffix: SpraySuffix },
+    text: string,
+    suffix: SpraySuffix,
+): SlotMenuRow {
     return {
         text,
-        value: () => onOff(spray.suffix === suffix),
-        run: () => (spray.suffix = spray.suffix === suffix ? "" : suffix),
+        value: () => onOff(target.suffix === suffix),
+        run: () => (target.suffix = target.suffix === suffix ? "" : suffix),
     };
 }
+
+function colorRow(color: M0reColor): SlotMenuRow {
+    const name = colorName(color);
+    return {
+        text: name[0].toUpperCase() + name.slice(1),
+        color,
+        run: () => (spraypaint.color = color),
+    };
+}
+
+/** The 20 colors, 5 to a page */
+const colorPages = [0, 5, 10, 15].map((start) => [
+    m0reColors.slice(start, start + 5).map(colorRow),
+]);
 
 const yoff = "tempusSpeedoYoff";
 const xoff = "tempusSpeedoXoff";
@@ -132,19 +162,22 @@ export const slotMenus: SlotMenu[] = [
             ],
         ],
         // With Fog, all of HUD Settings > World > Visibility. On means it's drawn.
-        page2: [
+        morePages: [
             [
-                visibilityRow("Water", "drawWater"),
-                visibilityRow("Water fog", "drawWaterFog"),
-                // Not a cvar: it logs a file. Its key also reloads the materials,
-                // so unlike in HUD Settings, it doesn't need Apply Changes
-                visibilityRow("Water particles", "drawWaterParticles"),
-            ],
-            [
-                visibilityRow("Static props", "drawStaticProps"),
-                visibilityRow("Detail props", "drawDetailProps"),
-                visibilityRow("Overlay fragments", "drawOverlays"),
-                visibilityRow("Brush models", "drawBrushModels"),
+                [
+                    visibilityRow("Water", "drawWater"),
+                    visibilityRow("Water fog", "drawWaterFog"),
+                    // Not a cvar: it logs a file. Its key also reloads the
+                    // materials, so unlike in HUD Settings, it doesn't need
+                    // Apply Changes
+                    visibilityRow("Water particles", "drawWaterParticles"),
+                ],
+                [
+                    visibilityRow("Static props", "drawStaticProps"),
+                    visibilityRow("Detail props", "drawDetailProps"),
+                    visibilityRow("Overlay fragments", "drawOverlays"),
+                    visibilityRow("Brush models", "drawBrushModels"),
+                ],
             ],
         ],
     },
@@ -162,8 +195,28 @@ export const slotMenus: SlotMenu[] = [
                 { text: "Dev Blu", spray: "DevBlu" },
                 { text: "Dev Red", spray: "DevRed" },
             ],
-            [sprayRow("Fullbright", "FB"), sprayRow("Wallhack", "WH")],
+            [
+                sprayRow(spray, "Fullbright", "FB"),
+                sprayRow(spray, "Wallhack", "WH"),
+            ],
             [{ text: "Clear sprays" }], // r_cleardecals permanent
+        ],
+    },
+    // jh_spraypaintmenu. Picks what +jh_spraypaint sprays, which is normal blue
+    // each time the game starts. The binds for one color don't change.
+    {
+        id: "spraypaint",
+        title: "Spraypaint",
+        code: "KeyC",
+        width: 110,
+        titleColor: () => spraypaint.color,
+        groups: colorPages[0],
+        morePages: colorPages.slice(1),
+        fixed: [
+            [
+                sprayRow(spraypaint, "Fullbright", "FB"),
+                sprayRow(spraypaint, "Wallhack", "WH"),
+            ],
         ],
     },
     {
