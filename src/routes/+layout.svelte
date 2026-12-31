@@ -7,6 +7,11 @@
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { hideableParts, inGameLayouts } from "$lib/mockups/hudLayouts";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
+    import {
+        loadingMaps,
+        loadingStages,
+        loadingStyles,
+    } from "$lib/mockups/loading/loading";
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import { themes } from "$lib/mockups/themes";
 
@@ -14,17 +19,20 @@
     let { children }: Props = $props();
 
     // The pause menu (which opens HUD settings), the HUD's control test bed, the
-    // whole in-game HUD in Casual mode, and Jump mode's with the slot key menus
+    // whole in-game HUD in Casual mode, Jump mode's with the slot key menus, and
+    // the loading screen
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
         { href: "/hud", title: "In-game HUD" },
         { href: "/jump", title: "Jump HUD" },
+        { href: "/loading", title: "Loading screen" },
     ];
 
     // The in-game HUD page has its own layouts to compare
     let isHudPage = $derived(page.url.pathname === "/hud");
     let isJumpPage = $derived(page.url.pathname === "/jump");
+    let isLoadingPage = $derived(page.url.pathname === "/loading");
 
     function handleTogglePart(id: string) {
         ui.hudHidden = ui.hudHidden.includes(id)
@@ -100,7 +108,14 @@
             {/each}
         </nav>
 
-        {#if isJumpPage}
+        {#if isLoadingPage}
+            {@render Choice("Style", loadingStyles, ui.loadingStyle, (id) => (ui.loadingStyle = id))}
+            {@render Choice("Map", loadingMaps, ui.loadingMap, (id) => (ui.loadingMap = id))}
+            {@render Choice("Stage", loadingStages, ui.loadingStage, (id) => (ui.loadingStage = id))}
+            <!-- TF2 uses a different file for each: LoadingDialogVAC.res and
+                 LoadingDialogNoBanner.res -->
+            {@render Choice("Server", [{ id: true, title: "VAC" }, { id: false, title: "No VAC" }], ui.isVacServer, (id) => (ui.isVacServer = id))}
+        {:else if isJumpPage}
             <!-- In TF2, the player binds a key to each menu, like jh_savelocmenu -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -173,7 +188,7 @@
                     </button>
                 {/each}
             </div>
-        {:else if !isJumpPage}
+        {:else if !isJumpPage && !isLoadingPage}
             <!-- Keeps any open picker open, so its theme can be compared too -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -265,6 +280,34 @@
         </div>
     </div>
 </div>
+
+{#snippet Choice<Id>(
+    title: string,
+    options: readonly { id: Id; title: string }[],
+    current: Id,
+    onpick: (id: Id) => void,
+)}
+    <div
+        class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
+        role="group"
+        aria-label={title}
+    >
+        <span class="px-6 text-dev-muted">{title}</span>
+        {#each options as option (option.id)}
+            {@const isCurrent = option.id === current}
+            <button
+                class="h-16 px-8
+                    {isCurrent
+                    ? 'bg-dev-text text-dev-bg'
+                    : 'hover:bg-dev-line'}"
+                aria-pressed={isCurrent}
+                onclick={() => onpick(option.id)}
+            >
+                {option.title}
+            </button>
+        {/each}
+    </div>
+{/snippet}
 
 <style>
     /*
