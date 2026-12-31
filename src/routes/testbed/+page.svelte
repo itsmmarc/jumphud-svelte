@@ -168,7 +168,7 @@
      "c-292" "c-216" -->
 <div
     class="testbed-screen relative grid place-items-center overflow-hidden bg-cover bg-center"
-    style:--spacing="min(100vh * 0.88 / 480, (100vw - 2rem) / {wide})"
+    style:--spacing="var(--screen-spacing)"
     style:width={u(wide)}
     style:height={u(480)}
     style:background-image="url({backgrounds[page.data.background]})"

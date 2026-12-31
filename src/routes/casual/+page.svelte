@@ -190,7 +190,7 @@
 
 <div
     class="hud relative overflow-hidden bg-cover bg-center text-white"
-    style:--spacing="min(100vh * 0.85 / 480, (100vw - 2rem) / {wide})"
+    style:--spacing="var(--screen-spacing)"
     style:width={u(wide)}
     style:height={u(480)}
     style:background-image="url({backgrounds[page.data.background]})"

@@ -7,11 +7,6 @@
     import { platforms, screenShapes, ui } from "$lib/mockups/settings.svelte";
     import { hideableParts, inGameLayouts } from "$lib/mockups/hudLayouts";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
-    import {
-        loadingMaps,
-        loadingStages,
-        loadingStyles,
-    } from "$lib/mockups/loading/loading";
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import { themes } from "$lib/mockups/themes";
 
@@ -24,15 +19,19 @@
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
-        { href: "/hud", title: "In-game HUD" },
+        { href: "/casual", title: "Casual HUD" },
         { href: "/jump", title: "Jump HUD" },
         { href: "/loading", title: "Loading screen" },
     ];
 
-    // The in-game HUD page has its own layouts to compare
-    let isHudPage = $derived(page.url.pathname === "/hud");
+    // The casual HUD page has its own layouts to compare
+    let isCasualPage = $derived(page.url.pathname === "/casual");
     let isJumpPage = $derived(page.url.pathname === "/jump");
     let isLoadingPage = $derived(page.url.pathname === "/loading");
+
+    let screenWide = $derived(
+        screenShapes.find((s) => s.id === ui.screen)!.wide,
+    );
 
     function handleTogglePart(id: string) {
         ui.hudHidden = ui.hudHidden.includes(id)
@@ -74,48 +73,46 @@
 
 <svelte:window onclick={handleClick} />
 
+<!-- Every page's screen is --screen-spacing per TF2 unit, so they're all the same
+     size. The page list and the controls below have fixed space, so nothing
+     moves between pages. -->
 <div
-    class="stage fixed inset-0 flex flex-col items-center justify-center gap-3 bg-dev-bg"
+    class="stage fixed inset-0 grid grid-cols-[--spacing(100)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_--spacing(69)] bg-dev-bg"
+    style:--screen-wide={screenWide}
 >
-    <!-- Only themes the menu, so the buttons below always look the same -->
-    <div class="contents" data-theme={ui.theme}>
-        {@render children()}
+    <nav
+        class="row-span-2 m-6 flex flex-col gap-2 self-start border border-dev-line bg-dev-surface p-2 text-u-9 font-medium text-dev-text"
+        aria-label="Mockup page"
+    >
+        {#each mockupPages as mockupPage (mockupPage.href)}
+            {@const isCurrent = page.url.pathname === mockupPage.href}
+            <a
+                class="flex h-16 items-center px-8
+                    {isCurrent
+                    ? 'bg-dev-text text-dev-bg'
+                    : 'hover:bg-dev-line'}"
+                href={mockupPage.href}
+                aria-current={isCurrent ? "page" : undefined}
+            >
+                {mockupPage.title}
+            </a>
+        {/each}
+    </nav>
+
+    <div class="grid place-items-center">
+        <!-- Only themes the menu, so the buttons always look the same -->
+        <div class="contents" data-theme={ui.theme}>
+            {@render children()}
+        </div>
     </div>
 
-    <!-- For comparing the mockups. Not part of the HUD menu. On 4:3 and 5:4,
-         this needs two rows. Theme only changes the HUD settings
-         menu, not the pause menu, which copies the HUD as it is. -->
+    <!-- For comparing the mockups. Not part of the HUD menu. Takes up
+         to three rows. Theme only changes the HUD settings menu, not the pause
+         menu, which copies the HUD as it is. -->
     <div
-        class="flex flex-wrap justify-center gap-x-8 gap-y-2 text-u-9 font-medium text-dev-text"
+        class="flex flex-wrap content-start justify-center gap-x-8 gap-y-2 text-u-9 font-medium text-dev-text"
     >
-        <nav
-            class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-            aria-label="Mockup page"
-        >
-            <span class="px-6 text-dev-muted">Page</span>
-            {#each mockupPages as mockupPage (mockupPage.href)}
-                {@const isCurrent = page.url.pathname === mockupPage.href}
-                <a
-                    class="grid h-16 items-center px-8
-                        {isCurrent
-                        ? 'bg-dev-text text-dev-bg'
-                        : 'hover:bg-dev-line'}"
-                    href={mockupPage.href}
-                    aria-current={isCurrent ? "page" : undefined}
-                >
-                    {mockupPage.title}
-                </a>
-            {/each}
-        </nav>
-
-        {#if isLoadingPage}
-            {@render Choice("Style", loadingStyles, ui.loadingStyle, (id) => (ui.loadingStyle = id))}
-            {@render Choice("Map", loadingMaps, ui.loadingMap, (id) => (ui.loadingMap = id))}
-            {@render Choice("Stage", loadingStages, ui.loadingStage, (id) => (ui.loadingStage = id))}
-            <!-- TF2 uses a different file for each: LoadingDialogVAC.res and
-                 LoadingDialogNoBanner.res -->
-            {@render Choice("Server", [{ id: true, title: "VAC" }, { id: false, title: "No VAC" }], ui.isVacServer, (id) => (ui.isVacServer = id))}
-        {:else if isJumpPage}
+        {#if isJumpPage}
             <!-- In TF2, the player binds a key to each menu, like jh_savelocmenu -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -139,16 +136,19 @@
                     </button>
                 {/each}
             </div>
-        {:else}
+        {:else if !isLoadingPage}
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
                 role="group"
-                aria-label={isHudPage ? "In-game HUD layout" : "Pause menu layout"}
+                aria-label={isCasualPage
+                    ? "Casual HUD layout"
+                    : "Pause menu layout"}
             >
                 <span class="px-6 text-dev-muted">Layout</span>
-                {#each isHudPage ? inGameLayouts : pauseLayouts as layout (layout.id)}
+                {#each isCasualPage ? inGameLayouts : pauseLayouts as layout (layout.id)}
                     {@const isCurrent =
-                        layout.id === (isHudPage ? ui.hudLayout : ui.pauseLayout)}
+                        layout.id ===
+                        (isCasualPage ? ui.hudLayout : ui.pauseLayout)}
                     <button
                         class="h-16 px-8
                             {isCurrent
@@ -156,7 +156,7 @@
                             : 'hover:bg-dev-line'}"
                         aria-pressed={isCurrent}
                         onclick={() => {
-                            if (isHudPage) ui.hudLayout = layout.id;
+                            if (isCasualPage) ui.hudLayout = layout.id;
                             else ui.pauseLayout = layout.id;
                         }}
                     >
@@ -166,7 +166,7 @@
             </div>
         {/if}
 
-        {#if isHudPage}
+        {#if isCasualPage}
             <!-- In TF2, most of these depend on the class and weapon -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -281,34 +281,6 @@
     </div>
 </div>
 
-{#snippet Choice<Id>(
-    title: string,
-    options: readonly { id: Id; title: string }[],
-    current: Id,
-    onpick: (id: Id) => void,
-)}
-    <div
-        class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-        role="group"
-        aria-label={title}
-    >
-        <span class="px-6 text-dev-muted">{title}</span>
-        {#each options as option (option.id)}
-            {@const isCurrent = option.id === current}
-            <button
-                class="h-16 px-8
-                    {isCurrent
-                    ? 'bg-dev-text text-dev-bg'
-                    : 'hover:bg-dev-line'}"
-                aria-pressed={isCurrent}
-                onclick={() => onpick(option.id)}
-            >
-                {option.title}
-            </button>
-        {/each}
-    </div>
-{/snippet}
-
 <style>
     /*
      * Listed as bold so the browser doesn't add its own bold to it. Only the
@@ -398,6 +370,10 @@
      */
     .stage {
         --spacing: min(100vh / 480, 100vw / 600);
+        --screen-spacing: min(
+            100vh * 0.85 / 480,
+            (100vw - var(--spacing) * 106) / var(--screen-wide)
+        );
     }
 
     .stage :global(*) {

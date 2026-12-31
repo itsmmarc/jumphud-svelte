@@ -1,5 +1,5 @@
 /**
- * In-game HUD layouts for routes/hud, for Casual mode. Positions are
+ * In-game HUD layouts for routes/casual, for Casual mode. Positions are
  * in TF2 units: x from the middle of the screen, and y from the top (480 tall).
  *
  * Current copies the HUD's Casual mode. TF2 always centers target IDs, and a

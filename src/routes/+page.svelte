@@ -57,13 +57,12 @@
 </script>
 
 <!--
-    Sized to fit above the mockup controls, which take up to three rows. In
-    TF2, positions like "c-240" are
-    from the middle of the screen, so the menu spreads out on wider screens.
+    In TF2, positions like "c-240" are from the middle of the screen, so the
+    menu spreads out on wider screens.
 -->
 <div
     class="ingame-screen relative overflow-hidden bg-cover bg-center text-white"
-    style:--spacing="min(100vh * 0.85 / 480, (100vw - 2rem) / {wide})"
+    style:--spacing="var(--screen-spacing)"
     style:width={u(wide)}
     style:height={u(480)}
     style:background-image="url({backgrounds[page.data.background]})"

@@ -7,7 +7,6 @@ import {
     monoFonts,
 } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
-import type { LoadingStyle } from "./loading/loading";
 import type { SlotMenu } from "./ingame/slotMenus.svelte";
 import type { Theme } from "./themes";
 
@@ -1546,7 +1545,7 @@ type Ui = {
     screen: ScreenShape;
     /** An id from ingame/layouts.ts. Only for comparing. */
     pauseLayout: string;
-    /** An id from hudLayouts.ts, for the in-game HUD page. */
+    /** An id from hudLayouts.ts, for the casual HUD page. */
     hudLayout: string;
     /** Ids from hudLayouts.ts's hideableParts that are hidden on that page. */
     hudHidden: string[];
@@ -1559,11 +1558,6 @@ type Ui = {
     platform: Platform;
     /** The open slot key menu on the Jump HUD page. Only one opens at a time. */
     slotMenu: SlotMenu["id"] | null;
-    /** The loading screen page's style, map, stage and server, from loading/loading.ts */
-    loadingStyle: LoadingStyle["id"];
-    loadingMap: string;
-    loadingStage: string;
-    isVacServer: boolean;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1578,10 +1572,6 @@ export const ui: Ui = $state({
     hasNotification: true,
     platform: "Windows",
     slotMenu: "saveloc",
-    loadingStyle: "current",
-    loadingMap: "lithium",
-    loadingStage: "server",
-    isVacServer: true,
 });
 
 export const platforms = ["Windows", "Linux"] as const;
