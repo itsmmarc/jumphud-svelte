@@ -1,5 +1,6 @@
 <script lang="ts">
     import { cssColor, values } from "./settings.svelte";
+    import { hudShadow } from "./shadow";
 
     // What HudScene shows instead of the jump parts in Casual Mode. Positions
     // are the "current" layout in hudLayouts.ts, on a 640-wide screen. It shows
@@ -89,8 +90,8 @@
 
 {#snippet Count(text: string, tall: number, style: string)}
     <div
-        class="count absolute top-346 -translate-y-1/2"
-        style="{style}; font-size: {fontSize(tall)}"
+        class="absolute top-346 -translate-y-1/2"
+        style="{style}; font-size: {fontSize(tall)}; text-shadow: {hudShadow()}"
     >
         <div style:font>{text}</div>
     </div>
@@ -102,10 +103,6 @@
         line-height: calc(var(--hud) * 9.4);
         white-space: nowrap;
         text-shadow: calc(var(--hud) * 0.4) calc(var(--hud) * 0.4) 0 black;
-    }
-
-    .count {
-        text-shadow: calc(var(--hud) * 0.9) calc(var(--hud) * 0.9) 0 black;
     }
 
     /* A TF2 font's outline and shadow are always 1 pixel */

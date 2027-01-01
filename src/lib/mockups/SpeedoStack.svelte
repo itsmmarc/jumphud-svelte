@@ -1,6 +1,7 @@
 <script lang="ts">
     import { digitsKey, rainbowColor } from "./rainbow.svelte";
     import { cssColor, speedoModeId, values } from "./settings.svelte";
+    import { hudShadow } from "./shadow";
     import {
         getSpeedColor,
         roundSpeed,
@@ -27,6 +28,16 @@
                 String(values[`${cls}${n}`]),
             ),
     );
+
+    // Offset moves the shadow by 1 unit at every size. Blur's offset and blur are
+    // in its textures, so they scale with the speedo.
+    let shadow = $derived(
+        values[`${cls}Shadows`]
+            ? hudShadow(
+                  values.shadowStyle === "Blur" ? "var(--spacing)" : undefined,
+              )
+            : undefined,
+    );
 </script>
 
 <!-- Changes its real size instead of using a transform, so its edges line up. -->
@@ -35,8 +46,8 @@
         {@const speed = roundSpeed(cls, speeds[slot] ?? 0)}
         {@const text = slot in speeds ? String(speed) : ""}
         <div
-            class="grid h-18 place-items-center text-u-18
-                {values[`${cls}Shadows`] ? 'shadowed' : ''}"
+            class="grid h-18 place-items-center text-u-18"
+            style:text-shadow={shadow}
             style:color={cssColor(getSpeedColor(cls, cls, slot, speed))}
         >
             <div style:font>
@@ -58,9 +69,5 @@
 <style>
     .stack {
         --spacing: calc(var(--hud) * var(--scale));
-    }
-
-    .shadowed {
-        text-shadow: var(--hud) var(--hud) 0 black;
     }
 </style>

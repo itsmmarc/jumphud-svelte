@@ -6,6 +6,7 @@
     import { inGameLayouts } from "$lib/mockups/hudLayouts";
     import { cx, u } from "$lib/mockups/ingame/hud";
     import { screenShapes, ui, values } from "$lib/mockups/settings.svelte";
+    import { hudShadow } from "$lib/mockups/shadow";
     import { getSpeeds } from "$lib/mockups/speeds";
 
     // Every in-game element at once, for planning a new layout. In TF2 they
@@ -191,6 +192,7 @@
 <div
     class="hud relative overflow-hidden bg-cover bg-center text-white"
     style:--spacing="var(--screen-spacing)"
+    style:--shadow={hudShadow("var(--spacing)")}
     style:width={u(wide)}
     style:height={u(480)}
     style:background-image="url({backgrounds[page.data.background]})"
@@ -499,8 +501,7 @@
     }
 
     .shadowed {
-        text-shadow: var(--spacing) var(--spacing) calc(var(--spacing) * 0.7)
-            rgb(0 0 0 / 0.78);
+        text-shadow: var(--shadow);
     }
 
     /* A scheme font's "dropshadow" is always 1 pixel, solid black and sharp.

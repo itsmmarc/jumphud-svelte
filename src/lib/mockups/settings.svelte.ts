@@ -1592,7 +1592,8 @@ export const ui: Ui = $state({
     screen: "16:9",
     pauseLayout: "bell",
     hudLayout: "current",
-    hudHidden: [],
+    // The fourth meter overlaps the target IDs
+    hudHidden: ["meter3"],
     hasNotification: true,
     platform: "Windows",
     slotMenu: "saveloc",

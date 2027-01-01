@@ -24,6 +24,7 @@
         speedoModeId,
         values,
     } from "./settings.svelte";
+    import { hudShadow } from "./shadow";
     import { getSpeeds, type PlayerClass } from "./speeds";
 
     // A 4:3 TF2 screen (640 x 480 units). Sizes and positions are from JumpHUD's
@@ -217,7 +218,8 @@
             <div class="absolute top-346 left-1/2 flex -translate-1/2 items-center">
                 <!-- the hotbar's Ammo key hides it, whatever the style -->
                 {#if toggles.ammo}
-                    <div class="shadow-text text-u-28">
+                    <div class="text-u-28"
+                        style:text-shadow={hudShadow()}>
                         <div style:font={mainFont}>
                             {ammoCount}
                         </div>
@@ -225,7 +227,8 @@
                 {/if}
                 <div class="ml-5">
                     {#if toggles.ammo && values.ammoStyle === "Clip & Reserve"}
-                        <div class="shadow-text text-u-14">
+                        <div class="text-u-14"
+                            style:text-shadow={hudShadow()}>
                             <div style:font={mainFont}>
                                 {reserveAmmoCount}
                             </div>
@@ -238,7 +241,8 @@
             {#if sectionId === "jumpDemoman" && values.stickyCount}
                 <!-- As while a sticky arms, like the sticky timer. White otherwise. -->
                 <div
-                    class="shadow-text mr-5 text-u-14"
+                    class="mr-5 text-u-14"
+                    style:text-shadow={hudShadow()}
                     style:color={cssColor("stickyArmColor")}
                 >
                     <div style:font={mainFont}>3</div>
@@ -434,10 +438,6 @@
 
     .mono-lines {
         line-height: calc(var(--hud) * 9.4) !important;
-    }
-
-    .shadow-text {
-        text-shadow: calc(var(--hud) * 0.9) calc(var(--hud) * 0.9) 0 black;
     }
 
     /* 9 wide near the crosshair and 13 at the far end, where it fades out */

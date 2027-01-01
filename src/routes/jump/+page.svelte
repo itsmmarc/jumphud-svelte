@@ -15,6 +15,7 @@
         ui,
         values,
     } from "$lib/mockups/settings.svelte";
+    import { hudShadow } from "$lib/mockups/shadow";
     import { getSpeeds } from "$lib/mockups/speeds";
 
     // The in-game HUD in Jump mode, as Soldier, for the slot key menus. The
@@ -155,7 +156,8 @@
 
     {#if weapon}
         <div
-            class="shadowed absolute top-346 left-1/2 flex -translate-1/2 items-center gap-5"
+            class="absolute top-346 left-1/2 flex -translate-1/2 items-center gap-5"
+            style:text-shadow={hudShadow()}
         >
             <div class="text-u-28" data-clip>
                 <div style:font={mainFont}>{weapon.clip}</div>
@@ -209,9 +211,5 @@
 
     .mono-lines > div {
         line-height: calc(var(--hud) * 9.4) !important;
-    }
-
-    .shadowed {
-        text-shadow: calc(var(--hud) * 0.9) calc(var(--hud) * 0.9) 0 black;
     }
 </style>
