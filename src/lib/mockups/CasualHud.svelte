@@ -44,7 +44,7 @@
         : 'bottom-91'}"
 >
     {#each chat as line (line.name)}
-        <div><span class="{line.team}-text">{line.name}</span> : chat message</div>
+        <div><span class="{line.team}-chat">{line.name}</span> : chat message</div>
     {/each}
 </div>
 
@@ -98,7 +98,9 @@
 {/snippet}
 
 <style>
+    /* chatscheme_base.res: ChatTextYellow, ChatTextRed and ChatTextBlue */
     .chat {
+        color: rgb(229 228 214);
         font-family: Verdana, sans-serif;
         line-height: calc(var(--hud) * 9.4);
         white-space: nowrap;
@@ -115,6 +117,13 @@
     }
     .edge-shadow {
         text-shadow: 1px 1px black;
+    }
+
+    .red-chat {
+        color: rgb(255 85 76);
+    }
+    .blue-chat {
+        color: rgb(153 204 255);
     }
 
     /* HUDBlueTeamSolid and HUDRedTeamSolid */

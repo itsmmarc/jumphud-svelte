@@ -1,21 +1,14 @@
 /**
- * In-game HUD layouts for routes/casual, for Casual mode. Positions are
- * in TF2 units: x from the middle of the screen, and y from the top (480 tall).
- *
- * Current copies the HUD's Casual mode. TF2 always centers target IDs, and a
- * 32-character name makes them about 260 wide, so nothing else can share their
- * rows within 130 of the middle.
+ * Layouts for InGameHud.svelte, in TF2 units: x from the middle, y from the top (480 tall).
+ * TF2 centers target IDs, and a 32-character name makes them about 260 wide, so nothing
+ * else can share their rows within 130 of the middle.
  */
 export type InGameLayout = {
     id: string;
     title: string;
     /** The tops of the target IDs */
     targetId: { main: number; secondary: number };
-    /**
-     * Where a target ID's text is inside it: the top of the 18-tall name row,
-     * with the team colored line at the bottom of it, and of the 20-tall data
-     * text below it, like the Übercharge.
-     */
+    /** Tops inside a target ID: the 18-tall name row, and the 20-tall data text under it */
     targetText: { nameTop: number; dataTop: number; dataSize: number };
     /** The middle of the column of four 18-tall slots */
     speedos: { y: number };
@@ -31,11 +24,7 @@ export type InGameLayout = {
     };
     /** The middle of the number */
     stickies: { x: number; y: number };
-    /**
-     * The 4-tall main charge bar, in the middle: the sticky launcher's or the
-     * shield's. Only one can show, because both are secondaries. Each has its own
-     * panel, so `tops` has both positions. The HUD hides the bow's.
-     */
+    /** `tops` has the sticky launcher's and the shield's, which are separate panels */
     charge: { wide: number; tops: number[] };
     /** The middle, and the tops of the four positions item meters can use */
     meters: { x: number; wide: number; tops: number[] };
@@ -43,7 +32,6 @@ export type InGameLayout = {
     heads: { x: number; y: number };
 };
 
-/** What the page can hide, to check how the rest looks without it */
 export const hideableParts = [
     { id: "speedos", title: "Speedos" },
     { id: "charge", title: "Charge" },

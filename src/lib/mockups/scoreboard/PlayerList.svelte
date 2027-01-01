@@ -23,14 +23,10 @@
     import { values } from "../settings.svelte";
     import type { Player, Team } from "./scoreboard";
 
-    // BluePlayerList or RedPlayerList. TF2's code draws it, so a HUD can only
-    // change its size, its row height ("linespacing"), the column widths and the
-    // highlighted row's color. The rest is fixed: the columns and their order,
-    // the text colors and opacity, and the header. From tf_clientscoreboard.cpp and
-    // SectionedListPanel.cpp, checked against 1440p screenshots.
-    //
-    // Casual matches also have a rank badge in the first column. It's a 3D model,
-    // so it isn't here, but its space is.
+    // BluePlayerList and RedPlayerList. TF2's code draws them (tf_clientscoreboard.cpp and
+    // SectionedListPanel.cpp), so a HUD can only change the size, "linespacing", column widths
+    // and the highlighted row's color.
+    // The code puts 0 0 0 80 behind the other rows, which is lighter in TF2's linear light.
     type Props = {
         team: Team;
         players: Player[];
@@ -65,8 +61,7 @@
     let inside = $derived(wide - 10 * px);
 
     let column = $derived({ ...defaultWidths, ...widths });
-    // The name's column takes the space that's left. TF2 counts the spacer twice,
-    // and 12 pixels of indent.
+    // TF2 counts the spacer twice, and 12 pixels of indent
     let nameWide = $derived(
         wide -
             Object.values(column).reduce((sum, n) => sum + n, 0) -
@@ -139,13 +134,11 @@
     role="table"
     aria-label="{team === 'blue' ? 'BLU' : 'RED'} players"
 >
-    <!-- 7 pixels taller than its font, with a line 2 from the bottom -->
     <div
         class="header relative text-white"
         style:height={u(9 + 7 * px)}
     >
         <div class="absolute" style:left={u(x.name)}>Name</div>
-        <!-- Lined up with the right edges of their columns -->
         {#if column.score}
             <div class="absolute" style:right={u(inside - x.scoreEnd)}>
                 Score
@@ -166,7 +159,7 @@
             style:height={u(rowTall)}
             style:background={player.isSelected
                 ? "rgb(255 255 255 / 0.125)"
-                : undefined}
+                : "rgb(0 0 0 / 0.2)"}
             style:color={(player.isDead ? dead : alive)[team]}
         >
             <div

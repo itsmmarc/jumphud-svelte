@@ -19,23 +19,24 @@
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import {
-        cornerStyles,
-        headingStyles,
+        scoreboardLayouts,
         scoreboardModes,
         scoreboardStyles,
     } from "$lib/mockups/scoreboard/scoreboard";
+    import { mvmParts, mvmStates } from "$lib/mockups/mvm/mvmHud";
     import { themes } from "$lib/mockups/themes";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
     // The pause menu (which opens HUD settings), the HUD's control test bed, the
-    // whole in-game HUD in Casual mode, Jump mode's with the slot key menus, the
-    // loading screen, the scoreboard, and Jump mode's class selection
+    // whole in-game HUD in Casual mode and in MvM, Jump mode's with the slot key
+    // menus, the loading screen, the scoreboard, and Jump mode's class selection
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
         { href: "/casual", title: "Casual HUD" },
+        { href: "/mvm", title: "MvM HUD" },
         { href: "/jump", title: "Jump HUD" },
         { href: "/loading", title: "Loading screen" },
         { href: "/scoreboard", title: "Scoreboard" },
@@ -44,23 +45,45 @@
 
     // The casual HUD page has its own layouts to compare
     let isCasualPage = $derived(page.url.pathname === "/casual");
+    let isMvmPage = $derived(page.url.pathname === "/mvm");
     let isJumpPage = $derived(page.url.pathname === "/jump");
     let isLoadingPage = $derived(page.url.pathname === "/loading");
     let isScoreboardPage = $derived(page.url.pathname === "/scoreboard");
     let isClassesPage = $derived(page.url.pathname === "/classes");
 
-    type ScoreboardControl = {
+    type Control = {
         label: string;
         isDisabled?: boolean;
         options: { title: string; isCurrent: boolean; pick: () => void }[];
     };
-    // Ping is the HUD's setting, so HUD Settings has it too. Corners and Headings
-    // are only for the new Casual scoreboard, so the others dim them. Hiding them
-    // would move the other controls.
-    let isNewCasual = $derived(
-        ui.scoreboard === "new" && ui.scoreboardMode === "Casual",
-    );
-    let scoreboardControls: ScoreboardControl[] = $derived([
+    // cl_hud_minmode moves the MvM robots up
+    let minmodeControl: Control = $derived({
+        label: "Minmode",
+        isDisabled: isScoreboardPage && ui.scoreboardMode !== "MvM",
+        options: [false, true].map((isOn) => ({
+            title: isOn ? "On" : "Off",
+            isCurrent: ui.isMinmode === isOn,
+            pick: () => (ui.isMinmode = isOn),
+        })),
+    });
+    let layoutControl: Control = $derived({
+        label: "Layout",
+        isDisabled: ui.scoreboard !== "new",
+        options: scoreboardLayouts.map((layout) => ({
+            title: layout,
+            isCurrent: values.scoreboardLayout === layout,
+            pick: () => (values.scoreboardLayout = layout),
+        })),
+    });
+    let pingControl: Control = $derived({
+        label: "Ping",
+        options: [false, true].map((isText) => ({
+            title: isText ? "Text" : "Icons",
+            isCurrent: values.scoreboardPing === isText,
+            pick: () => (values.scoreboardPing = isText),
+        })),
+    });
+    let scoreboardControls: Control[] = $derived([
         {
             label: "Style",
             options: scoreboardStyles.map((style) => ({
@@ -77,32 +100,29 @@
                 pick: () => (ui.scoreboardMode = mode),
             })),
         },
+        minmodeControl,
+        // MvM only has one list, which always has text
+        ...(ui.scoreboardMode === "MvM" ? [] : [layoutControl, pingControl]),
+    ]);
+
+    let mvmControls: Control[] = $derived([
         {
-            label: "Corners",
-            isDisabled: !isNewCasual,
-            options: cornerStyles.map((style) => ({
-                title: style,
-                isCurrent: ui.scoreboardCorners === style,
-                pick: () => (ui.scoreboardCorners = style),
+            label: "Moment",
+            options: mvmStates.map((state) => ({
+                title: state.title,
+                isCurrent: ui.mvmState === state.id,
+                pick: () => (ui.mvmState = state.id),
             })),
         },
         {
-            label: "Headings",
-            isDisabled: !isNewCasual,
-            options: headingStyles.map((style) => ({
-                title: style,
-                isCurrent: ui.scoreboardHeadings === style,
-                pick: () => (ui.scoreboardHeadings = style),
+            label: "MvM parts",
+            options: mvmParts.map((part) => ({
+                title: part.title,
+                isCurrent: !ui.hudHidden.includes(part.id),
+                pick: () => handleTogglePart(part.id),
             })),
         },
-        {
-            label: "Ping",
-            options: [false, true].map((isText) => ({
-                title: isText ? "Text" : "Icons",
-                isCurrent: values.scoreboardPing === isText,
-                pick: () => (values.scoreboardPing = isText),
-            })),
-        },
+        minmodeControl,
     ]);
 
     let screenWide = $derived(
@@ -212,13 +232,13 @@
                     </button>
                 {/each}
             </div>
-        {:else if isScoreboardPage}
-            {#each scoreboardControls as control (control.label)}
+        {:else if isScoreboardPage || isMvmPage}
+            {#each isMvmPage ? mvmControls : scoreboardControls as control (control.label)}
                 <div
                     class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2
                         {control.isDisabled ? 'opacity-40' : ''}"
                     role="group"
-                    aria-label="Scoreboard {control.label.toLowerCase()}"
+                    aria-label={control.label}
                 >
                     <span class="px-6 text-dev-muted">{control.label}</span>
                     {#each control.options as option (option.title)}
@@ -327,7 +347,7 @@
             </div>
         {/if}
 
-        {#if isCasualPage}
+        {#if isCasualPage || isMvmPage}
             <!-- In TF2, most of these depend on the class and weapon -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"

@@ -13,12 +13,12 @@ import type {
     TeamSize,
 } from "./classmenu/classMenu";
 import type { SlotMenu } from "./ingame/slotMenus.svelte";
-import type {
-    CornerStyle,
-    HeadingStyle,
-    ScoreboardMode,
-    ScoreboardStyle,
+import {
+    scoreboardLayouts,
+    type ScoreboardMode,
+    type ScoreboardStyle,
 } from "./scoreboard/scoreboard";
+import type { MvmState } from "./mvm/mvmHud";
 import type { Theme } from "./themes";
 
 // Settings shared by every mockup. The defaults mostly match the current HUD.
@@ -426,6 +426,16 @@ const hudSections: Section[] = [
         title: "General",
         groups: [
             {
+                id: "scoreboard",
+                title: "Scoreboard",
+                settings: [
+                    tiles("scoreboardLayout", "Layout", scoreboardLayouts),
+                    // cvars. TF2's default for ping is off.
+                    toggle("scoreboardMouse", "Allow Mouse Input", false),
+                    toggle("scoreboardPing", "Show Ping As Text", true),
+                ],
+            },
+            {
                 id: "chat",
                 title: "Chat",
                 settings: [
@@ -667,15 +677,6 @@ const hudSections: Section[] = [
         title: "Casual",
         tags: ["Casual only"],
         groups: [
-            {
-                id: "scoreboard",
-                title: "Scoreboard",
-                settings: [
-                    // cvars. TF2's default for ping is off.
-                    toggle("scoreboardMouse", "Allow Mouse Input", false),
-                    toggle("scoreboardPing", "Show Ping As Text", true),
-                ],
-            },
             {
                 // The first three are cvars with TF2's defaults. Damage and
                 // healing numbers share a font, so also its size and edge. TF2
@@ -1562,8 +1563,12 @@ type Ui = {
     pauseLayout: string;
     /** An id from hudLayouts.ts, for the casual HUD page. */
     hudLayout: string;
-    /** Ids from hudLayouts.ts's hideableParts that are hidden on that page. */
+    /** Ids from hudLayouts.ts's hideableParts and mvmHud.ts's mvmParts that are
+     *  hidden on the in-game HUD pages. */
     hudHidden: string[];
+    mvmState: MvmState;
+    /** cl_hud_minmode, which moves the MvM robots up */
+    isMinmode: boolean;
     /**
      * Whether the player has a notification. TF2 shows the Notifications
      * button only then. Only for comparing.
@@ -1576,8 +1581,6 @@ type Ui = {
     /** The scoreboard page's choices. Only for comparing. */
     scoreboard: ScoreboardStyle;
     scoreboardMode: ScoreboardMode;
-    scoreboardCorners: CornerStyle;
-    scoreboardHeadings: HeadingStyle;
     /** The class selection page's choices. Only for comparing. */
     classMenuStand: StandStyle;
     classMenuTeam: TeamSize;
@@ -1594,13 +1597,13 @@ export const ui: Ui = $state({
     hudLayout: "current",
     // The fourth meter overlaps the target IDs
     hudHidden: ["meter3"],
+    mvmState: "wave",
+    isMinmode: false,
     hasNotification: true,
     platform: "Windows",
     slotMenu: "saveloc",
     scoreboard: "new",
     scoreboardMode: "Casual",
-    scoreboardCorners: "Rounded",
-    scoreboardHeadings: "None",
     classMenuStand: "none",
     classMenuTeam: "4",
     classMenuTeammates: "row",

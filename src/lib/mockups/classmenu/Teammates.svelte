@@ -128,7 +128,7 @@
 
     /* The in-game HUD's Blur shadow */
     .count :global(.shadowed) {
-        text-shadow: calc(var(--spacing) * 0.7) calc(var(--spacing) * 0.7)
-            calc(var(--spacing) * 1.4) black;
+        text-shadow: var(--spacing) var(--spacing) calc(var(--spacing) * 2)
+            rgb(0 0 0 / 0.4);
     }
 </style>
