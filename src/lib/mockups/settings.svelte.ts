@@ -7,11 +7,8 @@ import {
     monoFonts,
 } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
-import type {
-    StandStyle,
-    TeammateView,
-    TeamSize,
-} from "./classmenu/classMenu";
+import type { ClassMenuMode, TeamSize } from "./classmenu/classMenu";
+import type { JumpBar, TeamMenuServer } from "./teammenu/teamMenu";
 import type { SlotMenu } from "./ingame/slotMenus.svelte";
 import {
     scoreboardLayouts,
@@ -429,11 +426,24 @@ const hudSections: Section[] = [
                 id: "scoreboard",
                 title: "Scoreboard",
                 settings: [
-                    tiles("scoreboardLayout", "Layout", scoreboardLayouts),
+                    tiles(
+                        "scoreboardLayout",
+                        "Layout",
+                        scoreboardLayouts,
+                        "Left to Right",
+                    ),
+                    // Off keeps kills, assists, deaths and the line. Jump mode has no stats.
+                    toggle("scoreboardDetails", "Detailed Player Stats"),
                     // cvars. TF2's default for ping is off.
                     toggle("scoreboardMouse", "Allow Mouse Input", false),
                     toggle("scoreboardPing", "Show Ping As Text", true),
                 ],
+            },
+            {
+                id: "classMenu",
+                title: "Class Menu",
+                // The weapons, not the player. Off shows class icons instead.
+                settings: [toggle("classModels", "Enable 3D models")],
             },
             {
                 id: "chat",
@@ -1581,10 +1591,13 @@ type Ui = {
     /** The scoreboard page's choices. Only for comparing. */
     scoreboard: ScoreboardStyle;
     scoreboardMode: ScoreboardMode;
-    /** The class selection page's choices. Only for comparing. */
-    classMenuStand: StandStyle;
-    classMenuTeam: TeamSize;
-    classMenuTeammates: TeammateView;
+    /** The class and team selection pages' mode */
+    menuMode: ClassMenuMode;
+    /** Example teams and servers for those pages. Only for comparing. */
+    classMenuTeams: Record<ClassMenuMode, TeamSize>;
+    teamMenuServer: TeamMenuServer;
+    /** Jump mode's bar on the team page. Only for comparing. */
+    jumpBar: JumpBar;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1604,9 +1617,10 @@ export const ui: Ui = $state({
     slotMenu: "saveloc",
     scoreboard: "new",
     scoreboardMode: "Casual",
-    classMenuStand: "none",
-    classMenuTeam: "4",
-    classMenuTeammates: "row",
+    menuMode: "Casual",
+    classMenuTeams: { Jump: "4", Casual: "Mixed" },
+    teamMenuServer: "Uneven",
+    jumpBar: "glass",
 });
 
 export const platforms = ["Windows", "Linux"] as const;

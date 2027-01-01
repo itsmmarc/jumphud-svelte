@@ -445,6 +445,27 @@
         pointer-events: none;
     }
 
+    /* logos/jh/hotbar/grid_round: a 1-unit edge, 4 round outside and 3 inside. It's
+       a border instead of the grid's padding, so it rounds the tiles too. */
+    .hotbar .menu-segments,
+    .hotbar .menu-button {
+        border: var(--spacing) solid var(--edge);
+        border-radius: calc(var(--spacing) * 4);
+    }
+
+    .hotbar .menu-segments {
+        padding: 0;
+    }
+
+    /* The two dropdowns share the line between them */
+    .hotbar [data-slot-picker="save"] .menu-button:not([aria-expanded="true"]) {
+        border-bottom-width: 0;
+    }
+
+    .hotbar .menu-button[aria-expanded="true"] {
+        border-color: var(--color-dev-accent);
+    }
+
     /* Open sections and the area around Apply Changes have lighter, larger
        panels. Their gaps are fainter, because they're behind the settings. */
     section,

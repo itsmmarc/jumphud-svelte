@@ -2,9 +2,10 @@
     import type { Attachment } from "svelte/attachments";
     import { loadModel } from "./model";
 
-    // A launcher spinning in place, like the HUD's RocketLauncherModel: the
-    // game's own mesh, laid flat and turning about its middle, 12 seconds a turn
-    // (tools/build_weapon_spin.py in the HUD). It fills its parent.
+    // A weapon like the HUD's RocketLauncherModel: the game's own mesh, laid flat
+    // and turning about its middle, 12 seconds a turn. It fills its parent.
+    // In TF2, each weapon needs its own sequence (tools/build_weapon_spin.py in the
+    // HUD).
     type Props = {
         mesh: string;
         image: string;
@@ -27,6 +28,7 @@
         let isGone = false;
         let frame = 0;
         let destroy = () => {};
+        let isDrawn = false;
 
         loadModel(canvas, mesh, image, { distance, fov: 23.5 }).then((view) => {
             if (!view) return;
@@ -40,10 +42,15 @@
                 if (canvas.width !== wide || canvas.height !== tall) {
                     canvas.width = wide;
                     canvas.height = tall;
+                    isDrawn = false;
                 }
-                // Starts side on
-                const turned = isStill.matches ? 0 : time / turnTime;
-                view!.draw(getTurn((turned + 0.25) * Math.PI * 2));
+                const isTurning = !isStill.matches;
+                if (isTurning || !isDrawn) {
+                    const turned = isTurning ? time / turnTime : 0;
+                    view!.draw(getTurn((turned + 0.25) * Math.PI * 2));
+                    // Keeps drawing until it's back to side on
+                    isDrawn = !isTurning;
+                }
                 frame = requestAnimationFrame(draw);
             }
             frame = requestAnimationFrame(draw);
@@ -57,9 +64,12 @@
     };
 </script>
 
-<!-- "MouseInputEnabled" "0", so clicks go to the button under it -->
-<canvas
-    class="pointer-events-none absolute inset-0 size-full"
-    aria-hidden="true"
-    {@attach spin}
-></canvas>
+<!-- "MouseInputEnabled" "0", so clicks go to the button under it. A new distance
+     needs a new canvas, because destroy() ends the old one's WebGL context. -->
+{#key distance}
+    <canvas
+        class="pointer-events-none absolute inset-0 size-full"
+        aria-hidden="true"
+        {@attach spin}
+    ></canvas>
+{/key}

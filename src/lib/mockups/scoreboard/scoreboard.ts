@@ -8,7 +8,7 @@ export const scoreboardStyles = [
 ] as const;
 export type ScoreboardStyle = (typeof scoreboardStyles)[number]["id"];
 
-/** HUD Settings > Scoreboard > Layout. MvM only has one. */
+/** HUD Settings > Scoreboard > Layout */
 export const scoreboardLayouts = ["Stacked", "Left to Right"];
 
 export const scoreboardModes = ["Casual", "Jump", "MvM"] as const;

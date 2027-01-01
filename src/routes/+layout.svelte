@@ -12,10 +12,10 @@
     } from "$lib/mockups/settings.svelte";
     import { hideableParts, inGameLayouts } from "$lib/mockups/hudLayouts";
     import {
-        standStyles,
-        teammateViews,
+        classMenuModes,
         teamSizes,
     } from "$lib/mockups/classmenu/classMenu";
+    import { jumpBars, teamMenuServers } from "$lib/mockups/teammenu/teamMenu";
     import { pauseLayouts } from "$lib/mockups/ingame/layouts";
     import { slotMenus } from "$lib/mockups/ingame/slotMenus.svelte";
     import {
@@ -31,7 +31,7 @@
 
     // The pause menu (which opens HUD settings), the HUD's control test bed, the
     // whole in-game HUD in Casual mode and in MvM, Jump mode's with the slot key
-    // menus, the loading screen, the scoreboard, and Jump mode's class selection
+    // menus, the loading screen, the scoreboard, and the class and team selection
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
@@ -41,6 +41,7 @@
         { href: "/loading", title: "Loading screen" },
         { href: "/scoreboard", title: "Scoreboard" },
         { href: "/classes", title: "Class selection" },
+        { href: "/team", title: "Team selection" },
     ];
 
     // The casual HUD page has its own layouts to compare
@@ -50,6 +51,7 @@
     let isLoadingPage = $derived(page.url.pathname === "/loading");
     let isScoreboardPage = $derived(page.url.pathname === "/scoreboard");
     let isClassesPage = $derived(page.url.pathname === "/classes");
+    let isTeamPage = $derived(page.url.pathname === "/team");
 
     type Control = {
         label: string;
@@ -73,6 +75,15 @@
             title: layout,
             isCurrent: values.scoreboardLayout === layout,
             pick: () => (values.scoreboardLayout = layout),
+        })),
+    });
+    let statsControl: Control = $derived({
+        label: "Detailed stats",
+        isDisabled: ui.scoreboard !== "new" || ui.scoreboardMode === "Jump",
+        options: [true, false].map((isOn) => ({
+            title: isOn ? "On" : "Off",
+            isCurrent: values.scoreboardDetails === isOn,
+            pick: () => (values.scoreboardDetails = isOn),
         })),
     });
     let pingControl: Control = $derived({
@@ -101,8 +112,10 @@
             })),
         },
         minmodeControl,
-        // MvM only has one list, which always has text
-        ...(ui.scoreboardMode === "MvM" ? [] : [layoutControl, pingControl]),
+        layoutControl,
+        statsControl,
+        // MvM's list always has text
+        ...(ui.scoreboardMode === "MvM" ? [] : [pingControl]),
     ]);
 
     let mvmControls: Control[] = $derived([
@@ -124,6 +137,68 @@
         },
         minmodeControl,
     ]);
+
+    let modeControl: Control = $derived({
+        label: "Mode",
+        options: classMenuModes.map((mode) => ({
+            title: mode,
+            isCurrent: ui.menuMode === mode,
+            pick: () => (ui.menuMode = mode),
+        })),
+    });
+    let classControls: Control[] = $derived([
+        modeControl,
+        // HUD Settings > General > Class Menu
+        {
+            label: "3D models",
+            options: [true, false].map((isOn) => ({
+                title: isOn ? "On" : "Off",
+                isCurrent: values.classModels === isOn,
+                pick: () => (values.classModels = isOn),
+            })),
+        },
+        {
+            label: "Team size",
+            options: teamSizes.map(({ title }) => ({
+                title,
+                isCurrent: ui.classMenuTeams[ui.menuMode] === title,
+                pick: () => (ui.classMenuTeams[ui.menuMode] = title),
+            })),
+        },
+    ]);
+    let teamControls: Control[] = $derived([
+        modeControl,
+        {
+            label: "Jump bar",
+            isDisabled: ui.menuMode !== "Jump",
+            options: jumpBars.map((bar) => ({
+                title: bar.title,
+                isCurrent: ui.jumpBar === bar.id,
+                pick: () => (ui.jumpBar = bar.id),
+            })),
+        },
+        {
+            label: "Players",
+            options: teamMenuServers.map(({ title }) => ({
+                title,
+                isCurrent: ui.teamMenuServer === title,
+                pick: () => (ui.teamMenuServer = title),
+            })),
+        },
+    ]);
+
+    /** The pages whose controls are all lists like the ones above */
+    let pageControls: Control[] | null = $derived(
+        isScoreboardPage
+            ? scoreboardControls
+            : isMvmPage
+              ? mvmControls
+              : isClassesPage
+                ? classControls
+                : isTeamPage
+                  ? teamControls
+                  : null,
+    );
 
     let screenWide = $derived(
         screenShapes.find((s) => s.id === ui.screen)!.wide,
@@ -232,8 +307,8 @@
                     </button>
                 {/each}
             </div>
-        {:else if isScoreboardPage || isMvmPage}
-            {#each isMvmPage ? mvmControls : scoreboardControls as control (control.label)}
+        {:else if pageControls}
+            {#each pageControls as control (control.label)}
                 <div
                     class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2
                         {control.isDisabled ? 'opacity-40' : ''}"
@@ -256,67 +331,6 @@
                     {/each}
                 </div>
             {/each}
-        {:else if isClassesPage}
-            <div
-                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-                role="group"
-                aria-label="What the player stands on"
-            >
-                <span class="px-6 text-dev-muted">Stand</span>
-                {#each standStyles as stand (stand.id)}
-                    {@const isCurrent = ui.classMenuStand === stand.id}
-                    <button
-                        class="h-16 px-8
-                            {isCurrent
-                            ? 'bg-dev-text text-dev-bg'
-                            : 'hover:bg-dev-line'}"
-                        aria-pressed={isCurrent}
-                        onclick={() => (ui.classMenuStand = stand.id)}
-                    >
-                        {stand.title}
-                    </button>
-                {/each}
-            </div>
-            <div
-                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-                role="group"
-                aria-label="Teammates"
-            >
-                <span class="px-6 text-dev-muted">Teammates</span>
-                {#each teammateViews as view (view.id)}
-                    {@const isCurrent = ui.classMenuTeammates === view.id}
-                    <button
-                        class="h-16 px-8
-                            {isCurrent
-                            ? 'bg-dev-text text-dev-bg'
-                            : 'hover:bg-dev-line'}"
-                        aria-pressed={isCurrent}
-                        onclick={() => (ui.classMenuTeammates = view.id)}
-                    >
-                        {view.title}
-                    </button>
-                {/each}
-            </div>
-            <div
-                class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
-                role="group"
-                aria-label="Team size"
-            >
-                <span class="px-6 text-dev-muted">Team size</span>
-                {#each teamSizes as team (team.title)}
-                    {@const isCurrent = ui.classMenuTeam === team.title}
-                    <button
-                        class="h-16 px-8
-                            {isCurrent
-                            ? 'bg-dev-text text-dev-bg'
-                            : 'hover:bg-dev-line'}"
-                        aria-pressed={isCurrent}
-                        onclick={() => (ui.classMenuTeam = team.title)}
-                    >
-                        {team.title}
-                    </button>
-                {/each}
-            </div>
         {:else if !isLoadingPage}
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"
@@ -369,7 +383,7 @@
                     </button>
                 {/each}
             </div>
-        {:else if !isJumpPage && !isLoadingPage && !isScoreboardPage && !isClassesPage}
+        {:else if !isJumpPage && !isLoadingPage && !pageControls}
             <!-- Keeps any open picker open, so its theme can be compared too -->
             <div
                 class="flex items-center gap-2 border border-dev-line bg-dev-surface p-2"

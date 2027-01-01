@@ -37,9 +37,9 @@
 <div class="absolute top-6 left-6 w-295">
     {@render list("blue")}
 
-    <!-- The lists' white lines end at 302.3, where the 8-wide rounded corners start -->
+    <!-- Any shorter, and RED's white line, which ends at 302.3, shows at the rounded corner -->
     <div class="relative z-1 -ml-6">
-        <ScoreBand {match} wide={310.5} mid={153.5} />
+        <ScoreBand {match} wide={308.5} mid={153.5} />
     </div>
 
     <div style:margin-top={u(-headTall)}>

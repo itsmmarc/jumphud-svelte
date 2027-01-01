@@ -29,8 +29,17 @@
         /** "linespacing" */
         rowTall?: number;
         widths?: Partial<typeof defaultWidths>;
+        /** A panel behind the rows, because TF2 only gives dead players a background here */
+        hasPanel?: boolean;
     };
-    let { players, wide, tall, rowTall = 22, widths = {} }: Props = $props();
+    let {
+        players,
+        wide,
+        tall,
+        rowTall = 22,
+        widths = {},
+        hasPanel = false,
+    }: Props = $props();
 
     const icons = import.meta.glob<string>("$lib/assets/scoreboard/*.webp", {
         eager: true,
@@ -95,6 +104,14 @@
     aria-label="Players"
 >
     <div class="relative overflow-hidden">
+        {#if hasPanel}
+            <!-- 0 0 0 80, like the Casual rows in PlayerList.svelte. Always fits 6 players. -->
+            <div
+                class="absolute inset-x-0 bg-black/20"
+                style:top={u(9 + 7 * px)}
+                style:height={u(6 * rowTall)}
+            ></div>
+        {/if}
         <div
             class="header relative text-white"
             style:height={u(9 + 7 * px)}

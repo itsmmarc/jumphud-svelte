@@ -18,8 +18,8 @@
         type Team,
     } from "./scoreboard";
 
-    // The new scoreboard, for all three modes. isSplit is the Left to Right layout for Casual and
-    // Jump. CasualLists.svelte, ScoreBand.svelte, MvmPlayerList.svelte, MvmCredits.svelte and
+    // The new scoreboard, for all three modes. isSplit is the Left to Right layout.
+    // CasualLists.svelte, ScoreBand.svelte, MvmPlayerList.svelte, MvmCredits.svelte and
     // WaveBar.svelte have the larger parts.
     type Props = {
         match: Match;
@@ -48,9 +48,7 @@
     };
 
     // Has to fit 4:3, which is 640 wide
-    let isSplit = $derived(
-        values.scoreboardLayout === "Left to Right" && !isMvm,
-    );
+    let isSplit = $derived(values.scoreboardLayout === "Left to Right");
     const splitGap = 8;
     let splitWide = $derived(isJump ? 448 : 612);
     /** How much the score band sticks out on each side */
@@ -78,12 +76,22 @@
         stat: 33,
         ping: 19,
     };
+    const mvmSplitWidths = {
+        medal: 12,
+        medalSpacer: 0,
+        spacer: 4,
+        name: 130,
+        stat: 52,
+        ping: 34,
+    };
     const mvmListBottom = 22;
 
     const mvmListTop = mvmListBottom + mvmListTall;
     const mvmGap = 20;
     /** Roughly, for the fade */
     const mvmCreditsTall = 130;
+    /** The list, the credits and the spectators, with their gaps */
+    const mvmSplitTall = mvmListTall + 10 + 109 + 18;
 
     /** Beside the robots, which are 226 wide */
     let mvmMissionWide = $derived(wide / 2 - 113 - 4 - 12);
@@ -174,7 +182,36 @@
     {/if}
 {/if}
 
-{#if isSplit}
+{#if isSplit && isMvm}
+    <WaveBar text={wave} left={robotsLeft} />
+    {@render matchDetails()}
+    <div
+        class="absolute left-1/2 -translate-x-1/2"
+        style:top={u((480 - mvmSplitTall) / 2)}
+        style:width={u(splitWide)}
+    >
+        <MvmPlayerList
+            players={mvmPlayers}
+            wide={splitWide}
+            tall={mvmListTall}
+            rowTall={mvmRowTall}
+            widths={mvmSplitWidths}
+            hasPanel
+        />
+        <div
+            class="mt-10 flex items-start justify-between"
+            style:padding-inline={u(splitListInset)}
+        >
+            <div class="shadowed">
+                <MvmCredits />
+                <div class="small dim mt-8 truncate" style:max-width={u(284)}>
+                    {match.spectators}
+                </div>
+            </div>
+            {@render playerStats()}
+        </div>
+    </div>
+{:else if isSplit}
     <div
         class="absolute left-1/2 flex -translate-x-1/2 flex-col"
         style:top={u(splitTop)}
@@ -274,6 +311,7 @@
                 tall={mvmListTall}
                 rowTall={mvmRowTall}
                 widths={mvmWidths}
+                hasPanel
             />
         </div>
     {:else}
@@ -298,6 +336,14 @@
         {match.spectators}
     </div>
 
+    {@render matchDetails()}
+
+    {#if !isJump}
+        <div class="absolute right-12 bottom-7">{@render playerStats()}</div>
+    {/if}
+{/if}
+
+{#snippet matchDetails()}
     <!-- Not <section>s: the menu themes style those -->
     <div
         class="shadowed absolute top-8 right-12 flex flex-col items-end"
@@ -323,11 +369,7 @@
             {@render detail("Time left", match.timeLeft)}
         {/if}
     </div>
-
-    {#if !isJump}
-        <div class="absolute right-12 bottom-7">{@render playerStats()}</div>
-    {/if}
-{/if}
+{/snippet}
 
 {#snippet playerStats()}
     <div
@@ -344,32 +386,34 @@
             {/each}
         </div>
         <div
-            class="mb-5 h-2 w-full"
+            class="h-2 w-full {values.scoreboardDetails ? 'mb-5' : ''}"
             style:background={lineColors[statsTeam]}
         ></div>
-        <div class="flex gap-5">
-            {#each statColumns as groups, i (i)}
-                <div class="flex w-74 flex-col gap-5">
-                    {#each groups as group, j (j)}
-                        <!-- TransparentLightBlack, which is lighter in TF2's linear light -->
-                        <div
-                            class="rounded-[calc(var(--spacing)*4)] bg-black/24 px-5 py-3"
-                        >
-                            {#each group as { label, value } (label)}
-                                <div
-                                    class="flex h-11 items-center justify-between"
-                                >
-                                    <span class="small dim">
-                                        {plurals[label] ?? label}
-                                    </span>
-                                    <Text text={value} size={11} />
-                                </div>
-                            {/each}
-                        </div>
-                    {/each}
-                </div>
-            {/each}
-        </div>
+        {#if values.scoreboardDetails}
+            <div class="flex gap-5">
+                {#each statColumns as groups, i (i)}
+                    <div class="flex w-74 flex-col gap-5">
+                        {#each groups as group, j (j)}
+                            <!-- TransparentLightBlack, which is lighter in TF2's linear light -->
+                            <div
+                                class="rounded-[calc(var(--spacing)*4)] bg-black/24 px-5 py-3"
+                            >
+                                {#each group as { label, value } (label)}
+                                    <div
+                                        class="flex h-11 items-center justify-between"
+                                    >
+                                        <span class="small dim">
+                                            {plurals[label] ?? label}
+                                        </span>
+                                        <Text text={value} size={11} />
+                                    </div>
+                                {/each}
+                            </div>
+                        {/each}
+                    </div>
+                {/each}
+            </div>
+        {/if}
     </div>
 {/snippet}
 
