@@ -1,6 +1,7 @@
 <script lang="ts">
     import { goto } from "$app/navigation";
     import { page } from "$app/state";
+    import CommandField from "$lib/mockups/CommandField.svelte";
     import CloseX from "$lib/mockups/CloseX.svelte";
     import PopoverDim from "$lib/mockups/PopoverDim.svelte";
     import ResetButton from "$lib/mockups/ResetButton.svelte";
@@ -12,9 +13,11 @@
     import {
         addSettings,
         getSetting,
+        opacities,
         screenShapes,
         ui,
         values,
+        type Choice,
         type Setting,
         type SpeedoColor,
     } from "$lib/mockups/settings.svelte";
@@ -84,6 +87,8 @@
         },
     ];
 
+    const mainFont = getSetting("mainFont") as Choice;
+
     // Luxels uses the real setting, which has the preview images
     const pickers: Setting[] = [
         {
@@ -130,6 +135,62 @@
             label: "Linux Stripe (always shown here)",
             default: false,
         },
+        {
+            type: "choice",
+            control: "fonts",
+            id: "testFont",
+            label: "Font",
+            options: mainFont.options,
+            default: mainFont.default,
+        },
+    ];
+
+    // The real setting, which has the images
+    const spray = getSetting("tempusSpray1") as Choice;
+
+    // The mockup's newer controls, which the HUD's test bed doesn't have yet
+    const newer: Exclude<Setting, SpeedoColor>[] = [
+        // First, so its picker has room below it. It's too wide for Pickers.
+        { ...spray, label: "Spray" },
+        {
+            type: "choice",
+            control: "steps",
+            id: "testSteps",
+            label: "Fake Slider",
+            options: Array.from({ length: 15 }, (_, i) => String(4 + i * 2)),
+            default: "18",
+        },
+        {
+            type: "choice",
+            control: "opacity",
+            id: "testOpacity",
+            label: "Fake Slider (opacity)",
+            options: Object.keys(opacities),
+            default: "TransparentBlack",
+        },
+        {
+            type: "speedoToggles",
+            id: "testSpeedos",
+            label: "Speedo Toggles",
+            default: "H",
+        },
+        {
+            type: "toggle",
+            id: "testNote",
+            label: "Toggle With Note",
+            note: "A second, smaller line",
+            default: false,
+        },
+        {
+            type: "button",
+            id: "testButton",
+            label: "Menu Button",
+            text: "Move Speedo",
+            opens: "speedo",
+            sets: [],
+            notes: ["Opens a slot key menu,", "on the Jump HUD page."],
+            default: false,
+        },
     ];
 
     // Not rows, but the speedo row needs their values
@@ -140,7 +201,7 @@
         { type: "color", id: "testDynGood", label: "Good", default: "bg-m0re-green" },
     ];
 
-    const all = [...keys, ...pickers, ...hidden];
+    const all = [...keys, ...newer, ...pickers, ...hidden];
     addSettings(all);
     const luxels = getSetting("luxels")!;
 
@@ -153,7 +214,7 @@
 
     // One section is open at a time, like the HUD settings menu. The TF2 test
     // bed logs it in jh_settest_sec, where an empty file means Keys is open.
-    type SectionId = "keys" | "pickers";
+    type SectionId = "keys" | "newer" | "pickers";
     let openSection: SectionId | undefined = $state("keys");
 
     function handleSection(id: SectionId) {
@@ -192,11 +253,9 @@
             </div>
         </header>
 
-        <div class="grid min-h-0 grow grid-cols-[--spacing(304)_--spacing(280)]">
-            <div class="min-h-0">
-                <section
-                    class={openSection === "keys" ? "h-full overflow-hidden" : ""}
-                >
+        <div class="grid min-h-0 grow grid-cols-[minmax(0,1fr)_--spacing(280)]">
+            <div class="min-h-0 overflow-y-auto" data-scroll>
+                <section>
                     {@render Heading("keys", "Keys")}
                     {#if openSection === "keys"}
                         <div class="pt-4">
@@ -214,9 +273,25 @@
                         </div>
                     {/if}
                 </section>
+                <section>
+                    {@render Heading("newer", "Newer")}
+                    {#if openSection === "newer"}
+                        <div class="pt-4">
+                            {#each newer as setting (setting.id)}
+                                <SettingRow {setting} />
+                            {/each}
+                            <div
+                                class="menu-row flex h-24 items-center gap-6 pr-6 pl-14 text-u-11 text-dev-muted"
+                            >
+                                <span class="shrink-0">Command Field</span>
+                                <CommandField command="bind t +jh_spraypaint_blue" />
+                            </div>
+                        </div>
+                    {/if}
+                </section>
             </div>
 
-            <div class="min-h-0 border-l border-dev-line">
+            <div class="min-h-0 overflow-y-auto border-l border-dev-line" data-scroll>
                 <section
                     class={openSection === "pickers"
                         ? "h-full overflow-hidden"
