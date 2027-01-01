@@ -7,6 +7,11 @@ import {
     monoFonts,
 } from "./fonts";
 import { colorKey, rainbowColor } from "./rainbow.svelte";
+import type {
+    StandStyle,
+    TeammateView,
+    TeamSize,
+} from "./classmenu/classMenu";
 import type { SlotMenu } from "./ingame/slotMenus.svelte";
 import type {
     CornerStyle,
@@ -1573,6 +1578,10 @@ type Ui = {
     scoreboardMode: ScoreboardMode;
     scoreboardCorners: CornerStyle;
     scoreboardHeadings: HeadingStyle;
+    /** The class selection page's choices. Only for comparing. */
+    classMenuStand: StandStyle;
+    classMenuTeam: TeamSize;
+    classMenuTeammates: TeammateView;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1591,6 +1600,9 @@ export const ui: Ui = $state({
     scoreboardMode: "Casual",
     scoreboardCorners: "Rounded",
     scoreboardHeadings: "None",
+    classMenuStand: "none",
+    classMenuTeam: "4",
+    classMenuTeammates: "row",
 });
 
 export const platforms = ["Windows", "Linux"] as const;
