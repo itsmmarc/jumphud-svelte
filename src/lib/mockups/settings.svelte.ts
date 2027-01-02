@@ -434,7 +434,10 @@ const hudSections: Section[] = [
                         "Centered",
                     ),
                     // Off keeps kills, assists, deaths and the line. Jump mode has no stats.
-                    toggle("scoreboardDetails", "Detailed Player Stats"),
+                    tagged(
+                        "Casual only",
+                        toggle("scoreboardDetails", "Detailed Player Stats"),
+                    ),
                     // cvars. TF2's default for ping is off.
                     toggle("scoreboardMouse", "Allow Mouse Input", false),
                     toggle("scoreboardPing", "Show Ping As Text", true),
@@ -444,7 +447,7 @@ const hudSections: Section[] = [
                 id: "classMenu",
                 title: "Class Menu",
                 // The weapons, not the player. Off shows class icons instead.
-                settings: [toggle("classModels", "Enable 3D models")],
+                settings: [toggle("classModels", "3D Weapon Models")],
             },
             {
                 id: "chat",

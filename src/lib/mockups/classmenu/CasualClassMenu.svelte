@@ -26,7 +26,7 @@
      */
     type Props = {
         team: TeamSize;
-        /** HUD Settings > General > Class Menu > Enable 3D models */
+        /** HUD Settings > General > Class Menu > 3D Weapon Models */
         hasModels: boolean;
     };
     let { team, hasModels }: Props = $props();
