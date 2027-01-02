@@ -5,7 +5,7 @@
     import { u } from "../ingame/hud";
     import { screenShapes, ui } from "../settings.svelte";
 
-    // The class and team selection pages' screen. Always Dev Keys, like the
+    // The class selection, team selection and upgrade station pages' screen. Always Dev Keys, like the
     // tooltip: the HUD's themes only change its menus.
     type Props = { children: Snippet };
     let { children }: Props = $props();

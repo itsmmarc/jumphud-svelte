@@ -9,6 +9,7 @@ import {
 import { colorKey, rainbowColor } from "./rainbow.svelte";
 import type { ClassMenuMode, TeamSize } from "./classmenu/classMenu";
 import type { JumpBar, TeamMenuServer } from "./teammenu/teamMenu";
+import type { UpgradeClass, UpgradeStyle } from "./upgrades/upgrades";
 import type { SlotMenu } from "./ingame/slotMenus.svelte";
 import {
     scoreboardLayouts,
@@ -450,6 +451,11 @@ const hudSections: Section[] = [
                 title: "Chat",
                 settings: [
                     buttons("chatPosition", "Position", ["Top", "Bottom"]),
+                    // Minimal is the chat from before 3.0.0
+                    tagged(
+                        "Restart",
+                        tiles("chatStyle", "Style", ["Default", "Minimal"]),
+                    ),
                 ],
             },
             {
@@ -1598,6 +1604,12 @@ type Ui = {
     teamMenuServer: TeamMenuServer;
     /** Jump mode's bar on the team page. Only for comparing. */
     jumpBar: JumpBar;
+    /** The MvM upgrade station page */
+    upgradeStyle: UpgradeStyle;
+    upgradeClass: UpgradeClass;
+    upgradeCredits: number;
+    hasUpgrades: boolean;
+    hasCanteen: boolean;
 };
 export const ui: Ui = $state({
     picker: null,
@@ -1621,6 +1633,11 @@ export const ui: Ui = $state({
     classMenuTeams: { Jump: "4", Casual: "Mixed" },
     teamMenuServer: "Uneven",
     jumpBar: "glass",
+    upgradeStyle: "new",
+    upgradeClass: "Engineer",
+    upgradeCredits: 3400,
+    hasUpgrades: false,
+    hasCanteen: true,
 });
 
 export const platforms = ["Windows", "Linux"] as const;

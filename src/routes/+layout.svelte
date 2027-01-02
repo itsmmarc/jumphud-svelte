@@ -25,13 +25,19 @@
     } from "$lib/mockups/scoreboard/scoreboard";
     import { mvmParts, mvmStates } from "$lib/mockups/mvm/mvmHud";
     import { themes } from "$lib/mockups/themes";
+    import {
+        upgradeClasses,
+        upgradeCredits,
+        upgradeStyles,
+    } from "$lib/mockups/upgrades/upgrades";
 
     type Props = { children: Snippet };
     let { children }: Props = $props();
 
     // The pause menu (which opens HUD settings), the HUD's control test bed, the
     // whole in-game HUD in Casual mode and in MvM, Jump mode's with the slot key
-    // menus, the loading screen, the scoreboard, and the class and team selection
+    // menus, the loading screen, the scoreboard, the class and team selection, and
+    // MvM's upgrade station
     const mockupPages = [
         { href: "/", title: "Pause menu" },
         { href: "/testbed", title: "Test bed" },
@@ -42,6 +48,7 @@
         { href: "/scoreboard", title: "Scoreboard" },
         { href: "/classes", title: "Class selection" },
         { href: "/team", title: "Team selection" },
+        { href: "/upgrades", title: "MvM upgrades" },
     ];
 
     // The casual HUD page has its own layouts to compare
@@ -52,6 +59,7 @@
     let isScoreboardPage = $derived(page.url.pathname === "/scoreboard");
     let isClassesPage = $derived(page.url.pathname === "/classes");
     let isTeamPage = $derived(page.url.pathname === "/team");
+    let isUpgradesPage = $derived(page.url.pathname === "/upgrades");
 
     type Control = {
         label: string;
@@ -187,6 +195,50 @@
         },
     ]);
 
+    // Everything but the style starts the upgrades over
+    let upgradeControls: Control[] = $derived([
+        {
+            label: "Style",
+            options: upgradeStyles.map((style) => ({
+                title: style.title,
+                isCurrent: ui.upgradeStyle === style.id,
+                pick: () => (ui.upgradeStyle = style.id),
+            })),
+        },
+        {
+            label: "Class",
+            options: upgradeClasses.map((title) => ({
+                title,
+                isCurrent: ui.upgradeClass === title,
+                pick: () => (ui.upgradeClass = title),
+            })),
+        },
+        {
+            label: "Credits",
+            options: upgradeCredits.map((credits) => ({
+                title: String(credits),
+                isCurrent: ui.upgradeCredits === credits,
+                pick: () => (ui.upgradeCredits = credits),
+            })),
+        },
+        {
+            label: "Earlier upgrades",
+            options: [true, false].map((isOn) => ({
+                title: isOn ? "Some" : "None",
+                isCurrent: ui.hasUpgrades === isOn,
+                pick: () => (ui.hasUpgrades = isOn),
+            })),
+        },
+        {
+            label: "Canteen",
+            options: [true, false].map((isOn) => ({
+                title: isOn ? "Equipped" : "None",
+                isCurrent: ui.hasCanteen === isOn,
+                pick: () => (ui.hasCanteen = isOn),
+            })),
+        },
+    ]);
+
     /** The pages whose controls are all lists like the ones above */
     let pageControls: Control[] | null = $derived(
         isScoreboardPage
@@ -197,7 +249,9 @@
                 ? classControls
                 : isTeamPage
                   ? teamControls
-                  : null,
+                  : isUpgradesPage
+                    ? upgradeControls
+                    : null,
     );
 
     let screenWide = $derived(
