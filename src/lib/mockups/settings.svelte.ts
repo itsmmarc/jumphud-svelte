@@ -431,7 +431,7 @@ const hudSections: Section[] = [
                         "scoreboardLayout",
                         "Layout",
                         scoreboardLayouts,
-                        "Left to Right",
+                        "Centered",
                     ),
                     // Off keeps kills, assists, deaths and the line. Jump mode has no stats.
                     toggle("scoreboardDetails", "Detailed Player Stats"),

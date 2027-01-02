@@ -9,7 +9,7 @@ export const scoreboardStyles = [
 export type ScoreboardStyle = (typeof scoreboardStyles)[number]["id"];
 
 /** HUD Settings > Scoreboard > Layout */
-export const scoreboardLayouts = ["Stacked", "Left to Right"];
+export const scoreboardLayouts = ["Screen Edge", "Centered"];
 
 export const scoreboardModes = ["Casual", "Jump", "MvM"] as const;
 export type ScoreboardMode = (typeof scoreboardModes)[number];

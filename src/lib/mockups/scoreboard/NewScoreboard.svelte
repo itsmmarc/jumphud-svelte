@@ -18,7 +18,7 @@
         type Team,
     } from "./scoreboard";
 
-    // The new scoreboard, for all three modes. isSplit is the Left to Right layout.
+    // The new scoreboard, for all three modes. isSplit is the Centered layout.
     // CasualLists.svelte, ScoreBand.svelte, MvmPlayerList.svelte, MvmCredits.svelte and
     // WaveBar.svelte have the larger parts.
     type Props = {
@@ -48,7 +48,7 @@
     };
 
     // Has to fit 4:3, which is 640 wide
-    let isSplit = $derived(values.scoreboardLayout === "Left to Right");
+    let isSplit = $derived(values.scoreboardLayout === "Centered");
     const splitGap = 8;
     let splitWide = $derived(isJump ? 448 : 612);
     /** How much the score band sticks out on each side */
